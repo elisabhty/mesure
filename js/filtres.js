@@ -59,7 +59,7 @@ P_.slicerStyles = function (v) {
 P_.slicerFormat = function (v, row, sel, tog) {
   const fm = v.fmt || {}, styles = this.slicerStyles(v), mode = v.mode || 'list';
   if (styles.length > 1) row('Style', sel('mode', styles, mode));
-  if (mode !== 'range') { row('Sélection unique', tog('single', !!fm.single)); if (!fm.single) row('Multisélection avec Ctrl', tog('ctrl', fm.ctrl !== false)); }
+  if (mode !== 'range') { row('Sélection unique', tog('single', !!fm.single)); if (!fm.single) row('Sélection multiple avec CTRL', tog('ctrl', fm.ctrl !== false)); }
 };
 P_.renderers.slicer = function (el, v) {
   const f = (v.f.values || [])[0];

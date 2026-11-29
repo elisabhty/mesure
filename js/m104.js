@@ -113,10 +113,7 @@ const FMT = {
 };
 const NEED = [
   ['tbl_billetterie.Prix_Unitaire', 'Prix_Unitaire en Monnaie, euros, deux décimales', f => f && f.style === 'currency' && f.cur === 'EUR' && f.dec === 2],
-  ['tbl_billetterie.Montant_TTC', 'Montant_TTC en Monnaie, euros, deux décimales', f => f && f.style === 'currency' && f.cur === 'EUR' && f.dec === 2],
-  ['tbl_billetterie.Date_Achat', 'Date_Achat au format jj/mm/aaaa', f => f && f.pattern === 'fr'],
-  ['tbl_billetterie.Date_Visite', 'Date_Visite au format jj/mm/aaaa', f => f && f.pattern === 'fr'],
-  ['tbl_frequentation.Date_Entree', 'Date_Entree au format jj/mm/aaaa', f => f && f.pattern === 'fr']
+  ['tbl_billetterie.Montant_TTC', 'Montant_TTC en Monnaie, euros, deux décimales', f => f && f.style === 'currency' && f.cur === 'EUR' && f.dec === 2]
 ];
 
 const def = {
@@ -163,7 +160,7 @@ const def = {
     await x.pixel('Dans Power BI, chaque colonne possède un type de données.');
     await x.pixel('Ce type détermine les opérations possibles sur ses valeurs : additionner, comparer des dates, filtrer un état…');
     for (const tr of $$('[data-types] tbody tr', card)) { tr.style.opacity = 1; await x.pause(260); }
-    await x.pixel('Il en existe d’autres, comme Durée ou Binaire : on les verra dans les modules avancés.');
+    await x.pixel('Il en existe d’autres, plus rares, comme Durée : on les croisera plus tard.');
     $('[data-sec="1"]', card).style.display = ''; scroll();
     await x.pixel('Premier piège : un code fait uniquement de chiffres.');
     x.todo('Passe le code 007 en Nombre entier pour voir ce qu’il devient.');
@@ -177,18 +174,18 @@ const def = {
     $('[data-sec="2"]', card).style.display = ''; scroll();
     await x.say('gabriel', 'Pourquoi ne pas utiliser le même type pour tous nos nombres ?');
     await x.pixel('Parce qu’on ne manipule pas les mêmes informations. Un nombre de billets est entier. Une température peut avoir des décimales.');
-    await x.pixel('Et un montant financier demande une précision maîtrisée : le décimal fixe garde quatre décimales, sans petits écarts de calcul.');
+    await x.pixel('Pour l’argent, le décimal fixe : exactement quatre chiffres après la virgule, le reste est arrondi.');
     $('[data-sec="3"]', card).style.display = ''; scroll();
     await x.pixel('Dernier point : ne confonds pas la valeur stockée et la façon dont elle s’affiche.');
     x.todo('Choisis l’affichage Sans décimale et regarde le calcul.');
     x.target($('[data-g="f"] [data-v="0"]', card));
     const show = { 2: '39,99', eur: '39,99 €', 0: '40', 4: '39,9900' };
-    await x.wait({ 'lab.f': v => { $$('[data-g="f"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('[data-o="f"]', card).textContent = show[v]; if (v === '0') return true; } });
+    await x.wait({ 'lab.f': v => { $$('[data-g="f"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('[data-o="f"]', card).textContent = show[v]; scroll(); if (v === '0') return true; } });
     x.untarget();
-    await x.ok('Affichée 40, la valeur reste 39,99 dans les calculs. Le format ne remplace ni une conversion ni un arrondi.');
-    await K.jeu(x, { app: 'jeu104', title: 'Le bon type pour chaque valeur', btn: 'Vérifier', todo: 'Range chaque valeur dans le type qui lui convient.',
+    await x.ok('Affichée 40, la valeur reste 39,99 dans les calculs : le format ne change que l’affichage.');
+    await K.jeu(x, { app: 'jeu104', title: 'Le bon type pour chaque valeur', btn: 'Vérifier', todo: 'Fais monter chaque valeur dans la nacelle de son type.',
       options: [['txt', 'Texte'], ['ent', 'Nombre entier'], ['dec', 'Nombre décimal'], ['fix', 'Nombre décimal fixe']],
-      rows: [['a', 'Le code d’un portique : 007', 'txt', 'Un code n’est pas une quantité : il reste en texte, avec ses zéros.'], ['b', 'Un nombre de billets vendus : 3', 'ent', 'Des billets se comptent un par un : c’est un nombre entier.'], ['c', 'Une température relevée : 21,5', 'dec', 'Une mesure peut avoir des décimales : c’est un nombre décimal.'], ['d', 'Le montant d’une vente : 39,99 €', 'fix', 'Un montant financier demande une précision maîtrisée : le décimal fixe.']] });
+      rows: [['a', 'Le code d’un portique : 007', 'txt', 'Un code n’est pas une quantité : il reste en texte, avec ses zéros.'], ['b', 'Un nombre de billets vendus : 3', 'ent', 'Des billets se comptent un par un : c’est un nombre entier.'], ['c', 'Une température relevée : 21,5', 'dec', 'Une mesure peut avoir des décimales : c’est un nombre décimal.'], ['d', 'Le montant d’une vente, en euros : 39,99', 'fix', 'Pour l’argent, le décimal fixe : quatre chiffres après la virgule, sans écart d’arrondi.']] });
     await x.ok('Un code en texte, une quantité en entier, une mesure en décimal, un montant en décimal fixe.');
   },
 
@@ -196,28 +193,30 @@ const def = {
     /* 1 — Le portique 007 */
     { async run(x) {
       await x.say('oscar', 'Chaque portique possède un code unique. Les zéros au début du code sont importants pour notre système de maintenance.');
-      await x.pixel('Ouvrons le laboratoire dans Power Query. Une détection automatique a déjà converti les codes…');
+      await x.pixel('On ouvre le laboratoire dans Power Query. À l’import, Power BI devine le type de chaque colonne : ici, je n’ai gardé que ce qu’il a fait sur Code_Portique…');
       const pq = ensureLab(x, 0);
       const q = Q(x, 'Labo_Portiques');
       x.todo('Rends ses zéros à Code_Portique en lui donnant le bon type.');
       x.guide('[data-a="pqtype:Code_Portique"]');
       const BAD = { int: 'Nombre entier', dec: 'Nombre décimal', fixed: 'Nombre décimal fixe', date: 'Date', bool: 'Vrai/Faux' };
+      let fini = false;
       await pqWait(x, {
         tryType: ({ col, type }) => {
           if (col !== 'Code_Portique') return x.oops('', 'Concentre-toi sur Code_Portique pour l’instant.');
-          if (type !== 'text') return x.oops(BAD[type] || '', 'Ce type ne correspond pas à un code.');
+          if (type !== 'text') return K.err(x, BAD[type] || '', 'Ce type ne correspond pas à un code.');
         },
         check: () => {
           const T = ev(q);
           if (colT(T, 'Code_Portique') === 'text' && eq(vals(T, 'Code_Portique'), ['007', '008', '009'])) return true;
           if (colT(T, 'Code_Portique') === 'text' && eq(vals(T, 'Code_Portique'), ['7', '8', '9'])) {
             x.oops('Valeurs 7, 8 et 9 reconverties en texte');
-            setTimeout(() => x.todo('Supprime les étapes de conversion (×) pour revenir aux valeurs brutes.'), 2400);
+            setTimeout(() => { if (!fini) x.todo('Supprime les étapes de conversion (×) pour revenir aux valeurs brutes.'); }, 2400);
           }
         },
         replaceTry: ({ col }) => col === 'Code_Portique' ? x.oops('Modification manuelle d’un code') : x.oops('', 'Aucune valeur ne doit être modifiée.'),
         cmd: c => c === 'cols' ? x.oops('Suppression de la colonne') : x.oops('', 'Cette commande n’est pas nécessaire ici.')
       });
+      fini = true;
       x.guide();
       await x.ok('007, 008, 009 : les codes sont intacts. Le voyant du portique repasse au vert.');
     } },
@@ -228,7 +227,7 @@ const def = {
       const q = Q(x, 'Labo_Portiques');
       await x.say('gabriel', 'J’ai trois informations à analyser : la capacité d’un portique, sa température et le coût de son entretien.');
       await x.say('gabriel', 'Elles sont toutes numériques, mais je ne sais pas quel type utiliser.');
-      await x.pixel('Choisissons un type adapté à chacune. Le laboratoire lit les virgules à la française.');
+      await x.pixel('À toi de choisir un type pour chacune. Ici, la virgule sert de séparateur décimal, comme en France.');
       const want = { Capacite_Minute: 'int', Temperature_C: 'dec', Cout_Intervention: 'fixed' };
       const left = () => Object.keys(want).filter(n => colT(ev(q), n) !== want[n]);
       const todo = () => { const l = left(); x.todo(l.length === 3 ? 'Donne le bon type à Capacite_Minute, Temperature_C et Cout_Intervention.' : `Encore ${l.length === 1 ? 'une colonne' : l.length + ' colonnes'} : ${l.join(', ')}.`); x.guide(`[data-a="pqtype:${l[0]}"]`); };
@@ -241,7 +240,7 @@ const def = {
       await pqWait(x, {
         tryType: ({ col, type }) => {
           if (!want[col]) return x.oops('', col === 'Code_Portique' ? 'Code_Portique est déjà correct : il reste en Texte.' : 'Cette colonne viendra plus tard.');
-          if (type !== want[col]) return x.oops((ERR[col] || {})[type] || '', 'Ce type ne correspond pas à cette information.');
+          if (type !== want[col]) return K.err(x, (ERR[col] || {})[type] || '', 'Ce type ne correspond pas à cette information.');
         },
         check: () => {
           const T = ev(q);
@@ -255,7 +254,7 @@ const def = {
         replaceTry: ({ col }) => col === 'Cout_Intervention' ? x.oops('Arrondi prématuré à deux décimales') : x.oops('', 'Aucune valeur ne doit être modifiée.')
       });
       x.guide();
-      const ctl = K.lesson('Contrôle technique du laboratoire', 'Les nombres sont prêts', `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b class="num" style="font-size:26px">37</b><small>Capacité totale, en passages par minute</small></div><div class="flow-box on"><b class="num" style="font-size:26px">245,5717${' '}€</b><small>Coût total des interventions</small></div></div><p class="lc-note">Contrôles faits par le moteur du jeu : aucune mesure n’est créée dans le projet.</p>`);
+      const ctl = K.lesson('Contrôle technique du laboratoire', 'Les nombres sont prêts', `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b class="num" style="font-size:26px">37</b><small>Capacité totale, en passages par minute</small></div><div class="flow-box on"><b class="num" style="font-size:26px">245,5717${' '}€</b><small>Coût total des interventions</small></div></div><p class="lc-note">Ces totaux sont calculés pour toi : rien n’est ajouté au projet.</p>`);
       x.app('ctl104', ctl);
       await x.ok('Capacité totale : 37. Coût total : 245,5717 €, sans perdre une seule décimale.');
       x.app('pbi');
@@ -270,7 +269,7 @@ const def = {
       await x.pixel('Une date donne le jour, une heure le moment de la journée, et une date/heure réunit les deux.');
       const want = { Date_Controle: 'date', Heure_Controle: 'time', Horodatage: 'datetime' };
       const left = () => Object.keys(want).filter(n => colT(ev(q), n) !== want[n]);
-      const todo = () => { const l = left(); x.todo(l.length === 3 ? 'Type Date_Controle, Heure_Controle et Horodatage.' : `Encore ${l.length === 1 ? 'une colonne' : l.length + ' colonnes'} : ${l.join(', ')}.`); x.guide(`[data-a="pqtype:${l[0]}"]`); };
+      const todo = () => { const l = left(); x.todo(l.length === 3 ? 'Donne le bon type à Date_Controle, Heure_Controle et Horodatage.' : `Encore ${l.length === 1 ? 'une colonne' : l.length + ' colonnes'} : ${l.join(', ')}.`); x.guide(`[data-a="pqtype:${l[0]}"]`); };
       todo();
       const ERR = {
         Date_Controle: { text: 'Date_Controle en Texte', bool: 'Date_Controle en Vrai/Faux' },
@@ -280,14 +279,14 @@ const def = {
       await pqWait(x, {
         tryType: ({ col, type }) => {
           if (!want[col]) return x.oops('', 'Cette colonne est déjà traitée, ou viendra plus tard.');
-          if (type !== want[col]) return x.oops((ERR[col] || {})[type] || '', 'Ce type ne correspond pas à cette information.');
+          if (type !== want[col]) return K.err(x, (ERR[col] || {})[type] || '', 'Ce type ne correspond pas à cette information.');
         },
         check: () => { const T = ev(q); if (!left().length && !errs(T)) return true; todo(); }
       });
       x.guide();
-      x.todo('Quel portique a été contrôlé le 5 juin 2026 à 10:12:03 ?');
+      x.todo('Lis la ligne de 10:12:03 et vise le bon portique.');
       await x.ask('Contrôle du 5 juin 2026 à 10:12:03 : quel portique ?', [{ t: 'Portique 007', err: 'Réponse 007' }, { t: 'Portique 008', ok: true }, { t: 'Portique 009', err: 'Réponse 009' }]);
-      await x.ok('Le 008. Les neuf valeurs de temps sont bien interprétées.');
+      await x.ok('Le 008 ! Dates, heures et horodatages sont bien lus.');
     } },
 
     /* 4 — Ouvert ou fermé ? */
@@ -306,7 +305,7 @@ const def = {
       await pqWait(x, {
         tryType: ({ col, type }) => {
           if (col !== 'Ouvert') return x.oops('', 'Seule la colonne Ouvert est concernée.');
-          if (type !== 'bool') return x.oops(ERR[type] || '', 'Ce type ne représente pas un état ouvert ou fermé.');
+          if (type !== 'bool') return K.err(x, ERR[type] || '', 'Ce type ne représente pas un état ouvert ou fermé.');
         },
         filterTry: ({ keep }) => {
           if (phase === 0) return x.oops('', 'Convertis d’abord la colonne en Vrai/Faux.');
@@ -355,6 +354,7 @@ const def = {
       await x.wait({ 'lab.l': v => { setL(v); if (v === 'us') return true; } });
       x.untarget();
       await x.pixel('Une mauvaise configuration peut donner une erreur visible… ou une date valide mais fausse. La seconde est la plus dangereuse.');
+      await x.pixel('Touche l’icône de type de la colonne › Utiliser les paramètres régionaux… : tu indiques le pays de la colonne.');
       ensureLab(x, 4, 'Labo_Regional');
       const q = Q(x, 'Labo_Regional');
       const want = { Date_FR: 'date', Date_US: 'date', Montant_FR: 'fixed', Montant_US: 'fixed' };
@@ -386,7 +386,7 @@ const def = {
 
     /* 6 — Les deux erreurs mystérieuses */
     { async run(x) {
-      await x.say('gabriel', 'Le service exploitation a converti ses quantités et ses dates, mais Power Query affiche deux erreurs.');
+      await x.say('gabriel', 'Le service exploitation veut convertir ses quantités et ses dates, mais deux valeurs coincent.');
       await x.say('gabriel', 'Peut-on simplement supprimer les lignes concernées ?');
       await x.pixel('Certainement pas sans comprendre ce qui s’est passé : on perdrait des informations utiles.');
       ensureLab(x, 5, 'Labo_Erreurs');
@@ -397,7 +397,7 @@ const def = {
       const step = () => {
         if (phase === 0) { x.todo('Convertis Quantite_Brute en Nombre entier et Date_Brute en Date.'); x.guide('[data-a="pqtype:Quantite_Brute"]'); }
         else if (phase === 1) { x.todo('Touche chacune des deux cellules Error pour lire son détail.'); x.guide('.pq td.err'); }
-        else { x.todo('Étape Source, puis Remplacer les valeurs sur les deux valeurs brutes.'); x.guide(['[data-q="step:0"]', '[data-q="cmd:replace"]']); }
+        else { x.todo('Touche l’étape Source, puis Remplacer les valeurs pour corriger N/A et 31/06/2026.'); x.guide(['[data-q="step:0"]', '[data-q="cmd:replace"]', '[data-d="insert"]']); }
       };
       step();
       await pqWait(x, {
@@ -424,16 +424,21 @@ const def = {
       });
       x.guide();
       if (phase === 1.5) {
-        await x.pixel('N/A n’est pas un entier, et le 31 juin n’existe pas. Ne devinons rien : demandons au service producteur.');
+        await x.pixel('N/A n’est pas un nombre, et le 31 juin n’existe pas. On ne devine pas : on demande à Oscar.');
         toast('oscar', 'Justificatif COR-104', 'Corrections confirmées par l’exploitation');
-        await x.say('oscar', 'Justificatif COR-104, après vérification du registre de maintenance :');
-        await x.say('oscar', 'T002 : la quantité confirmée est de 10. T003 : la date correcte est le 30/06/2026.');
+        await x.say('oscar', 'J’ai vérifié le registre : pour T002, la quantité est 10. Pour T003, la bonne date est le 30/06/2026.');
       }
       phase = 2; step();
+      let insertSaid = false;
       await pqWait(x, {
         tryType: ({ type }) => type === 'text' ? x.oops('Conversion des colonnes en Texte pour masquer les erreurs') : x.oops('', 'Les types sont bons : corrige les valeurs brutes.'),
         check: () => { const T = ev(q); if (typed() && !errs(T) && T.rows.length === 4 && eq(vals(T, 'Quantite_Brute'), [12, 10, 8, 15]) && eq(vals(T, 'Date_Brute'), ['2026-06-05', '2026-06-06', '2026-06-30', '2026-06-07'])) return true; },
-        cmd: c => c === 'rows' ? x.oops('Suppression de T002') : c === 'replace' ? undefined : x.oops('', 'Cette commande n’est pas nécessaire ici.'),
+        cmd: c => {
+          if (c === 'rows') return x.oops('Suppression de T002');
+          if (c !== 'replace') return x.oops('', 'Cette commande n’est pas nécessaire ici.');
+          const pq = x.pbi.pqs;
+          if (!insertSaid && pq.selCol && pq.selStep !== null && pq.selStep < q.steps.length - 1) { insertSaid = true; x.note('Power Query prévient : une étape insérée au milieu peut changer la suite. Ici, c’est voulu : touche Insérer.'); }
+        },
         replaceTry: ({ col, from, to, at }) => {
           if (at >= typeIdx()) return x.oops('Correction après conversion sans traiter les cellules Error');
           const F = from.trim().toUpperCase(), T2 = to.trim();
@@ -459,7 +464,7 @@ const def = {
       });
       x.guide();
       await x.ok('4 lignes sur 4, 0 erreur, et une quantité totale de 45.');
-      await x.pixel('Bravo ! Tu as corrigé les erreurs sans supprimer d’informations utiles. C’est exactement ce qu’on attend d’un Data Analyst.');
+      await x.pixel('Attention : ce remplacement se rejoue à chaque actualisation. Un futur N/A deviendrait 10 : mieux vaut corriger le fichier à la source.');
     } },
 
     /* 7 — L'audit des quinze colonnes */
@@ -490,7 +495,7 @@ const def = {
         tryType: ({ col, type, query }) => {
           const w = (WANT[query] || {})[col];
           if (type === w) return;
-          return x.oops(ERR(query, col, type), `${col} doit être de type ${TN[w]}.`);
+          return K.err(x, ERR(query, col, type), `${col} doit être de type ${TN[w]}.`);
         },
         check: () => { if (audited.size >= 15 && typeOk()) return true; todo(); },
         query: () => {},
@@ -500,7 +505,7 @@ const def = {
         cmd: c => ['cols', 'rows', 'newsource'].includes(c) ? x.oops('Ajout d’une table, d’une relation ou suppression de lignes') : x.oops('', 'Cette commande n’est pas nécessaire ici.'),
         close: () => x.oops('', 'Termine d’abord l’audit des quinze colonnes.')
       });
-      const ctl = K.lesson('Contrôle d’intégrité avant application', 'Rien n’a bougé dans les données', `<div class="flow-row"><div class="flow-box on"><b class="num">20</b><small>Lignes de vente</small></div><div class="flow-box on"><b class="num">40</b><small>Billets vendus</small></div><div class="flow-box on"><b class="num">1${' '}310${' '}€</b><small>Montant TTC</small></div></div><div class="flow-row" style="margin-top:8px"><div class="flow-box on"><b class="num">27</b><small>Entrées</small></div><div class="flow-box on"><b class="num">20</b><small>Ventes distinctes</small></div><div class="flow-box on"><b class="num">27</b><small>Entrées distinctes</small></div></div>`);
+      const ctl = K.lesson('Dernière vérification avant d’appliquer', 'Rien n’a bougé dans les données', `<div class="flow-row"><div class="flow-box on"><b class="num">20</b><small>Lignes de vente</small></div><div class="flow-box on"><b class="num">40</b><small>Billets vendus</small></div><div class="flow-box on"><b class="num">1${' '}310${' '}€</b><small>Montant TTC</small></div></div><div class="flow-row" style="margin-top:8px"><div class="flow-box on"><b class="num">27</b><small>Entrées</small></div><div class="flow-box on"><b class="num">20</b><small>Ventes distinctes</small></div><div class="flow-box on"><b class="num">27</b><small>Entrées distinctes</small></div></div>`);
       x.app('integ', ctl);
       await x.ok('Quinze colonnes conformes, zéro erreur, 47 lignes conservées.');
       await x.pixel('Les montants n’ont pas encore de centimes, mais en décimal fixe ils pourront accueillir un futur tarif à 39,99 €.');
@@ -513,7 +518,7 @@ const def = {
       if (!pbi.pqs) pbi.openPQ(pbi.P.queries, { label: 'Wonderland_Pilotage' });
       await x.say('gabriel', 'Pourquoi les prix n’apparaissent-ils pas avec le symbole euro ?');
       await x.pixel('Leur type numérique est bon. Il reste à transmettre les changements au modèle, puis à choisir leur format d’affichage.');
-      x.todo('Transmets les transformations au modèle.');
+      x.todo('Touche Fermer et appliquer pour envoyer les changements au modèle.');
       x.guide('[data-q="cmd:apply"]');
       await x.wait({
         'pq.apply': () => { pbi.applyPQ(); pbi.closePQ(); pbi.loading('Application des modifications aux deux tables…', 47); return true; },
@@ -525,15 +530,15 @@ const def = {
       x.guide();
       await x.wait({ 'load.done': () => true, 'load.cancel': () => x.oops('', 'Laisse l’application se terminer.') });
       const fiche = K.lesson('Fiche des formats', 'L’affichage attendu', `<table class="tbl" style="width:100%"><thead><tr><th><span class="thc">Champ</span></th><th><span class="thc">Format</span></th></tr></thead><tbody>
-        ${[['Prix_Unitaire', 'Monnaie, euros, 2 décimales'], ['Montant_TTC', 'Monnaie, euros, 2 décimales'], ['Quantite', 'Nombre entier'], ['Date_Achat', 'jj/mm/aaaa'], ['Date_Visite', 'jj/mm/aaaa'], ['Date_Entree', 'jj/mm/aaaa'], ['Heure_Entree', 'hh:mm:ss']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+        ${[['Prix_Unitaire', 'Monnaie, euros, 2 décimales'], ['Montant_TTC', 'Monnaie, euros, 2 décimales'], ['Quantite', 'Nombre entier (déjà en place)'], ['Date_Achat', 'jj/mm/aaaa (déjà en place)'], ['Date_Visite', 'jj/mm/aaaa (déjà en place)'], ['Date_Entree', 'jj/mm/aaaa (déjà en place)'], ['Heure_Entree', 'hh:mm:ss (déjà en place)']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
         <p class="lc-note">Ces formats sont des propriétés d’affichage du modèle : les valeurs restent numériques ou temporelles.</p>`);
       x.app('fiche104', fiche);
-      await x.pixel('Voici la fiche des formats. Quantite et Heure_Entree s’affichent déjà correctement : vérifie-les simplement.');
+      await x.pixel('Voici la fiche des formats. Quantite, les dates et Heure_Entree s’affichent déjà comme il faut : vérifie-les simplement.');
       await x.pixel('Pour le reste, ouvre la vue Table, sélectionne une colonne et utilise l’onglet Outils de colonne.');
       x.app('pbi');
       const F = () => pbi.P.formats;
       const left = () => NEED.filter(([k, , ok]) => !ok(F()[k]));
-      const todo = () => { const l = left(); if (!l.length) return; x.todo(`Format suivant : ${l[0][1]} (${5 - l.length}/5).`); x.guide(pbi.st.view !== 'table' ? '[data-a="view:table"]' : ['[data-a="colfmt"]', '[data-a="colcur"]']); };
+      const todo = () => { const l = left(); if (!l.length) return; x.todo(`Format suivant : ${l[0][1]} (${NEED.length - l.length}/${NEED.length}).`); x.guide(pbi.st.view !== 'table' ? '[data-a="view:table"]' : ['[data-a="colfmt"]', '[data-a="colcur"]']); };
       todo();
       await x.wait({
         view: () => { setTimeout(todo, 0); }, 'table.select': () => {}, 'col.select': () => {}, tab: () => {},
@@ -592,12 +597,9 @@ const def = {
   ],
   suite: [
     { bg: 'conseil', n: 'Le lendemain matin, Victoria a posé trois documents retournés sur la table de réunion.' },
-    { p: 'victoria', t: 'Nos données sont disponibles et correctement typées. Maintenant, j’aimerais connaître trois chiffres essentiels.' },
-    { card: { k: 'Les trois documents de Victoria', chips: ['Billets vendus : ?', 'Ventes TTC : ?', 'Entrées effectives : ?'] } },
-    { p: 'victoria', t: 'Je veux obtenir ces chiffres directement à partir de notre rapport Power BI.' },
-    { p: 'pixel', t: 'C’est le moment que nous attendions ! Power BI sait faire des calculs simples sans que tu écrives la moindre formule.' }
+    { p: 'pixel', t: 'On dirait que Victoria prépare des questions… et qu’elle attend des chiffres.' }
   ],
-  accroche: 'Tu vérifieras les types des quinze colonnes, les paramètres régionaux et les erreurs de conversion, puis les formats d’affichage.',
+  accroche: 'Pourquoi le portique 007 devient-il 7 ? Enquête sur la façon dont Power BI lit les chiffres et les dates.',
   fin(P) { fixQueries(P); applyQueries(P); Object.assign(P.formats, clone(FMT)); P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

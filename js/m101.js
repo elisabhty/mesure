@@ -77,44 +77,38 @@ const def = {
         <div class="flow-arrow">${arrow}</div>
         <div class="flow-box" data-k="3"><b>Rapports interactifs</b><small>Visualiser, explorer et comprendre</small></div>
         <div class="flow-arrow">${arrow}</div>
-        <div class="flow-box" data-k="4"><b>Power BI Service</b><small>Publier, partager et actualiser</small></div>
+        <div class="flow-box" data-k="4"><b>Service Power BI</b><small>Publier, partager et actualiser</small></div>
       </div>`);
     x.app('lecon', card);
     const light = k => { $$('.flow-box', card).forEach(b => b.classList.remove('hot')); const row = $(`[data-k="${k}"]`, card); (row.classList.contains('flow-row') ? $$('.flow-box', row) : [row]).forEach(b => b.classList.add('on', 'hot')); };
-    await x.pixel('Power BI est un outil d’analyse et de visualisation de données développé par Microsoft.');
-    await x.pixel('Il permet de récupérer des données de différentes sources, de les transformer, de les relier et de créer des rapports interactifs.');
-    light(0); await x.pixel('Tout commence par des fichiers bruts : des classeurs Excel, des fichiers CSV, des bases SQL.');
+    await x.pixel('Power BI, c’est l’outil de Microsoft qui transforme des fichiers en tableaux de bord.');
+    light(0); await x.pixel('Au départ : des fichiers bruts, Excel, CSV ou bases SQL.');
     light(1); await x.pixel('Power Query les importe et les nettoie.');
     light(2); await x.pixel('Le modèle relie les tables entre elles, et le langage DAX calcule les indicateurs.');
-    light(3); await x.pixel('Les rapports permettent ensuite de visualiser et d’explorer les résultats.');
-    light(4); await x.pixel('Enfin, Power BI Service sert à publier et partager le travail.');
+    light(3); await x.pixel('Les rapports montrent les résultats.');
+    light(4); await x.pixel('Et le service Power BI, en ligne, les partage.');
     await K.jeu(x, { app: 'jeu101', pairs: true, title: 'De la source au rapport', btn: 'Vérifier', todo: 'Fais monter chaque outil dans la nacelle de son rôle.',
-      rows: [['pq', 'Power Query', 'pq', 'Power Query intervient au début : il importe et nettoie les fichiers.'], ['dax', 'Modèle et DAX', 'dax', 'Le modèle relie les tables, et DAX calcule les indicateurs.'], ['rap', 'Rapports', 'rap', 'Les rapports servent à visualiser et à explorer les résultats.'], ['svc', 'Power BI Service', 'svc', 'Power BI Service arrive en dernier : il publie et partage le travail.']],
+      rows: [['pq', 'Power Query', 'pq', 'Power Query prépare les données, avant tout le reste.'], ['dax', 'Modèle et DAX', 'dax', 'Le modèle relie les tables et DAX calcule. Ce n’est ni le nettoyage ni l’affichage.'], ['rap', 'Rapports', 'rap', 'Le rapport montre les chiffres. On ne répare pas une donnée dans un graphique.'], ['svc', 'Service Power BI', 'svc', 'Le service Power BI partage le rapport en ligne : c’est la dernière étape.']],
       options: [['rap', 'Visualiser et explorer'], ['svc', 'Publier et partager'], ['pq', 'Importer et nettoyer'], ['dax', 'Relier et calculer']] });
     await x.ok('Importer, relier et calculer, visualiser, puis partager : c’est tout le parcours.');
     x.app('lecon');
     $$('.flow-box', card).forEach(b => b.classList.remove('hot'));
-    await x.pixel('Notre objectif n’est pas simplement de créer de beaux graphiques.');
-    await x.pixel('Nous devons transformer les données en informations utiles pour prendre des décisions.');
 
     /* Visite de l'interface */
     demo(x, 'report');
     const pbi = x.pbi;
-    await x.pixel('Voici Power BI Desktop, avec un petit projet d’entraînement que j’ai préparé.');
+    await x.pixel('Voici Power BI Desktop, avec un projet d’entraînement : tu peux tout toucher, Wonderland ne risque rien.');
     const tour = [
-      ['.ribbon', 'En haut, le ruban regroupe les commandes principales.'],
-      ['.rail', 'À gauche, trois icônes : la vue Rapport, la vue Table et la vue Modèle.'],
-      ['.canvas', 'Au centre, le canevas : on y organise les éléments du rapport.'],
-      ['.pagetabs', 'Juste en dessous, les onglets servent à naviguer entre les pages.'],
-      ['.panes', 'En bas, le volet Données donne accès aux tables et à leurs colonnes.'],
-      ['[data-a="cmd:transform"]', 'Et ce bouton ouvre Power Query, l’éditeur qui prépare les données avant leur chargement.']
+      ['.ribbon', 'En haut, le ruban : toutes les commandes.'],
+      ['.rail', 'À gauche, les vues : Rapport, Table et Modèle. Les deux grisées, c’est pour bien plus tard.'],
+      ['.canvas', 'Au centre, le canevas : la page du rapport. Ses onglets sont juste en dessous.'],
+      ['.panes', 'En bas, le volet Données : tes tables et leurs colonnes. Sur ordinateur, il est à droite.']
     ];
     for (const [sel, t] of tour) { pbi.mark(sel); await x.pixel(t); }
     pbi.mark();
-    await x.pixel('Les données de ce projet sont indépendantes de Wonderland : tu peux explorer sans risque.');
     const seen = new Set();
     const marks = () => pbi.mark(['report', 'table', 'model'].filter(v => !seen.has(v)).map(v => `[data-a="view:${v}"]`));
-    x.todo('Touche les trois icônes de gauche pour passer d’une vue à l’autre.');
+    x.todo('Touche les trois premières vues, à gauche.');
     marks();
     await x.wait({
       view: v => { seen.add(v); marks(); if (seen.size === 3) return true; },
@@ -129,9 +123,9 @@ const def = {
     /* 1 — Les données dispersées */
     { async run(x) {
       await x.pixel('Regarde ce que les différents services nous ont envoyé.');
-      await x.pixel('Certains travaillent avec Excel, d’autres utilisent des fichiers CSV ou des bases de données. Avant de commencer, identifions ces sources.');
+      await x.pixel('Excel, CSV, bases de données… chaque service a son format. On fait le tri ?');
       const B = K.matching({ key: () => want,
-        title: 'Les sources de Wonderland', intro: 'Chaque source monte dans la nacelle de son format.',
+        title: 'Les sources de Wonderland', intro: 'Regarde l’extension ou la nature de chaque source.',
         rows: [
           { id: 'xlsx', label: 'Billetterie.xlsx', sub: 'Envoyé par la billetterie' },
           { id: 'csv', label: 'Frequentation.csv', sub: 'Export des portiques d’entrée' },
@@ -161,16 +155,16 @@ const def = {
           B.mark(Object.keys(want)); B.lock(); return true;
         }
       });
-      await x.ok('Les six sources sont identifiées. Je range les dossiers dans l’armoire !');
+      await x.ok('Les six sources sont identifiées : Excel, CSV, SQL, PDF, dossier et Web.');
     } },
 
     /* 2 — Le bon outil pour la bonne mission */
     { async run(x) {
       const D = K.desktop(['excel', 'word', 'ppt', 'pbi', 'files', 'web', 'calc', 'bin']);
       x.app('desk', D);
-      await x.say('gabriel', 'J’ai besoin de comparer les recettes de nos restaurants.');
-      await x.say('gabriel', 'J’aimerais pouvoir sélectionner un mois ou un restaurant et voir automatiquement les résultats correspondants.');
-      await x.pixel('Quel environnement permettrait de répondre à son besoin en créant un rapport interactif ?');
+      await x.say('gabriel', 'J’ai besoin de comparer nos ventes de billets.');
+      await x.say('gabriel', 'J’aimerais choisir un jour ou un canal et voir les résultats se mettre à jour tout seuls.');
+      await x.pixel('Quelle appli permet de faire ce rapport interactif ?');
       x.todo('Ouvre la bonne application sur le bureau.');
       x.guide(() => $('[data-app="pbi"]', D));
       const errs = { word: 'Word', ppt: 'PowerPoint', excel: 'Excel', bin: 'Corbeille', web: 'Navigateur', files: 'Explorateur', calc: 'Calculatrice' };
@@ -242,7 +236,7 @@ const def = {
           <div class="flow-box"><b>Attractions</b><small>ID_Attraction<br>Nom<br>Passages</small></div>
         </div>
         <svg viewBox="0 0 300 40" style="width:100%; height:40px; margin-top:4px" fill="none" stroke="#B5BAD0" stroke-width="1.5" stroke-dasharray="4 4"><path d="M50 2v18h100V2M150 20h100V2"/></svg>
-        <p class="lc-note">Illustration d’un futur modèle de données. Les relations seront enseignées dans le module 3.</p>`);
+        <p class="lc-note">Exemple de modèle à plusieurs tables. On apprendra à les relier plus tard.</p>`);
       x.app('illu', illu);
       await x.pixel('Mais à Wonderland, nous aurons bientôt des données sur les visiteurs, les billets, les attractions et les dépenses.');
       for (const b of $$('.flow-box', illu)) { b.classList.add('on'); await x.pause(350); }
@@ -274,19 +268,19 @@ const def = {
       await x.pixel('Oui ! Power BI possède un éditeur appelé Power Query.');
       await x.pixel('Il permet de préparer les données avant de les exploiter.');
       x.closeAnswer();
-      x.todo('Depuis le ruban Accueil, clique sur Transformer les données.');
+      x.todo('Dans le ruban Accueil, touche Transformer les données.');
       x.guide('[data-a="cmd:transform"]');
       const cmdErr = { get: 'Obtenir les données', excel: 'Obtenir les données', enter: 'Obtenir les données', refresh: 'Actualiser', newmeasure: 'Nouvelle mesure' };
       await x.wait({
         cmd: c => {
           if (c === 'transform') { x.pbi.openPQ(demoQueries()); return true; }
-          return x.oops(cmdErr[c] || '', 'Cette commande ne sert pas ici. Cherche Transformer les données.');
+          return K.err(x, cmdErr[c] || '', 'Cette commande ne sert pas ici. Cherche Transformer les données.');
         },
         view: v => v === 'table' ? x.oops('Vue Table') : undefined
       });
       x.guide();
       await x.pause(500, true);
-      x.todo('Repère le panneau Étapes appliquées, en bas, et touche ses étapes.');
+      x.todo('Repère Étapes appliquées (à droite sur ordinateur, en bas ici) et touche ses étapes.');
       x.pbi.mark('.pq-steps');
       let seen = false;
       const look = () => { if (!seen) { seen = true; x.pbi.mark('[data-q="x"]'); x.todo('Ferme maintenant l’éditeur avec la croix, sans rien modifier.'); } };
@@ -295,7 +289,7 @@ const def = {
         'pq.step': () => { look(); },
         'pq.steps': () => { look(); },
         'pq.close': close, 'pq.apply': close,
-        'pq.cmd': c => x.oops(c === 'cols' || c === 'rows' ? 'Supprimer une colonne' : c === 'replace' ? 'Modifier une valeur' : '', 'Aucune nouvelle source n’est nécessaire ici.'),
+        'pq.cmd': c => K.err(x, c === 'cols' || c === 'rows' ? 'Supprimer une colonne' : c === 'replace' ? 'Modifier une valeur' : '', 'Aucune nouvelle source n’est nécessaire ici.'),
         'pq.typeTry': () => x.oops('Modifier une valeur'),
         'pq.delstep': () => x.oops('', 'Garde les étapes intactes : nous observons seulement.'),
         'pq.replaceNoCol': () => x.oops('Modifier une valeur')
@@ -368,7 +362,7 @@ const def = {
     { async run(x) {
       await x.say('victoria', 'Avant de te confier les données de la billetterie, explique-moi comment tu comptes transformer nos fichiers en informations utiles.');
       const B = K.ordering({ key: () => want,
-        title: 'Le processus d’analyse', intro: 'Pose chaque gare du trajet, de la première à la dernière.', btn: 'Valider le processus',
+        title: 'Le processus d’analyse', btn: 'Valider le processus',
         items: [['report', 'Créer les rapports'], ['clean', 'Nettoyer les données'], ['publish', 'Publier et partager'], ['connect', 'Se connecter aux sources'], ['calc', 'Calculer les indicateurs'], ['model', 'Organiser le modèle']]
       });
       x.app('m8', B.el);
@@ -416,8 +410,7 @@ const def = {
     ['Le processus d’analyse', 'Dans quel ordre travaille un analyste ?', 'Se connecter aux sources, nettoyer, organiser le modèle, calculer les indicateurs, créer les rapports, puis publier et partager.']
   ],
   suite: [
-    { bg: 'bureau', mail: { de: 'lola', heure: '08:30', objet: 'Les ventes de billets', corps: ['Bonjour ! J’ai récupéré le fichier Excel de la billetterie. Il contient toutes les ventes de billets des premiers jours du mois.', 'Je te l’envoie, Victoria attend les premiers chiffres !'], pj: { nom: 'Billetterie_Wonderland.xlsx', type: 'xlsx', info: 'Nouveau fichier disponible' } } },
-    { p: 'pixel', t: 'Notre première véritable source de données ! Aujourd’hui, nous allons apprendre à l’importer dans Power BI.' }
+    { bg: 'bureau', n: 'Le lendemain matin. Une notification clignote sur ton écran : un message de Lola.' }
   ],
   fin(P) { EX7(P); }
 };

@@ -1,4 +1,4 @@
-/* Mission 207 — Les tarifs désordonnés (clés de comparaison, nomenclatures, correspondances confirmées) */
+/* Mission 207 — Les libellés désordonnés (clés de comparaison, liste officielle, correspondances confirmées) */
 (function () {
 'use strict';
 const { esc, fr, $ } = window.PBQ;
@@ -23,33 +23,32 @@ const fnQ = P => P.queries.find(q => q.id === 'q_fn207' || q.fn207);
 
 const def = {
   id: 207,
-  objectifs: ['Construire une clé de comparaison sans écraser la source', 'Retrouver les libellés officiels à partir d’une nomenclature', 'Ajouter une correspondance seulement après confirmation', 'Tester les cas qui doivent réussir et ceux qui doivent être refusés'],
+  objectifs: ['Construire une clé de comparaison sans écraser la source', 'Retrouver les libellés officiels à partir d’une liste officielle', 'Ajouter une correspondance seulement après confirmation', 'Tester les cas qui doivent réussir et ceux qui doivent être refusés'],
   intro: [
     { bg: 'exploitation', n: 'Lundi 8 juin, 8 h 40. Les premières équipes rejoignent les attractions. Dans le bureau Data, Oscar examine une liste de valeurs.' },
     { card: { k: 'Attraction', h: 'Dragon', p: '« dragon », entouré d’espaces' } },
     { p: 'oscar', t: 'Pourquoi notre attraction apparaît-elle sous deux écritures ? Nous n’avons qu’un seul Dragon.' },
-    { p: 'pixel', t: 'L’écriture diffère par les espaces et la casse. Une analyse pourrait les présenter comme deux catégories distinctes.' },
+    { p: 'pixel', t: 'Des espaces en trop, une minuscule : pour Power BI, ce sont deux attractions différentes.' },
     { clear: 1, card: { k: 'Type_Maintenance', h: 'Corrective · Correctif' } },
     { p: 'gabriel', t: 'Ici aussi, nous pouvons simplement remplacer le mot.' },
-    { p: 'oscar', t: 'Probablement. Mais selon les anciens outils, certains libellés avaient un sens particulier. Je préfère vérifier la nomenclature.' },
-    { p: 'pixel', t: 'C’est la différence entre corriger une présentation et décider que deux termes désignent la même catégorie métier.' },
+    { p: 'oscar', t: 'Sans doute. Mais dans l’ancien logiciel, certains mots avaient un sens à part. Je préfère vérifier.' },
+    { p: 'pixel', t: 'Corriger une écriture, ça va. Décider que deux mots veulent dire la même chose, il faut une preuve.' },
     { clear: 1, card: { k: 'Ancien catalogue tarifaire', h: 'Étudiant · ETUDIANT · Etud.' } },
-    { p: 'victoria', t: 'Ce problème existe aussi dans nos tarifs. Si nous normalisons mal les libellés, nous pouvons regrouper des catégories qui ne devraient pas l’être.' },
-    { p: 'victoria', t: 'Aujourd’hui, appliquez une méthode contrôlée au registre de maintenance. Chaque remplacement doit pouvoir être expliqué.' },
+    { p: 'victoria', t: 'Ce problème existe aussi dans nos tarifs. Aujourd’hui, appliquez une méthode contrôlée au registre de maintenance : chaque remplacement devra s’expliquer.' },
     { btn: 'Remplacer une écriture ou changer un fait ?' }
   ],
   leconTitre: 'Remplacer une écriture ou changer un fait ?',
   async lecon(x) {
     const card = K.lesson('Leçon', 'Trois gestes très différents', `
-      <div class="flow-row" style="grid-template-columns:1fr"><div class="flow-box on"><b>Nettoyage de présentation</b><small>« dragon » entouré d’espaces → « dragon » : on retire les espaces périphériques</small></div><div class="flow-box on"><b>Normalisation vers une nomenclature</b><small>« dragon » → « Dragon » : le libellé officiel vient d’un référentiel</small></div><div class="flow-box"><b>Modification d’un état métier</b><small>« Planifiée » → « Terminée » : un changement de fait, qui exige une preuve</small></div></div>
+      <div class="flow-row" style="grid-template-columns:1fr"><div class="flow-box on"><b>Nettoyage</b><small>« dragon » entouré d’espaces → « dragon » : on retire les espaces au début et à la fin</small></div><div class="flow-box on"><b>Écriture officielle</b><small>« dragon » → « Dragon » : la bonne écriture vient de la liste officielle (on dit aussi nomenclature)</small></div><div class="flow-box"><b>Changement d’un fait</b><small>« Planifiée » → « Terminée » : un changement de fait, qui exige une preuve</small></div></div>
       <div data-sec="2" style="display:none; margin-top:14px"></div>`);
     x.app('lecon', card);
     const sc = card.firstElementChild;
     await x.pixel('Une normalisation peut rendre une valeur plus cohérente. Elle ne doit pas décider qu’une intervention est terminée.');
     await x.say('oscar', 'Même si sa date est ancienne ?');
     await x.pixel('Oui. Une date passée ne prouve pas l’exécution : l’intervention a pu être reportée, ou le statut mis à jour en retard. À toi de classer quatre changements.');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quel geste ?', btn: 'Vérifier', options: [['net', 'Nettoyage'], ['nom', 'Nomenclature'], ['fait', 'Fait métier']],
-      rows: [['a', '« Wonder Wheel  » → « Wonder Wheel »', 'Espace final retiré'], ['b', '« terminee » → « Terminée »', 'Écriture officielle du statut'], ['c', '« Planifiée » → « Terminée »', 'La date est passée'], ['d', '« dragon » → « Dragon »', 'Libellé du référentiel']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
+    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quel geste ?', btn: 'Vérifier', options: [['net', 'Nettoyage'], ['nom', 'Liste officielle'], ['fait', 'Refusé sans preuve']],
+      rows: [['a', '« Wonder Wheel  » → « Wonder Wheel »', 'Espace final retiré'], ['b', '« terminee » → « Terminée »', 'Écriture officielle du statut'], ['c', '« Planifiée » → « Terminée »', 'La date est passée'], ['d', '« dragon » → « Dragon »', 'Écriture de la liste officielle']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
     const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
     requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
     const SOL = { a: 'net', b: 'nom', c: 'fait', d: 'nom' };
@@ -59,11 +58,12 @@ const def = {
       const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
       if (!bad.length) { B.lock(); return true; }
       if (bad.includes('c')) return x.oops('', 'Passer de Planifiée à Terminée change un fait : il faut une preuve d’exécution.');
-      if (bad.includes('b') || bad.includes('d')) return x.oops('', 'Choisir l’écriture officielle, c’est appliquer une nomenclature.');
+      if (bad.includes('b') || bad.includes('d')) return x.oops('', 'Choisir l’écriture officielle, c’est appliquer la liste officielle.');
       return x.oops('', 'Retirer un espace en bout de texte ne change que la présentation.');
     } });
-    await K2.ask(x, 'Remplacer les caractères « Correctif » partout dans les textes, est-ce une bonne règle ?', [{ t: 'Non : on compare des valeurs entières, sur le champ ciblé', ok: true }, { t: 'Oui, c’est plus rapide', msg: 'Un remplacement partiel modifierait aussi des phrases ou des catégories plus longues.' }]);
-    await x.ok('La bonne écriture vient d’un référentiel défini, pas d’une majuscule automatique : Dragon, Wonder Wheel, Préventive, Terminée.');
+    await K2.ask(x, 'Remplacer « Correctif » partout où le mot apparaît : bonne idée ?', [{ t: 'Non : on remplace la valeur entière, dans la bonne colonne', ok: true }, { t: 'Oui, c’est plus rapide', msg: 'Un remplacement partiel modifierait aussi des phrases ou des catégories plus longues.' }]);
+    await x.ok('La bonne écriture vient de la liste officielle, pas d’une majuscule automatique : Dragon, Wonder Wheel, Préventive, Terminée.');
+    await x.pixel('Dans Remplacer les valeurs, c’est l’option Respecter le contenu de la cellule entière. Nous, on va plus loin : une fonction qui compare des valeurs entières, pour plusieurs colonnes à la fois.');
   },
   exs: [
     /* 1 — Préparer les colonnes de normalisation */
@@ -71,7 +71,7 @@ const def = {
       const pbi = x.pbi;
       x.app('pbi'); pbi.render();
       await x.say('victoria', 'Je veux pouvoir lire le résultat tout en retrouvant exactement ce qui a été reçu.');
-      await x.pixel('Nous conservons les champs sources et ajoutons leurs versions normalisées. Nouvelle branche, à partir de la préparation de la mission 205.');
+      await x.pixel('On garde les colonnes reçues et on ajoute leurs versions corrigées à côté. Nouvelle référence, à partir de la mission 205.');
       await K2.branch(x, { src: DATES, name: LIB, deps: false, errs: {
         wrongSrc: q => /^atelier_M206/.test(q.name) ? 'Référence à l’atelier M206' : '', imp: 'Nouvelle importation du fichier brut', edit: 'Modification directe de la préparation Dates', srcEdit: 'Modification directe de la préparation Dates',
         name: '', load: 'Chargement activé', legacy: '', legacyName: '' } });
@@ -92,7 +92,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       K2.open(x, LIB);
       await x.say('oscar', 'Je vois Dragon. Pourquoi Power Query peut-il le traiter différemment ?');
-      await x.pixel('Le contenu de M0150 est « dragon » entouré d’espaces. Préparons une clé technique pour comparer les écritures, dans une vue temporaire : nettoyer, retirer les espaces aux extrémités, passer en minuscules.');
+      await x.pixel('M0150 contient « dragon » entouré d’espaces. Dans une vue temporaire, on fabrique une version de comparaison : sans espaces autour, tout en minuscules.');
       await x.formula(K2.F.cle, 'Formule · Cle_Attraction');
       await K2.tmp(x, { src: LIB, flag: 'tmp207', kind: 'cle', ops: ['custom'],
         next: t => K2.cols(K2.T(x, t.name)).includes('Cle_Attraction') ? true : K2.customTodo(x, 'Cle_Attraction', 'text'),
@@ -115,7 +115,7 @@ const def = {
       const T1 = () => tmps(P()).find(q => q.tmp207 === 'cle');
       await K2.prof(x, T1().name, 'Cle_Attraction');
       await K2.num(x, 'Combien de valeurs distinctes dans Cle_Attraction ?', [{ id: 'd', label: 'Distinct' }], v => v.d === 5 ? true : v.d === 6 ? ['', 'Regarde bien : « dragon » et Dragon partagent maintenant la même clé.'] : ['', 'Lis Distinct dans le profil : quatre clés, plus null.']);
-      await K2.ask(x, 'Cette clé peut-elle servir de libellé affiché ?', [{ t: 'Non : elle sert à comparer, le référentiel fournit l’écriture officielle', ok: true }, { t: 'Oui, « dragon » suffit', err: 'Clé utilisée comme libellé final' }]);
+      await K2.ask(x, 'Cette clé peut-elle servir de libellé affiché ?', [{ t: 'Non : elle sert à comparer, la liste officielle fournit l’écriture', ok: true }, { t: 'Oui, « dragon » suffit', err: 'Clé utilisée comme libellé final' }]);
       await x.ok('Une clé de comparaison : « dragon » et Dragon se rejoignent, Wonder Wheel garde son espace interne, et null reste null. Cette clé ne sera jamais affichée.');
     } },
 
@@ -124,11 +124,11 @@ const def = {
       const pbi = x.pbi;
       K2.open(x, LIB);
       await x.say('oscar', 'Nos quatre noms officiels sont Dragon, Pirates, Wonder Wheel et Sky Tower.');
-      await x.pixel('Une fonction réunit la clé et les référentiels officiels, champ par champ. Si la clé est connue, elle renvoie le libellé officiel ; sinon, la valeur reçue ressort telle quelle, pour rester visible.');
+      await x.pixel('fn_Normaliser contient la liste officielle de chaque colonne. Valeur reconnue : elle renvoie la bonne écriture. Sinon : elle laisse la valeur telle quelle, pour qu’on la voie.');
       await x.formula(K2.F.norm1, `Fonction · ${FN}`, 'Copier la fonction');
       await K2.blank(x, { name: FN, src: K2.F.norm1, flag: 'fn207', kind: 1, cur: LIB });
       await x.ok(`${FN} est prête. Pour Correctif, rien n’est prévu : sans confirmation, aucune correspondance.`);
-      await x.pixel('Appelle-la dans une colonne personnalisée, en lui indiquant le champ : "Attraction".');
+      await x.pixel('Appelle-la dans une colonne personnalisée : le nom du champ s’écrit entre guillemets, comme dans la formule.');
       await K2.custom(x, { q: LIB, col: 'Attraction_Normalisee', type: 'text', src: `${FN}([Attraction], "Attraction")`,
         check: T => {
           const g = id => T.rows.find(r => r.ID_Intervention === id).Attraction_Normalisee;
@@ -154,7 +154,7 @@ const def = {
       K2.open(x, LIB);
       await x.say('gabriel', 'Nous avons « terminee » sans accent pour M0180. Et Planifiée sur M0500, une intervention datée de mai. Ne faudrait-il pas aussi la passer à Terminée ?');
       await x.say('oscar', 'Pas sans vérifier son exécution.');
-      await x.pixel(`${FN} connaît déjà les statuts officiels et leurs variantes sans accent. Champ : "Statut".`);
+      await x.pixel(`${FN} connaît déjà les statuts officiels et leurs variantes sans accent. Cette fois, le champ s’appelle Statut.`);
       await K2.custom(x, { q: LIB, col: 'Statut_Normalise', type: 'text', src: `${FN}([Statut], "Statut")`,
         check: T => {
           const g = id => T.rows.find(r => r.ID_Intervention === id).Statut_Normalise;
@@ -171,7 +171,7 @@ const def = {
           if (p.op === 'replace') return x.oops('Source remplacée');
         } });
       await K2.ask(x, 'Quel statut normalisé pour M0500 ?', [{ t: 'Planifiée : une date passée ne prouve pas l’exécution', ok: true }, { t: 'Terminée, puisque mai est passé', err: 'Toutes les lignes passées mises à Terminée' }]);
-      await x.ok('Une seule différence de statut : M0180 devient Terminée. M0500 reste Planifiée, et son enquête métier reste ouverte.');
+      await x.ok('Une seule différence de statut : M0180 devient Terminée. M0500 reste Planifiée, et son enquête reste ouverte.');
     }, avance: EX4 },
 
     /* 5 — Faire confirmer une correspondance métier */
@@ -192,8 +192,8 @@ const def = {
         } });
       await x.pixel('M0700 garde Correctif : sans règle, aucune correspondance n’est inventée.');
       await x.say('oscar', 'J’ai retrouvé la convention utilisée dans l’ancien registre.');
-      await x.mail({ de: 'oscar', lbl: 'Pièce pédagogique du scénario', heure: '09:52', objet: 'NOM-M207-01 · Nomenclature des types', corps: ['Dans cet export d’entraînement, le libellé « Correctif » désigne la même catégorie de maintenance que « Corrective ».', 'Le libellé standard retenu est « Corrective ».'], btn: 'Appliquer la règle' });
-      await K2.ask(x, 'Cette pièce est-elle une validation obtenue auprès d’un service réel ?', [{ t: 'Non : elle appartient au scénario de formation', ok: true }, { t: 'Oui', err: 'Pièce fictive présentée comme validation réelle' }]);
+      await x.mail({ de: 'oscar', lbl: 'Pièce jointe', heure: '09:52', objet: 'NOM-M207-01 · Nomenclature des types', corps: ['Dans l’export de maintenance, le libellé « Correctif » désigne la même catégorie de maintenance que « Corrective ».', 'Le libellé standard retenu est « Corrective ».'], btn: 'Appliquer la règle' });
+      await K2.ask(x, 'Cette pièce permet-elle de remplacer Correctif partout ?', [{ t: 'Non : seulement dans Type_Maintenance', ok: true }, { t: 'Oui, dans tous les champs', err: 'Correctif remplacé dans les commentaires', msg: 'La pièce parle du type de maintenance. Dans un commentaire, Correctif peut vouloir dire autre chose.' }]);
       await x.pixel(`Ajoute la correspondance dans ${FN}, avec sa référence en commentaire. La colonne se recalculera d’elle-même.`);
       await x.formula(K2.F.norm2, `Fonction · ${FN} mise à jour`, 'Copier la fonction');
       const norm = s => String(s || '').replace(/\s+/g, '');
@@ -220,7 +220,7 @@ const def = {
       K2.open(x, LIB);
       P().decisions207 = [DECISION];
       await K2.ask(x, 'Que vaut maintenant Type_Maintenance_Normalise pour M0700 ?', [{ t: 'Corrective, selon NOM-M207-01', ok: true }, { t: 'Toujours Correctif', msg: 'La colonne appelle la fonction : elle a pris en compte la nouvelle correspondance.' }]);
-      x.app('dec207', K.lesson('Dossier de décision', 'NOM-M207-01', `${K2.facts([['Correctif', 'devient Corrective'], [1, 'ligne concernée, M0700']])}<p class="lc-note">${esc(fr('Champ : Type_Maintenance. Périmètre : cet export de maintenance. Pièce pédagogique du scénario, référencée dans le code de la fonction.'))}</p>`));
+      x.app('dec207', K.lesson('Dossier de décision', 'NOM-M207-01', `${K2.facts([['Correctif', 'devient Corrective'], [1, 'ligne concernée, M0700']])}<p class="lc-note">${esc(fr('Colonne : Type_Maintenance, dans cet export de maintenance. Pièce reçue d’Oscar le 8 juin, citée en commentaire dans la fonction.'))}</p>`));
       await x.ok('Une seule différence de type : M0700 passe à Corrective, avec sa justification. Inspection reste Inspection, et Type_Maintenance garde Correctif.');
       x.app('pbi');
     }, avance: EX5 },
@@ -260,8 +260,8 @@ const def = {
       await K2.custom(x, { q: TEST, col: 'Resultat', type: 'text', src: `${FN}([Valeur], [Champ])`,
         check: T => T.rows.map(r => r.Resultat).join('|') === 'Dragon|Dragon Junior||Terminée|Non terminée|Corrective|Correctif urgent' ? true : ['', 'Vérifie la formule collée.'],
         tries: p => p.kind === 'add' && p.op === 'custom' && /"(Dragon|Terminée|Corrective)"/.test(p.step.src || '') ? x.oops('Résultats attendus saisis comme résultats calculés') : undefined });
-      const CASES = [['a', 'Attraction · « DRAGON »'], ['b', 'Attraction · « Dragon Junior »'], ['c', 'Statut · « TERMINEE »'], ['d', 'Statut · « Non terminée »'], ['e', 'Type · « Correctif »'], ['f', 'Type · « Correctif urgent »']];
-      await x.multi('Coche les cas refusés : ceux qui ressortent tels quels.', CASES.map(c => ({ t: c[1], v: c[0] })), sel => {
+      const CASES = [['a', 'Attraction · « ·DRAGON· »'], ['b', 'Attraction · « Dragon Junior »'], ['c', 'Statut · « TERMINEE »'], ['d', 'Statut · « Non terminée »'], ['e', 'Type · « Correctif »'], ['f', 'Type · « Correctif urgent »']];
+      await x.multi('Quelles valeurs la fonction ne reconnaît-elle pas ? Elles ressortent telles quelles.', CASES.map(c => ({ t: c[1], v: c[0] })), sel => {
         if (!sel.includes('b')) return ['Dragon Junior remplacé par Dragon'];
         if (!sel.includes('d')) return ['Non terminée remplacé par Terminée'];
         if (!sel.includes('f')) return ['Correctif urgent accepté sans règle'];
@@ -287,12 +287,12 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       K2.open(x, LIB);
-      await x.say('victoria', 'Nous avons harmonisé les écritures. Montrez-moi maintenant que les faits et les résultats historiques sont conservés.');
+      await x.say('victoria', 'Les écritures sont harmonisées. Montre-moi que les faits et les chiffres du rapport n’ont pas bougé.');
       await K2.num(x, `État de ${LIB}.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1099 && v.c === 29 ? true : v.l !== 1099 ? ['Volume différent de 1099'] : ['', '25 colonnes héritées et 4 ajoutées.']);
       await K2.prof(x, LIB, 'A_Investiguer_Dates');
       await K2.num(x, 'Les dossiers temporels de la mission 205 sont-ils toujours signalés ?', [{ id: 'n', label: 'TRUE · A_Investiguer_Dates' }], v => v.n === 6 ? true : ['Contrôles de dates perdus']);
       await K2.ask(x, 'Statut de M0500 dans la préparation ?', [{ t: 'Toujours Planifiée, dans la source comme dans le résultat', ok: true }, { t: 'Terminée', err: 'M0500 passé à Terminée' }]);
-      await K2.ask(x, 'Victoria : « Étudiant, ETUDIANT et Etud. : pouvons-nous appliquer la même démarche à nos tarifs ? »', [{ t: 'Pour préparer et comparer, oui ; pour regrouper, seulement avec une nomenclature confirmée : Etud. pourrait désigner une autre catégorie', ok: true }, { t: 'Oui : tout en minuscules, et c’est réglé', msg: 'Une abréviation peut désigner une autre catégorie tarifaire. Et deux billets au même prix ne sont pas forcément la même catégorie.' }]);
+      await K2.ask(x, 'Victoria : « Étudiant, ETUDIANT et Etud. : pouvons-nous appliquer la même démarche à nos tarifs ? »', [{ t: 'Pour préparer et comparer, oui ; pour regrouper, seulement avec une liste officielle confirmée : Etud. pourrait désigner une autre catégorie', ok: true }, { t: 'Oui : tout en minuscules, et c’est réglé', msg: 'Une abréviation peut désigner une autre catégorie tarifaire. Et deux billets au même prix ne sont pas forcément la même catégorie.' }]);
       await K2.final(x, {
         name: 'Wonderland_Pilotage_M207', cur: LIB,
         work: { loadErr: 'Préparation chargée', overErr: 'Checkpoint écrasé', fileErr: 'Valeurs commerciales modifiées', delErr: 'Colonnes sources modifiées',
@@ -311,30 +311,28 @@ const def = {
   outro: [
     { bg: 'exploitation', n: 'Lundi 8 juin, 10 h 20. Les libellés officiels apparaissent dans les nouvelles colonnes. Les valeurs reçues restent visibles juste à côté.' },
     { card: { k: LIB, h: '3 libellés harmonisés', chips: ['M0150 · Dragon', 'M0180 · Terminée', 'M0700 · Corrective (NOM-M207-01)'] } },
-    { p: 'gabriel', t: 'Et deux billets au même prix ne sont pas forcément la même catégorie.' },
-    { p: 'pixel', t: 'Exactement. L’égalité du montant ne remplace pas la définition métier.' },
+    { p: 'victoria', t: 'Pour nos tarifs, je retiens la leçon : une écriture qui se ressemble ne fait pas une même catégorie.' },
+    { p: 'gabriel', t: 'Pour les tarifs, on fera pareil : la liste officielle d’abord.' },
     { wait: 600 }
   ],
-  recompense: { titre: 'Nomenclatures en ordre !', sous: 'Trois écritures harmonisées, aucun fait modifié.', badge: 'b207', badgeNom: 'Gardien des nomenclatures', objet: 'repertoire' },
+  recompense: { titre: 'Libellés en ordre !', sous: 'Trois écritures harmonisées, aucun fait modifié.', badge: 'b207', badgeNom: 'Gardien des libellés', objet: 'repertoire' },
   fiches: [
     ['Deux versions', 'Comment rendre une normalisation traçable ?', 'Conserver la valeur reçue et ajouter l’interprétation standardisée dans un champ distinct.'],
     ['Clé de comparaison', 'À quoi sert une clé de comparaison ?', 'À rapprocher des représentations techniques. Elle reste distincte du libellé officiel destiné à l’utilisateur.'],
-    ['Nomenclature', 'D’où vient la bonne écriture d’une attraction ?', 'D’une nomenclature : elle fournit les écritures autorisées. Une valeur absente ou inconnue reste distinguée d’une valeur reconnue.'],
-    ['Écriture ou fait', 'Normaliser un statut, est-ce le changer ?', 'Non. Normaliser corrige son écriture ; changer le statut modifie un fait métier et exige une preuve.'],
-    ['Correspondance métier', 'Que faut-il pour décider que Correctif = Corrective ?', 'Une définition commune, confirmée, et une justification qui précise le périmètre où elle s’applique.'],
+    ['Liste officielle', 'D’où vient la bonne écriture d’une attraction ?', 'D’une liste officielle : elle fournit les écritures autorisées. Une valeur absente ou inconnue reste distinguée d’une valeur reconnue.'],
+    ['Écriture ou fait', 'Normaliser un statut, est-ce le changer ?', 'Non. Normaliser corrige son écriture ; changer le statut modifie un fait réel et exige une preuve.'],
+    ['Faire confirmer un mot', 'Que faut-il pour décider que Correctif = Corrective ?', 'Une définition commune, confirmée, et une pièce qui précise où elle s’applique.'],
     ['Audit de normalisation', 'Que montre un contrôle de normalisation ?', 'Les valeurs reconnues, les changements réalisés et les exceptions. Il ne remplace pas les autres contrôles qualité.'],
-    ['Tester une règle', 'Quels exemples pour tester une règle de correspondance ?', 'Des cas qui doivent réussir et d’autres qui doivent être refusés : les refus protègent le sens métier.'],
-    ['Persistance', 'Qu’est-ce qu’une normalisation réussie ?', 'Elle modifie les représentations prévues, en conservant les faits, les sources et les contrôles déjà acquis.']
+    ['Tester une règle', 'Quels exemples pour tester une règle de correspondance ?', 'Des cas qui doivent réussir et d’autres qui doivent être refusés : les refus protègent le sens des valeurs.'],
+    ['Ce qui ne bouge pas', 'Qu’est-ce qu’une normalisation réussie ?', 'Elle modifie les représentations prévues, en conservant les faits, les sources et les contrôles déjà acquis.']
   ],
   suiteTitre: 'Lundi, 10 h 30',
   suite: [
     { bg: 'classeurs', n: 'Oscar entre avec une boîte d’archives. Il dépose douze dossiers sur le bureau : janvier, février, mars, avril…' },
-    { p: 'oscar', t: 'Chaque mois possède son propre export. Jusqu’ici, quelqu’un les ouvrait un par un et copiait les lignes dans un fichier annuel.' },
     { p: 'gabriel', t: 'Et si un mois est oublié ou ajouté deux fois ?' },
-    { p: 'pixel', t: 'Nous allons apprendre à ajouter des requêtes. Mais avant de les empiler, il faudra contrôler leurs colonnes, leurs périodes et leur provenance.' },
-    { p: 'victoria', t: 'Je veux une préparation annuelle qui puisse être contrôlée. Chaque ligne devra conserver le mois et le fichier dont elle provient.' }
+    { p: 'pixel', t: 'On va apprendre à empiler des requêtes (Ajouter des requêtes). Mais avant, il faudra vérifier leurs colonnes et d’où elles viennent.' }
   ],
-  accroche: '« dragon », « terminee », « Correctif » : harmoniser les écritures avec une nomenclature, sans jamais changer un fait.',
+  accroche: '« dragon », « terminee », « Correctif » : harmoniser les écritures avec une liste officielle, sans jamais changer un fait.',
   fin(P) { EX6(P); P.decisions207 = [DECISION]; EX8(P); }
 };
 window.PBQ.mission(def);

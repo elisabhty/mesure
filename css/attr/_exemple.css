@@ -1,0 +1,12 @@
+/* Exemple d'attraction (« Comptoir à boissons ») : styles préfixés .attr-exemple-… uniquement. Chargé seulement par test/attr/_exemple.mjs. */
+.attr-exemple-comptoir{display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:8px; align-items:end; height:100%; padding:0 2px 6px;
+  background:linear-gradient(to top, #F4E3C3 0 10px, transparent 10px)}
+.attr-exemple-cible{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; min-height:44px; min-width:44px; height:100%; padding:0 0 14px; border-radius:16px}
+.attr-exemple-verre{display:block; width:min(64px, 70%); height:min(130px, 58cqh); border-radius:6px 6px 14px 14px; background:rgba(76,155,232,.12); box-shadow:inset 0 0 0 2px #B9CBE6; transition:background-color .2s, box-shadow .2s}
+.attr-exemple-verre i{display:block; height:30%; margin-top:auto; border-radius:0 0 12px 12px; background:transparent}
+.attr-exemple-cible .attr-lab{font-size:13px; font-weight:600; line-height:1.2; text-align:center}
+.attr-exemple-cible.is-over .attr-exemple-verre{box-shadow:inset 0 0 0 2.5px var(--or); background:var(--or-3)}
+.attr-exemple-cible.is-no .attr-exemple-verre{box-shadow:inset 0 0 0 2.5px var(--alerte); background:#FFF1F0}
+.attr-exemple-cible.is-full .attr-exemple-verre{background:linear-gradient(to top, #F2C811 0 34%, rgba(76,155,232,.12) 34%); box-shadow:inset 0 0 0 2px #E0B400}
+/* Version compacte : on réduit le décor, jamais le texte */
+@container scene (max-height: 120px){ .attr-exemple-cible{padding-bottom:8px} .attr-exemple-verre{height:36px} }

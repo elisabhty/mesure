@@ -161,6 +161,8 @@ P_.tableData = function (v) {
   return { cols, rows, total, raw: data, fields };
 };
 /* Graphiques : catégories (axe), séries (légende) et valeurs */
+const sortOf = (P, v) => v.sort || (colType(P, (v.f.axis || [])[0] || {}) === 'date' ? { by: 'axis', dir: 'asc' } : { by: 'value', dir: 'desc' });
+PBI.chartSort = sortOf;
 P_.chartData = function (v) {
   const P = this.P, ax = (v.f.axis || [])[0], lg = (v.f.legend || [])[0], vs = v.f.values || [];
   if (!ax || !vs.length) return null;
@@ -174,8 +176,10 @@ P_.chartData = function (v) {
   const out = series.map((s, k) => ({ name: String(s), values: [] }));
   sortCats();
   const tot = c => lg ? series.reduce((a, s) => a + valueOf(c, s, vs[0]), 0) : valueOf(c, null, vs[0]);
-  if (v.sort && v.sort.by === 'value') cats.sort((a, b) => v.sort.dir === 'asc' ? tot(a) - tot(b) : tot(b) - tot(a));
-  else if (v.sort && v.sort.by === 'axis' && v.sort.dir === 'desc') cats.reverse();
+  /* Comme Power BI : sans tri choisi, un axe de texte est trié par valeur décroissante, un axe de dates dans l'ordre chronologique */
+  const so = sortOf(P, v);
+  if (so.by === 'value') cats.sort((a, b) => so.dir === 'asc' ? tot(a) - tot(b) : tot(b) - tot(a));
+  else if (so.dir === 'desc') cats.reverse();
   out.forEach((s, k) => { s.values = cats.map(c => lg ? valueOf(c, series[k], vs[0]) : valueOf(c, null, vs[k])); });
   const catLabel = c => isHier ? String(c) : colType(P, ax) === 'date' ? dfr(c).slice(0, 5) : String(c);
   // Mise en évidence croisée : part filtrée en couleur pleine
@@ -328,11 +332,12 @@ P_.formatPane = function (v) {
       row('Couleurs', sw);
     }
   }
-  if (v.type === 'table') { row('Ligne de total', tog('total', fm.total !== false)); row('Lignes alternées', tog('zebra', !!fm.zebra)); }
+  if (v.type === 'table') { row('Totaux', tog('total', fm.total !== false)); row('Style prédéfini', sel('style', FMT_STYLE, fm.zebra ? 'alt' : (fm.style || 'default'))); }
   if (v.type === 'slicer' && this.slicerFormat) this.slicerFormat(v, row, sel, tog);
   return box;
 };
 const FMT_UNITS = [['auto', 'Auto'], ['none', 'Aucune'], ['k', 'Milliers'], ['M', 'Millions']];
+const FMT_STYLE = [['default', 'Par défaut'], ['none', 'Aucun'], ['minimal', 'Minimal'], ['alt', 'Lignes alternées']];
 const FMT_DEC = [['auto', 'Auto'], ['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']];
 P_.autoTitle = function (v) {
   if (v.type === 'card') { const f = v.f.values[0]; return f ? fieldLabel(f) : 'Titre'; }
@@ -440,8 +445,10 @@ P_.extraClick = function (a, v, b, e) {
     }
     case 'fmtsel': {
       const vis = this.selVisual(); if (!vis) return;
-      const src = v === 'units' ? FMT_UNITS : v === 'dec' ? FMT_DEC : this.slicerStyles(vis);
-      const cur = v === 'units' ? (vis.fmt.units || 'auto') : v === 'dec' ? (vis.fmt.dec == null ? 'auto' : String(vis.fmt.dec)) : (vis.mode || 'list');
+      const src = v === 'units' ? FMT_UNITS : v === 'dec' ? FMT_DEC : v === 'style' ? FMT_STYLE : this.slicerStyles(vis);
+      const cur = v === 'units' ? (vis.fmt.units || 'auto') : v === 'dec' ? (vis.fmt.dec == null ? 'auto' : String(vis.fmt.dec)) : v === 'style' ? (vis.fmt.zebra ? 'alt' : (vis.fmt.style || 'default')) : (vis.mode || 'list');
+      /* Style prédéfini : Lignes alternées allume l'alternance des lignes (fmt.zebra) */
+      if (v === 'style') { this.menu(b, src.map(s => [s[0], s[1], s[0] === cur]), k => { if (k === 'alt' || k === 'default') delete vis.fmt.style; else vis.fmt.style = k; this.setFmt(vis, 'zebra', k === 'alt'); }); return; }
       this.menu(b, src.map(s => [s[0], s[1], s[0] === cur]), k => this.setFmt(vis, v, v === 'dec' ? (k === 'auto' ? null : +k) : k));
       return;
     }
@@ -460,10 +467,9 @@ P_.extraClick = function (a, v, b, e) {
       const vis = this.page().visuals.find(x => x.id === v); if (!vis) return;
       const items = [];
       if (CHART_T.includes(vis.type) && (vis.f.axis || [])[0] && (vis.f.values || [])[0]) {
-        const vl = fieldLabel(vis.f.values[0]), al = vis.f.axis[0].c, s0 = vis.sort || { by: 'axis', dir: 'asc' };
+        const vl = fieldLabel(vis.f.values[0]), al = vis.f.axis[0].c, s0 = sortOf(this.P, vis);
         items.push('Trier l’axe', ['s:value:desc', `${vl}, décroissant`, s0.by === 'value' && s0.dir === 'desc'], ['s:value:asc', `${vl}, croissant`, s0.by === 'value' && s0.dir === 'asc'], ['s:axis:asc', `${al}, croissant`, s0.by === 'axis' && s0.dir === 'asc'], ['s:axis:desc', `${al}, décroissant`, s0.by === 'axis' && s0.dir === 'desc'], '-');
       }
-      if (vis.type === 'table') items.push(['sort2', 'Ajouter un critère de tri'], '-');
       items.push(['del', 'Supprimer le visuel']);
       this.menu(b, items, k => {
         if (k === 'sort2') { this.st.sortMode = 'secondary'; this.st.selVis = vis.id; this.emit('table.sort2mode', { vis: vis.id }); this.render(); return; }
@@ -477,7 +483,8 @@ P_.extraClick = function (a, v, b, e) {
     case 'thsort': {
       e.stopPropagation();
       const [id, i] = v.split('|'); const vis = this.page().visuals.find(x => x.id === id); if (!vis) return;
-      const secondary = this.st.sortMode === 'secondary' && vis.sort && vis.sort.i !== +i;
+      /* Tri secondaire : Maj + toucher l'en-tête, comme Maj + clic dans Desktop */
+      const secondary = (this.mod === 'shift' || this.st.sortMode === 'secondary') && !!vis.sort && vis.sort.i !== +i;
       const cur = secondary ? vis.sort2 : vis.sort;
       const dir = cur && cur.i === +i ? (cur.dir === 'asc' ? 'desc' : 'asc') : 'asc';
       if (this.emit('table.sort', { vis: id, i: +i, dir, secondary, v: vis }) === 'no') { shake(b); return; }

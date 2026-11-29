@@ -479,7 +479,7 @@ rect.is-target{animation:ringsvg 1.2s ease-in-out infinite !important; stroke:va
 .rw-prog{margin-top:14px; font-size:13.5px; color:var(--encre-2); text-align:center}
 .rw-note{margin-top:8px; font-size:12.5px; color:var(--encre-3); text-align:center}
 .reward .cta{margin-top:auto; flex:none}
-.reward .cta-zone{margin-top:auto; padding-top:22px}
+.reward .cta-zone{position:sticky; bottom:calc(-20px - var(--sab)); z-index:2; margin:auto -22px 0; padding:18px 22px calc(20px + var(--sab)); background:linear-gradient(to bottom, rgba(241,242,247,0), var(--fond) 22px)}
 .reward .sheet-img{border-radius:0}
 .reward .sheet-img::after{background:linear-gradient(to bottom, rgba(241,242,247,0) 50%, var(--fond))}
 .rw-next{text-align:left; margin-top:4px; font-weight:650; color:var(--or-t)}
@@ -516,6 +516,8 @@ rect.is-target{animation:ringsvg 1.2s ease-in-out infinite !important; stroke:va
 .rail button{height:44px; display:grid; place-items:center; position:relative; color:#797775}
 .rail button svg{width:21px; height:21px}
 .rail button.on{color:var(--f-ink); background:#fff}
+/* Vues pas encore utilisées (Requête DAX, TMDL) : présentes comme dans Power BI, grisées */
+.rail button.rail-off{opacity:.32; pointer-events:none}
 .rail button.on::before{content:""; position:absolute; left:0; top:7px; bottom:7px; width:3px; background:var(--f-ink); border-radius:0 2px 2px 0}
 .pbi-main{flex:1; min-width:0; position:relative; display:flex; flex-direction:column}
 .status{height:26px; flex:none; border-top:1px solid var(--f-line); background:var(--f-bg); display:flex; align-items:center; gap:10px; padding:0 10px; font-size:12px; color:var(--f-mid); white-space:nowrap; overflow:hidden}
@@ -530,6 +532,19 @@ rect.is-target{animation:ringsvg 1.2s ease-in-out infinite !important; stroke:va
 .zoomc button:active{background:#fff}
 .zoomc button.zv{min-width:54px; font-size:12px; font-weight:650; font-variant-numeric:tabular-nums}
 .zoomc button[disabled]{opacity:.3}
+/* Formules M (bulles de code, panneau « Formule M ») : couleurs de l'éditeur avancé de Power Query */
+.m-kw{color:#1F5FBF; font-weight:650}
+.m-str{color:#A31515}
+.m-col{color:#0B6A62}
+/* Pastille Ctrl de Power Query (sélection multiple) : état actif */
+.q2-qbtn[aria-pressed="true"]{background:var(--f-sel); box-shadow:0 0 0 1.5px var(--f-blue)}
+/* Dates et identifiants jamais coupés sur leur trait d'union (registres, tableaux) */
+.nw{white-space:nowrap}
+/* Fiche de mission : mention discrète (module 2 : fichiers fictifs) */
+.sheet .sheet-note{margin-top:10px; font-size:13px; line-height:1.35; color:var(--encre-3)}
+/* Pastilles Ctrl et Maj (à partir de 106) : touche de modification maintenue, comme au clavier */
+.kmods button{min-width:38px; padding:0 7px; font-size:12px; font-weight:650; letter-spacing:.01em}
+.kmods button.on{background:#fff; box-shadow:inset 0 0 0 1.5px var(--f-ink)}
 .page{width:min(100%, calc(100cqh * var(--arn, 1.7778))); aspect-ratio:var(--ar, 16 / 9); background:#fff; box-shadow:0 0 0 1px #D8D6D4; position:relative; overflow:hidden; container-type:inline-size; flex:none}
 .page-empty{position:absolute; inset:0; display:grid; place-items:center; color:#A19F9D; font-size:11px; text-align:center; padding:10px; pointer-events:none}
 .vis{position:absolute; border-radius:2px; transition:box-shadow .15s}
@@ -621,7 +636,7 @@ rect.is-target{animation:ringsvg 1.2s ease-in-out infinite !important; stroke:va
 .dlg-h{flex:none; display:flex; align-items:center; gap:8px; padding:8px 6px 8px 14px; min-height:48px; border-bottom:1px solid var(--f-line)}
 .dlg-h b{font-size:15px; font-weight:700; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .dlg-x{width:38px; height:38px; display:grid; place-items:center; border-radius:4px; color:var(--f-mid); flex:none}
-.dlg-b{flex:1; min-height:0; overflow:auto; padding:10px 12px; scrollbar-width:none}
+.dlg-b{flex:1; min-height:0; overflow:auto; padding:10px 12px 16px; scrollbar-width:none}
 .dlg-b::-webkit-scrollbar{display:none}
 .dlg-f{flex:none; display:flex; gap:8px; justify-content:flex-end; padding:8px 12px; border-top:1px solid var(--f-line); flex-wrap:wrap}
 .fbtn{height:38px; padding:0 16px; border-radius:5px; border:1px solid #8A8886; background:#fff; font-size:13.5px; font-weight:600; white-space:nowrap}
@@ -1025,7 +1040,7 @@ rect.is-target{animation:ringsvg 1.2s ease-in-out infinite !important; stroke:va
 .q2-scalar{padding:28px 16px; display:grid; gap:4px; justify-items:start}
 .q2-scalar small{color:var(--f-mid); font-size:12.5px}
 .q2-scalar b{font-size:28px; font-weight:650; font-variant-numeric:tabular-nums}
-.q2-pane{flex:none; max-height:44%; border-top:2px solid var(--f-line); background:#fff; display:flex; flex-direction:column}
+.q2-pane{flex:none; max-height:44%; min-height:0; border-top:2px solid var(--f-line); background:#fff; display:flex; flex-direction:column}
 .q2-ph{flex:none; display:flex; align-items:center; gap:6px; padding:3px 2px 3px 12px; min-height:40px; border-bottom:1px solid var(--f-line); background:#FAF9F8}
 .q2-ph b{flex:1; min-width:0; font-size:13px; overflow-wrap:anywhere}
 .q2-ph button{width:38px; height:34px; display:grid; place-items:center; color:var(--f-mid)}
@@ -1216,7 +1231,8 @@ pre.q2-code{white-space:pre; overflow:auto; background:#FAF9F8; border-color:var
 .ws.squeeze .pq2 .q2-rb, .ws.squeeze .pq2 .q2-fx{display:none}
 /* Pendant une question, le rapport garde sa place : volets et commandes du ruban s'effacent */
 .ws.squeeze .pbi > .ribbon .rb-cmds, .ws.squeeze .pbi .panes{display:none}
-.ws.squeeze .q2-main > .q2-pane{max-height:none; flex:1 1 auto}
+.ws.squeeze .q2-main > .q2-pane{max-height:none; flex:1 1 auto; min-height:0}
+/* F4 : le volet (Profil, Valeurs…) ne déborde plus sous la barre d'état « Profilage sur… » ; son contenu défile */
 .ws.squeeze .q2-main:has(> .q2-pane) > .q2-grid{flex:0 0 34%}
 .answer .ans-code{max-height:34vh; max-height:34cqh; overflow:auto; margin:0; font-size:12.5px}
 .mchips{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
@@ -1292,7 +1308,7 @@ pre.q2-code{white-space:pre; overflow:auto; background:#FAF9F8; border-color:var
 .j-zone:not(.fw-cab).got{animation:jgot .42s var(--spring)}
 .j-zt{width:100%; min-height:46px; display:flex; align-items:center; gap:6px; padding:7px 8px 7px 11px; border-radius:11px; background:#fff; text-align:left; font-size:13.5px; font-weight:600; line-height:1.2; color:var(--encre); box-shadow:0 1px 2px rgba(20,27,60,.06), 0 3px 10px rgba(20,27,60,.06); transition:transform .2s var(--spring)}
 .j-zt:active{transform:scale(.96)}
-.j-zt .j-zl{flex:1; min-width:0; overflow-wrap:break-word}
+.j-zt .j-zl{flex:1; min-width:0; overflow-wrap:normal; word-break:normal; -webkit-hyphens:manual; hyphens:manual}
 .j-zt i{font-style:normal; min-width:24px; height:24px; padding:0 7px; border-radius:99px; background:var(--craie); display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--encre-2); font-variant-numeric:tabular-nums; flex:none}
 .j-zt i.bump{animation:jbump .35s var(--spring)}
 @keyframes jbump{50%{transform:scale(1.3); background:var(--or)}}
@@ -1487,7 +1503,9 @@ html, body{overscroll-behavior:none}
 .fw-box{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:46px; padding:9px 6px 8px; border-radius:12px 12px 16px 16px; background:#fff; text-align:center; transform-origin:50% -11px;
   box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.1); transition:box-shadow .25s, background-color .25s, transform .2s var(--spring)}
 .fw-box::before{content:""; position:absolute; left:9px; right:9px; top:-3px; height:6px; border-radius:4px 4px 2px 2px; background:var(--c)}
-.fw-box .j-zl{font-size:12.5px; font-weight:600; line-height:1.2; color:var(--encre); overflow-wrap:break-word; max-width:100%}
+.fw-box .j-zl{font-size:12.5px; font-weight:600; line-height:1.2; color:var(--encre); overflow-wrap:normal; word-break:normal; -webkit-hyphens:manual; hyphens:manual; max-width:100%}
+/* Libellé trop long pour sa case (signalé dans la console) : la coupure vaut mieux que le débordement */
+.j-zl.j-wrap{overflow-wrap:anywhere}
 .fw-box .j-ic{width:20px; height:20px}
 .fw-pax{display:flex; align-items:center; gap:3px}
 .fw-pax:empty{display:none}
@@ -1601,3 +1619,11 @@ html, body{overscroll-behavior:none}
 .rw-item.attr-it > i svg{width:28px; height:28px}
 @media (prefers-reduced-motion: reduce){ .map .eclat{animation:none; opacity:0} }
 .rw-item.attr-it > i{justify-self:center}
+
+/* Téléphone en paysage : l'appli se visite en portrait (sinon la maquette réduite à 45 % est illisible) */
+.tourne{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .tourne{display:grid; place-items:center; position:fixed; inset:0; z-index:1000; padding:24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); background:var(--fond-v); color:var(--encre); font:600 17px/1.35 var(--police); text-align:center; text-wrap:balance}
+  .tourne svg{width:44px; height:44px; margin:0 auto 12px; color:var(--or-i)}
+  .stage{visibility:hidden}
+}

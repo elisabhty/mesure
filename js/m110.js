@@ -65,7 +65,8 @@ const G = (x, extra) => K.guard(x, ANALYTIC, Object.assign({
   'vis.geo': () => x.oops('', 'La mise en page approuvée reste telle quelle.'), 'vis.order': () => x.oops('', 'La mise en page approuvée reste telle quelle.'), 'vis.align': () => x.oops('', 'La mise en page approuvée reste telle quelle.'),
   'theme.set': () => x.oops('', 'Le thème Wonderland — Direction reste en place.'), 'page.fmt': () => x.oops('', 'Le canevas approuvé reste en place.'),
   'vis.alt': () => x.oops('', 'Les textes de remplacement sont déjà validés.'), 'tab.pick': () => x.oops('', 'L’ordre de tabulation est déjà validé.'), 'tab.skip': () => x.oops('', 'L’ordre de tabulation est déjà validé.'),
-  'button.kind': () => x.oops('', 'Le rapport est approuvé : aucun nouvel objet n’est nécessaire.'), 'nav.page': () => {}, 'view.opt': () => {}, 'multi.mode': () => {}, 'clip.copy': () => {}, 'tab.start': () => {},
+  'button.kind': () => x.oops('', 'Le rapport est approuvé : aucun nouvel objet n’est nécessaire.'), 'nav.page': () => {}, 'view.opt': () => {}, 'multi.mode': () => {}, 'multi.sel': () => {}, kmod: () => {}, 'clip.copy': () => {}, 'tab.start': () => {},
+  'nav.noctrl': () => { x.note('Dans Desktop, un bouton se teste avec Ctrl + clic. Ici : touche Ctrl en bas, puis le bouton.'); },
   cmd: c => ['newmeasure', 'newcol', 'newtable'].includes(c) ? x.oops('', 'Aucune mesure ni colonne : les agrégations implicites suffisent.') : c === 'relations' ? x.oops('', 'Le modèle ne change pas : aucune relation à créer.') : c === 'newpage' ? x.oops('', 'Les trois pages existantes suffisent.') : ['get', 'excel', 'enter'].includes(c) ? x.oops('', 'Les sources sont déjà chargées.') : c === 'transform' ? x.oops('', 'Les données sources ne sont pas en cause ici.') : c === 'syncslicers' ? x.oops('', 'Les segments restent locaux à Vue générale.') : undefined
 }, extra));
 
@@ -84,7 +85,7 @@ const def = {
   intro: [
     { bg: 'parc', n: 'Dimanche 7 juin, 8 h 45. Les attractions se préparent pour une nouvelle journée. Sur ta tablette : « Présentation des résultats Wonderland — 9 h 00 ».' },
     { p: 'pixel', t: 'Il y a quelques jours, tu découvrais Power BI. Aujourd’hui, tu as trois sources, un rapport interactif et tous les outils pour répondre à la direction.' },
-    { p: 'pixel', t: 'Mais cette fois, je ne te dirai pas sur quel bouton cliquer. À toi de choisir la bonne méthode.' },
+    { p: 'pixel', t: 'Mais cette fois, je ne te dirai plus où toucher. À toi de choisir la bonne méthode.' },
     { clear: 1, bg: 'conseil', card: { k: 'Le conseil d’administration', ul: ['Victoria, direction générale : la fiabilité du rapport', 'Gabriel, finance : l’exactitude des montants', 'Lola, marketing : les catégories et les canaux', 'Oscar, exploitation : les visites prévues et les attractions'] } },
     { p: 'victoria', t: 'Merci d’être là. Nous voulons comprendre les premiers résultats du parc, et vérifier que notre système de pilotage est assez fiable pour tous les services.' },
     { p: 'gabriel', t: 'Je vais aussi te demander de contrôler quelques chiffres. Certains m’ont paru incohérents pendant la répétition.' },
@@ -105,15 +106,15 @@ const def = {
     x.todo('Choisis ton mode d’épreuve.');
     await x.wait({ mode: m => { e.mode = m; store.save(); $$('.mode', pick).forEach(b => b.classList.toggle('on', b.dataset.m === m)); return true; } });
     await x.pause(500);
-    const dossier = K.lesson('Dossier métier', 'Ce que contient Wonderland_Pilotage', `
+    const dossier = K.lesson('Ton dossier', 'Ce que contient Wonderland_Pilotage', `
       <table class="tbl wrap" style="width:100%"><thead><tr><th><span class="thc">Source</span></th><th class="r"><span class="thc">Lignes</span></th><th class="r"><span class="thc">Colonnes</span></th></tr></thead><tbody>
       ${[['tBilletterie', 20, 8], ['Frequentation_Wonderland', 27, 7], ['Frequentation_Attractions', 20, 5]].map(r => `<tr><td>${esc(r[0])}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}
-      <tr><td><b>Total technique</b></td><td class="r"><b>67</b></td><td class="r"><b>20</b></td></tr></tbody></table>
+      <tr><td><b>Total</b></td><td class="r"><b>67</b></td><td class="r"><b>20</b></td></tr></tbody></table>
       <p class="lc-note">${esc(fr('Les 67 lignes ne sont pas 67 visiteurs : trois granularités différentes. Extraction du 6 juin, historique jusqu’au 5 juin.'))}</p>
       <div class="flow-row" style="grid-template-columns:repeat(3,1fr); margin-top:12px"><div class="flow-box on"><b class="num">14</b><small>Objets · Vue générale</small></div><div class="flow-box on"><b class="num">5</b><small>Objets · Détail</small></div><div class="flow-box on"><b class="num">7</b><small>Objets · Attractions</small></div></div>`);
     x.app('dossier', dossier);
     await x.pixel('Je reste disponible si tu as besoin d’un indice. Mais je ne prendrai aucune décision à ta place.');
-    await x.pixel(e.mode === 'test' ? 'Mode test technique : le chronomètre démarre au premier défi. Il continue même si tu le dépasses.' : 'Mode apprentissage : prends le temps qu’il faut. Seule compte la maîtrise.');
+    await x.pixel(e.mode === 'test' ? 'Mode test technique : le chrono démarre au premier défi. Après 30 minutes, il continue de tourner, rien ne se bloque.' : 'Mode apprentissage : prends le temps qu’il faut. Seule compte la maîtrise.');
   },
   debut(P) { CHECK = sig(P); },
 
@@ -124,7 +125,7 @@ const def = {
       K.ready(x, 'page_001'); clearSel(pbi); pbi.render();
       await x.say('victoria', 'Avant de consulter les résultats, je veux être certaine que nous utilisons les bonnes sources et que leurs données sont exploitables.');
       await x.say('gabriel', 'Sur une copie de notre fichier commercial, les montants étaient considérés comme du texte. Vérifie aussi ce point.');
-      const brief = 'Vérifie les trois sources, puis corrige le type de Montant_TTC dans la copie d’entraînement.';
+      const brief = 'Vérifie les trois sources, puis corrige Montant_TTC dans la copie.';
       x.todo(brief);
       const e0 = x.errors; let invErr = null;
       const seen = new Set(['qry_billetterie']);
@@ -151,8 +152,8 @@ const def = {
         'pq.col': () => {}, 'pq.step': () => {}, 'pq.steps': () => {}, 'pq.err': () => {},
         'pq.typeTry': ({ col, type, loc, query }) => {
           const q = pbi.pqs.queries.find(o => o.name === query);
-          if (!q || q.id !== TRAIN) return x.oops(['Quantite', 'Prix_Unitaire'].includes(col) ? 'Modification du prix ou des quantités' : '', 'Les sources persistantes sont déjà correctes : ne change pas leurs types.');
-          if (col !== 'Montant_TTC') return x.oops(['Quantite', 'Prix_Unitaire'].includes(col) ? 'Modification du prix ou des quantités' : '', 'Seule la colonne Montant_TTC pose problème.');
+          if (!q || q.id !== TRAIN) return K.err(x, ['Quantite', 'Prix_Unitaire'].includes(col) ? 'Modification du prix ou des quantités' : '', 'Les sources persistantes sont déjà correctes : ne change pas leurs types.');
+          if (col !== 'Montant_TTC') return K.err(x, ['Quantite', 'Prix_Unitaire'].includes(col) ? 'Modification du prix ou des quantités' : '', 'Seule la colonne Montant_TTC pose problème.');
           if (type === 'text' || type === 'any') return x.oops('Montant_TTC conservé en texte');
           if (type === 'int') return x.oops('Conversion en nombre entier');
           if (loc === 'en-US') return x.oops('Mauvaise interprétation de la virgule décimale');
@@ -221,13 +222,13 @@ const def = {
       await x.inputs({ lbl: 'Explique les résultats à Gabriel', q: 'Complète les quatre indicateurs.', fields: [{ id: 'l', label: 'Lignes de vente' }, { id: 'b', label: 'Billets vendus' }, { id: 'm', label: 'Montant moyen par ligne', unit: '€' }, { id: 'p', label: 'Montant moyen par billet', unit: '€' }], check: v => {
         if (v.l == null || v.b == null || v.m == null || v.p == null) return ['', 'Complète les quatre valeurs.'];
         if (near(v.m, 32.75)) return 'Division de 1 310 par 40 pour la moyenne par transaction';
-        if (v.l !== 20) return ['', v.l === 40 ? 'Quarante, ce sont les billets. Les lignes de vente sont les transactions.' : 'Compte les transactions de la table commerciale.'];
+        if (v.l !== 20) return ['', v.l === 40 ? 'Quarante, ce sont les billets. Compte les lignes de vente.' : 'Compte les ventes de la table tBilletterie.'];
         if (v.b !== 40) return v.b === 20 ? 'Nombre de Quantite conservé' : ['', 'Additionne les quantités.'];
         if (!near(v.m, 65.5)) return ['', '1 310 € répartis sur 20 lignes de vente.'];
         if (!near(v.p, 32.75)) return near(v.p, 65.5) ? 'Division de 1 310 par 40 pour la moyenne par transaction' : ['', '1 310 € répartis sur 40 billets.'];
         return true;
       } });
-      await x.say('gabriel', 'Je comprends. Une transaction peut contenir plusieurs billets : compter les transactions ne revient pas à compter les billets.');
+      await x.say('gabriel', 'Je comprends. Une vente peut contenir plusieurs billets : compter les ventes ne revient pas à compter les billets.');
       first(2, { 'Quantités': eQ ? 0 : 6, 'Moyenne par ligne': eM ? 0 : 6, 'Montant par billet': x.errors - eD0 ? 0 : 3 });
       hintsOf(x, 2);
     }, avance: P => { const pg = P.pages.find(p => p.id === 'page_001'); pg.visuals.find(v => v.id === 'vis_105_billets').f.values[0].agg = 'sum'; pg.visuals.find(v => v.id === 'vis_105_vente_moyenne').f.values[0].agg = 'avg'; } },
@@ -253,13 +254,13 @@ const def = {
       await ask('Quelle catégorie génère le montant TTC le plus élevé ?', [{ t: 'Enfant', msg: 'Compare la colonne Ventes TTC du tableau par catégorie.' }, { t: 'Adulte, avec 480 €', ok: true }, { t: 'Étudiant', msg: 'Compare la colonne Ventes TTC du tableau par catégorie.' }]);
       await ask('Et la catégorie vendue en plus grande quantité ?', [{ t: 'Adulte, seule en tête', err: 'Adulte identifié comme seul premier en quantité' }, { t: 'Adulte et Enfant, à égalité avec 12 billets', ok: true }, { t: 'Enfant, seule en tête', msg: 'Regarde bien les deux premières lignes : il y a égalité.' }]);
       const eC = x.errors - eC0, eK0 = x.errors;
-      await ask('Quel canal pèse le plus ?', [{ t: 'Web : 646 € et 20 transactions', err: 'Canal Web annoncé avec 20 transactions' }, { t: 'Web : 646 € et 20 billets, en 9 lignes de vente', ok: true }, { t: 'Guichet : 484 € et 14 billets', msg: 'Compare les montants TTC des trois canaux.' }]);
+      await ask('Quel canal pèse le plus ?', [{ t: 'Web : 646 € et 20 ventes', err: 'Canal Web annoncé avec 20 transactions' }, { t: 'Web : 646 € et 20 billets, en 9 lignes de vente', ok: true }, { t: 'Guichet : 484 € et 14 billets', msg: 'Compare les montants TTC des trois canaux.' }]);
       await x.inputs({ lbl: 'Contrôle des totaux', q: 'Le montant moyen global, toutes catégories confondues ?', fields: [{ id: 'm', label: 'Montant moyen par ligne', unit: '€' }], check: v => v.m == null ? ['', 'Indique le montant.'] : near(v.m, 262) ? 'Moyennes des catégories additionnées' : near(v.m, 65.5) ? true : ['', 'Lis la ligne Total du tableau par catégorie.'] });
       await ask('Lola : « Le Web est donc notre canal le plus rentable ? »', [{ t: 'Oui, il génère le plus de ventes', err: 'Web déclaré le canal le plus rentable' }, { t: 'On ne peut pas le dire : les coûts et les commissions ne sont pas connus', ok: true }]);
       const eK = x.errors - eK0, eT0 = x.errors;
       /* La transaction la plus élevée : dans le tableau détaillé */
       let seen2 = P().activePage === 'page_002';
-      const nextT = () => { x.todo('Retrouve la transaction au montant le plus élevé.'); x.guide(seen2 ? null : '[data-a="ptab:page_002"]'); };
+      const nextT = () => { x.todo('Retrouve la vente au montant le plus élevé.'); x.guide(seen2 ? null : '[data-a="ptab:page_002"]'); };
       nextT();
       if (!seen2) await x.wait(H({
         page: id => { if (id === 'page_002') { seen2 = true; setTimeout(() => PBQ.act('ok.state'), 0); } },
@@ -268,10 +269,10 @@ const def = {
         'ok.state': () => seen2 ? true : undefined
       }));
       x.guide();
-      await x.inputs({ lbl: 'La transaction la plus élevée', fields: [{ id: 'id', label: 'Identifiant', text: true }, { id: 'm', label: 'Montant TTC', unit: '€' }], check: v => {
+      await x.inputs({ lbl: 'La vente la plus élevée', fields: [{ id: 'id', label: 'Identifiant', text: true }, { id: 'm', label: 'Montant TTC', unit: '€' }], check: v => {
         const id = String(v.id || '').trim().toUpperCase();
         if (id !== 'B013') return ['', /B01[0-9]|B00[0-9]|B020/.test(id) ? 'Trie le tableau détaillé sur Montant_TTC, du plus élevé au plus faible.' : 'Indique l’identifiant ID_Vente, par exemple B001.'];
-        if (!near(v.m, 160)) return ['', 'Relis le montant TTC de cette transaction.'];
+        if (!near(v.m, 160)) return ['', 'Relis le montant TTC de cette vente.'];
         return true;
       } });
       if (!sortsOk()) {
@@ -307,7 +308,7 @@ const def = {
       const next = () => {
         check();
         const T = TESTS.find(t => !seen.has(t[0])); if (!T) return;
-        x.todo(`Teste chaque contexte : samedi, dimanche, le week-end, puis Senior, Étudiant et les deux (${seen.size}/6).`);
+        x.todo(`Teste six sélections : samedi, dimanche, le week-end, puis Senior, Étudiant et les deux (${seen.size}/6).`);
         const want = { samedi: ['2026-06-06', '2026-06-06'], dimanche: ['2026-06-07', '2026-06-07'] }[T[0]] || ['2026-06-06', '2026-06-07'];
         if (P().activePage !== 'page_001') { x.guide('[data-a="ptab:page_001"]'); return; }
         const s = ds.sel && ds.sel.kind === 'range' ? ds.sel : { min: null, max: null };
@@ -331,7 +332,7 @@ const def = {
         'viz.change': () => { check(); if (seen.size === 6) return true; next(); }
       }));
       x.guide();
-      await x.ok('Six contextes testés. Les entrées historiques sont restées à 27 dans chacun.');
+      await x.ok('Six sélections testées, et les entrées sont restées à 27 à chaque fois.');
       await x.inputs({ lbl: 'Préparation du week-end', q: 'Billets déjà vendus pour les visites des 6 et 7 juin ?', fields: [{ id: 'b', label: 'Billets' }, { id: 't', label: 'Ventes TTC', unit: '€' }], check: v => {
         if (v.b == null || v.t == null) return ['', 'Complète les deux valeurs.'];
         if (v.b === 5 && near(v.t, 156)) return 'Sélection du samedi uniquement';
@@ -342,7 +343,7 @@ const def = {
         if (!near(v.t, 276)) return ['', 'Relis la carte Ventes TTC pour le week-end.'];
         return true;
       } });
-      await x.ask('Quelles transactions correspondent à ces neuf billets ?', [{ t: 'B012, B015, B016, B019 et B020', ok: true }, { t: 'B016, B017, B018, B019 et B020', msg: 'Ce sont les dernières ventes enregistrées, pas les visites prévues le week-end.' }, { t: 'B012, B015 et B019', msg: 'Ce sont les visites du samedi seulement.' }]);
+      await x.ask('Quelles ventes correspondent à ces neuf billets ?', [{ t: 'B012, B015, B016, B019 et B020', ok: true }, { t: 'B016, B017, B018, B019 et B020', msg: 'Ce sont les dernières ventes enregistrées, pas les visites prévues le week-end.' }, { t: 'B012, B015 et B019', msg: 'Ce sont les visites du samedi seulement.' }]);
       const eA = x.errors - e0, eI0 = x.errors;
       await x.ask('Oscar : « Nous sommes dimanche. Les cinq billets de samedi ont donc tous été utilisés ? »', [{ t: 'Oui, puisque samedi est passé', msg: 'Ces billets sont des visites prévues : rien ne prouve qu’ils ont été utilisés.' }, { t: 'Non, la carte Entrées n’a pas bougé : personne n’est venu samedi', err: 'Zéro entrée annoncée pour samedi' }, { t: 'On ne sait pas : le registre des entrées s’arrête au 5 juin', ok: true }]);
       await x.ask('Pourquoi les 27 entrées n’ont-elles pas changé avec les segments ?', [{ t: 'Ce sont les entrées du week-end', err: '27 entrées considérées comme les entrées du week-end' }, { t: 'Elles viennent d’une autre table, du 1er au 5 juin, hors segments commerciaux', ok: true }]);
@@ -407,8 +408,8 @@ const def = {
       pbi.render();
       await x.say('victoria', 'Peux-tu sélectionner de nouveau les visites du week-end ?');
       await x.say('gabriel', 'Quatre billets et 122 € ? Tout à l’heure, nous avions neuf billets et 276 euros. Pourquoi les résultats ont-ils changé ?');
-      await x.pixel('Les données sources n’ont pas changé. Vérifie le contexte du rapport.');
-      x.todo('Identifie l’origine de l’écart sans modifier les données. Vérifie ensuite que toutes les cartes commerciales réagissent au segment.');
+      await x.pixel('Les données n’ont pas bougé. Cherche ce qui filtre le rapport.');
+      x.todo('Trouve ce qui fausse les chiffres du week-end, sans toucher aux données.');
       let stage = 'A', eE = 0;
       const web = () => (P().filters || []).find(f => f.t === B && f.c === 'Canal');
       const wkOk = () => range(ds, '2026-06-06', '2026-06-07');
@@ -429,7 +430,7 @@ const def = {
         'well.remove': p => p.vis === DS ? x.oops('Modification de Date_Visite vers Date_Achat') : x.oops('', 'Les champs ne sont pas en cause.'),
         'well.agg': p => p.agg === 'count' ? x.oops('Modification de Somme en Nombre') : x.oops('', 'Les agrégations ne sont pas en cause.'),
         'viz.fmt': p => CARDS.includes(p.vis) ? x.oops('Chiffres corrigés manuellement') : x.oops('', 'La mise en forme n’est pas en cause.'),
-        'filter.add': p => x.oops(p && p.scope !== 'report' ? 'Filtre Web retiré uniquement du mauvais visuel' : '', 'Il ne faut pas ajouter de filtre, mais en retirer un.'),
+        'filter.add': p => K.err(x, p && p.scope !== 'report' ? 'Filtre Web retiré uniquement du mauvais visuel' : '', 'Il ne faut pas ajouter de filtre, mais en retirer un.'),
         'filter.set': p => { if (p.scope === 'report' && p.c === 'Canal' && !p.restrictive) return; if (p.scope !== 'report') return x.oops('Filtre Web retiré uniquement du mauvais visuel'); if (p.restrictive) return x.oops('', 'Il ne faut pas ajouter de filtre, mais en retirer un.'); },
         'filter.remove': p => p.scope === 'report' && p.c === 'Canal' ? undefined : x.oops('Filtre Web retiré uniquement du mauvais visuel'),
         'filter.type': () => x.oops('', 'Le type de filtrage n’est pas en cause.'),
@@ -468,7 +469,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P, st = pbi.st; timer();
       K.ready(x, 'page_001'); clearSel(pbi);
       const ds = K.visOf(x, DS), ts = K.visOf(x, TS); ds.sel = null; ts.sel = null; pbi.render();
-      await x.say('victoria', 'Imagine que tu sois absent demain. Pourrions-nous continuer à utiliser ton rapport sans toi ?');
+      await x.say('victoria', 'Imagine que tu ne sois pas là demain. Pourrions-nous utiliser ton rapport sans toi ?');
       await x.say('victoria', 'Sélectionne le week-end, visite les trois pages avec le menu, puis reviens sur la vue principale.');
       x.todo('Week-end sélectionné, parcours Détail des ventes, Attractions, puis Vue générale.');
       const e0 = x.errors;
@@ -478,21 +479,21 @@ const def = {
         if (!wkOk() && !visited.length) { const s = ds.sel && ds.sel.kind === 'range' ? ds.sel : {}; x.guide(P().activePage !== 'page_001' ? '[data-a="ptab:page_001"]' : s.min !== '2026-06-06' ? [`[data-a="slrange:${DS}|min"]`, '.menu [data-k="2026-06-06"]'] : [`[data-a="slrange:${DS}|max"]`, '.menu [data-k="2026-06-07"]']); return; }
         const want = ROUTE[visited.length]; if (!want) return;
         const n = K.pageOf(x, P().activePage).visuals.find(v => v.type === 'navigator');
-        x.guide(n ? `[data-a="navgo:${n.id}|${want}"]` : `[data-a="ptab:${want}"]`);
+        x.guide(!n ? `[data-a="ptab:${want}"]` : pbi.st.kmod !== 'ctrl' ? '[data-a="kmod:ctrl"]' : `[data-a="navgo:${n.id}|${want}"]`);
       };
       next();
       const step = id => { if (!wkOk()) { visited.length = 0; } else if (id === ROUTE[visited.length]) visited.push(id); else if (id === 'page_002') { visited.length = 0; visited.push(id); } setTimeout(() => { if (visited.length === 3 && wkOk()) PBQ.act('ok.state'); else next(); }, 0); };
       const Gx = G(x);
       await x.wait(G(x, {
         pane: later(next), tab: later(next), visual: later(next), canvas: later(next),
-        page: id => step(id), 'nav.page': ({ page }) => step(page),
+        page: id => step(id), 'nav.page': ({ page }) => step(page), kmod: later(next),
         slicer: p => { if (visited.length && p.vis === DS) return x.oops('Retour sur Vue générale avec un segment réinitialisé'); if (p.vis === TS) return x.oops('', 'Garde toutes les catégories : seul le week-end est demandé.'); setTimeout(next, 0); },
         cmd: c => c === 'syncslicers' ? x.oops('Cinq transactions seulement dans Détail') : Gx.cmd(c),
-        'viz.create': p => x.oops(p.type === 'navigator' ? 'Nouveau navigateur créé à la place d’un navigateur existant' : '', 'Le rapport est approuvé : aucun nouvel objet.'),
+        'viz.create': p => K.err(x, p.type === 'navigator' ? 'Nouveau navigateur créé à la place d’un navigateur existant' : '', 'Le rapport est approuvé : aucun nouvel objet.'),
         'button.kind': () => x.oops('Nouveau navigateur créé à la place d’un navigateur existant'),
         'vis.delete': p => /^note_109_/.test(p.vis) ? x.oops('Suppression d’une mention historique') : x.oops('', 'Garde cet objet.'),
         'theme.set': () => x.oops('Modification de l’identité visuelle'), 'page.fmt': () => x.oops('Modification de l’identité visuelle'),
-        'viz.fmt': p => x.oops(/^(shape|title|nav|note)_109_/.test(p.vis) ? 'Modification de l’identité visuelle' : '', 'La mise en forme approuvée reste telle quelle.'),
+        'viz.fmt': p => K.err(x, /^(shape|title|nav|note)_109_/.test(p.vis) ? 'Modification de l’identité visuelle' : '', 'La mise en forme approuvée reste telle quelle.'),
         'tab.skip': p => !p.skip && /^shape_/.test(p.vis) ? x.oops('Forme décorative réintroduite dans la tabulation') : x.oops('', 'L’ordre de tabulation est déjà validé.'),
         'ok.state': () => visited.length === 3 && wkOk() ? true : undefined,
         'viz.change': later(next)
@@ -537,7 +538,7 @@ const def = {
       const board = (title, intro, rows, opts, btn) => K.matching({ title, intro, plain: true, placeholder: 'Choisir', btn, options: opts, rows: rows.map(r => ({ id: r[0], label: fr(r[1]) })) });
       const bc = board('Construis ta restitution', 'Pour chaque affirmation : démontrée par les données, ou non ?', STAT, [['oui', 'Démontrée'], ['non', 'Non démontrée']], 'Soumettre mes conclusions');
       x.app('conclusions', bc.el);
-      x.todo('Range chaque affirmation : démontrée, ou non démontrée.');
+      x.todo('Envoie chaque affirmation sur sa voie : démontrée ou non.');
       const e0 = x.errors;
       await x.wait({ 'match.pick': () => {}, 'match.check': ({ values }) => {
         const miss = STAT.filter(r => !values[r[0]]); if (miss.length) return x.oops('', `Il reste ${miss.length === 1 ? 'une affirmation' : miss.length + ' affirmations'} à classer.`);
@@ -545,7 +546,7 @@ const def = {
         bc.mark(STAT.filter(r => !bad.includes(r)).map(r => r[0]), bad.map(r => r[0]));
         if (!bad.length) { bc.lock(); return true; }
         const w = bad.find(r => !r[2] && r[3]) || bad[0];
-        return x.oops(w[3] || '', `« ${w[1]} » : relis cette affirmation, elle est démontrée par le rapport.`);
+        return K.err(x, w[3] || '', `« ${w[1]} » : retrouve ce chiffre dans le rapport avant de l’écarter.`);
       } });
       const eC = x.errors - e0, eR0 = x.errors;
       await x.ok('Six conclusions démontrées, six affirmations écartées.');
@@ -553,17 +554,17 @@ const def = {
       const REC = [['r1', 'Préparer l’accueil à partir des billets déjà vendus', 1], ['r2', 'Approfondir les performances commerciales du Web', 1], ['r3', 'Fermer Sky Tower dès la semaine prochaine', 0, 'Conclusion causale non démontrée'], ['r4', 'Examiner la capacité et les besoins de Dragon', 1], ['r5', 'Actualiser les registres des entrées et des passages', 1], ['r6', 'Augmenter les prix du Web, puisqu’il est le plus rentable', 0, 'Confusion entre montant TTC et bénéfice'], ['r7', 'Collecter les coûts et les données de satisfaction', 1]];
       const br = board('Tes recommandations', 'Lesquelles les données permettent-elles de proposer ?', REC, [['oui', 'À proposer'], ['non', 'À écarter']], 'Soumettre mes recommandations');
       x.app('recos', br.el);
-      x.todo('Range chaque recommandation : à proposer, ou à écarter.');
+      x.todo('Envoie chaque recommandation sur sa voie : à proposer ou à écarter.');
       await x.wait({ 'match.pick': () => {}, 'match.check': ({ values }) => {
         const miss = REC.filter(r => !values[r[0]]); if (miss.length) return x.oops('', `Il reste ${miss.length === 1 ? 'une recommandation' : miss.length + ' recommandations'} à classer.`);
         const bad = REC.filter(r => (values[r[0]] === 'oui') !== !!r[2]);
         br.mark(REC.filter(r => !bad.includes(r)).map(r => r[0]), bad.map(r => r[0]));
         if (!bad.length) { br.lock(); return true; }
         const w = bad.find(r => !r[2] && r[3]) || bad[0];
-        return x.oops(w[3] || '', `« ${w[1]} » : cette action est justifiée par les données.`);
+        return K.err(x, w[3] || '', `« ${w[1]} » : relis-la, elle découle de ce qu’on a mesuré.`);
       } });
       const eR = x.errors - eR0;
-      const model = K.lesson('Restitution modèle', 'Environ 90 secondes', `<div class="speech">${['Notre extraction du 6 juin contient vingt transactions, soit quarante billets pour 1 310 € TTC. Le montant moyen par transaction est de 65,50 €.', 'Les billets adultes génèrent le montant le plus élevé, 480 € TTC. Le Web est notre principal canal dans cet échantillon : vingt billets et 646 € de ventes.', 'Pour le week-end, neuf billets étaient déjà vendus pour les visites des 6 et 7 juin, soit 276 € TTC. Ce sont des visites prévues, pas des entrées effectives.', 'Du 1er au 5 juin, nous avons enregistré vingt-sept entrées et cinquante passages dans les attractions. Dragon arrive en tête avec dix-huit passages.', 'Je recommande d’actualiser les données du week-end et de compléter nos sources avec les coûts, les temps d’attente et la satisfaction des visiteurs, pour analyser les performances sans conclusion prématurée.'].map(p => `<p>${esc(fr(p))}</p>`).join('')}</div>`);
+      const model = K.lesson('Restitution modèle', 'Environ 90 secondes', `<div class="speech">${['Notre extraction du 6 juin contient vingt ventes, soit quarante billets pour 1 310 € TTC. Le montant moyen par vente est de 65,50 €.', 'Les billets adultes génèrent le montant le plus élevé, 480 € TTC. Le Web est notre principal canal dans cet échantillon : vingt billets et 646 € de ventes.', 'Pour le week-end, neuf billets étaient déjà vendus pour les visites des 6 et 7 juin, soit 276 € TTC. Ce sont des visites prévues, pas des entrées effectives.', 'Du 1er au 5 juin, nous avons enregistré vingt-sept entrées et cinquante passages dans les attractions. Dragon arrive en tête avec dix-huit passages.', 'Je recommande d’actualiser les données du week-end et de compléter nos sources avec les coûts, les temps d’attente et la satisfaction des visiteurs, pour analyser les performances sans conclusion prématurée.'].map(p => `<p>${esc(fr(p))}</p>`).join('')}</div>`);
       x.app('restitution', model);
       await x.pixel('Voici une restitution de référence. Elle s’appuie sur les faits, leur sens et leurs limites.');
       x.app('pbi');
@@ -579,7 +580,7 @@ const def = {
       const save = () => {
         pbi.closeBackstage();
         if (ds.sel || ts.sel || restrictiveAnywhere(P()) || st.xsel) return x.oops('Rapport sauvegardé avec une restriction active');
-        if (sig(P()) !== CHECK) { const d = diffSig(P()); return x.oops('Projet final différent du checkpoint approuvé', d ? `Vérifie ${d} : sa configuration diffère du rapport approuvé.` : null); }
+        if (sig(P()) !== CHECK) { const d = diffSig(P()); return K.err(x, 'Projet final différent du checkpoint approuvé', d ? `Vérifie ${d} : sa configuration diffère du rapport approuvé.` : null); }
         if (card(x, 'vis_105_billets') !== 40 || !near(card(x, 'vis_105_ventes_ttc'), 1310) || !near(card(x, 'vis_105_vente_moyenne'), 65.5) || card(x, 'vis_105_entrees') !== 27) return x.oops('Projet final différent du checkpoint approuvé');
         P().dirty = false; P().saved = true; pbi.render(); return true;
       };
@@ -587,7 +588,7 @@ const def = {
       await x.wait(G(x, { page: later(nextS), pane: later(nextS), slicer: later(nextS), 'nav.page': later(nextS), save: () => save(), 'file.menu': () => {}, file: k => k === 'back' ? undefined : k === 'save' ? save() : x.oops('', 'Utilise Enregistrer pour garder le même projet.'), 'viz.change': later(nextS) }));
       x.guide();
       const e = EV(); if (e.mode === 'test' && e.t0 && !e.tEnd) { e.tEnd = Date.now(); store.save(); }
-      await x.ok('Projet enregistré : 40 billets, 1 310 € TTC, 65,50 € par ligne, 27 entrées. Trois tables, vingt-six objets, aucune restriction.');
+      await x.ok('Projet enregistré : 40 billets, 1 310 € TTC, 65,50 € par vente, 27 entrées. Et aucun filtre oublié.');
       first(8, { 'Conclusions': eC ? 0 : 7, 'Recommandations': eR ? 0 : 4, 'Restauration du rapport': x.errors - eS0 ? 0 : 4 });
       hintsOf(x, 8);
     }, avance: P => { P.pages.forEach(p => p.visuals.forEach(v => { if (v.type === 'slicer') v.sel = null; })); P.dirty = false; P.saved = true; } }
@@ -598,15 +599,15 @@ const def = {
     { p: 'gabriel', t: 'Les résultats sont cohérents. Les quarante billets et les 1 310 euros correspondent bien à nos données commerciales.' },
     { p: 'lola', t: 'Les tableaux vont nous permettre de préparer nos prochaines analyses commerciales.' },
     { p: 'oscar', t: 'Et nous savons ce que nous devons encore mesurer. C’est important de ne pas décider sur des informations incomplètes.' },
-    { clear: 1, p: 'victoria', t: 'Quand tu es arrivé à Wonderland, nous avions des fichiers dispersés. Aujourd’hui, nous avons un rapport structuré, contrôlé et interactif.' },
+    { clear: 1, p: 'victoria', t: 'Quand tu as rejoint Wonderland, nos fichiers étaient éparpillés. Aujourd’hui, on a un vrai rapport, fiable et interactif.' },
     { p: 'victoria', t: 'Tu viens de terminer ta première mission de pilotage en autonomie. Félicitations.' },
-    { p: 'pixel', t: 'Tu maîtrises les fondamentaux de Power BI : importer, contrôler, visualiser et expliquer.' },
+    { p: 'pixel', t: 'Tu sais importer, contrôler, résumer, visualiser et présenter. Plus tard, tu apprendras à relier les tables et à écrire tes propres calculs.' },
     { card: { k: 'Module 1 · Les premiers pas', h: '10 missions validées', chips: ['101 · Ton premier jour', '102 · Les billets d’entrée', '103 · Le registre des visiteurs', '104 · Les portes du parc', '105 · Les premières statistiques', '106 · Une journée mouvementée', '107 · Les attractions populaires', '108 · Les visiteurs du week-end', '109 · Le rapport de Victoria', '110 · La première présentation'] } },
     { clear: 1, bg: 'parc', n: 'La caméra quitte la salle du conseil, traverse les bureaux, la billetterie et les zones d’exploitation.' },
     { card: { k: 'Réseau de pilotage de Wonderland', h: '3 services sur 6 connectés', chips: ['Billetterie', 'Fréquentation', 'Attractions'] } },
     { wait: 800 }
   ],
-  recompense: { titre: 'Premier niveau maîtrisé !', sous: 'Tu as réussi les dix missions des fondamentaux de Power BI.', badge: 'b110', badgeNom: 'Analyste autonome', objet: 'certificat' },
+  recompense: { titre: 'Premier niveau maîtrisé !', sous: 'Tu as réussi les dix missions du module 1.', badge: 'b110', badgeNom: 'Analyste autonome', objet: 'certificat' },
   bilan() {
     const e = EV(), pts = Object.values(e.first || {}).reduce((a, p) => a + Object.values(p).reduce((s, n) => s + n, 0), 0);
     const hints = Object.values(e.hints || {}).reduce((a, n) => a + n, 0);
@@ -630,9 +631,9 @@ const def = {
         <p class="ct-k">Power BI Quest · Wonderland Academy</p>
         <h2>Certificat de réussite</h2>
         <p class="ct-s">Ce certificat atteste la validation du parcours</p>
-        <h3>Les fondamentaux de Power BI</h3>
+        <h3>Module 1 · Les premiers pas avec Power BI Desktop</h3>
         <p class="ct-d">10 missions immersives · 80 exercices pratiques</p>
-        <p class="ct-skills">Importation, qualité, agrégations, visualisations, filtres, restitution métier</p>
+        <p class="ct-skills">Importation, qualité, agrégations, visualisations, filtres, présentation des résultats</p>
         <p class="ct-rank">Rang obtenu : Data Analyst Junior</p>
         <div class="ct-sig"><span><i>Victoria</i>Direction Wonderland</span><span><i>Pixel</i>Académie Data</span></div>
         <p class="ct-f">${esc(fr(`Certificat pédagogique interne · Module 01 · ${today}`))}</p>
@@ -646,11 +647,11 @@ const def = {
   },
   fiches: [
     ['Fiabilité des données', 'Avant d’analyser un rapport, quels contrôles effectuer sur ses sources ?', 'Les connexions, les requêtes et le type de chaque colonne dans Power Query. Une carte juste ne garantit pas que les données sont bien typées.'],
-    ['Agrégations', 'Pourquoi Nombre de Quantite donne-t-il 20 et non 40 ?', 'Nombre compte les lignes, Somme additionne les quantités. Une transaction peut contenir plusieurs billets.'],
+    ['Agrégations', 'Pourquoi Nombre de Quantite donne-t-il 20 et non 40 ?', 'Nombre compte les valeurs renseignées (une par vente ici), Somme additionne les quantités. Une vente peut contenir plusieurs billets.'],
     ['Analyse commerciale', 'Le canal qui vend le plus est-il le plus rentable ?', 'Pas forcément : sans coûts ni commissions, on mesure une contribution aux ventes, pas une rentabilité.'],
     ['Dates et périmètres', 'Visites prévues ou entrées réelles ?', 'Date_Visite décrit une visite prévue. Les entrées réelles viennent d’un autre registre, arrêté au 5 juin.'],
-    ['Lire un graphique', 'Quel graphique pour comparer les attractions ? Et les journées ?', 'Les barres classent les attractions, les colonnes suivent les journées, l’empilé montre la composition d’une journée.'],
-    ['Diagnostiquer un écart', 'Les chiffres changent sans que les données bougent : où chercher ?', 'Dans le contexte : filtres de visuel, de page ou de rapport, segments et interactions.'],
+    ['Lire un graphique', 'Quel graphique pour comparer les attractions ? Et les journées ?', 'Les barres classent les attractions, l’histogramme suit les journées, l’histogramme empilé montre la composition d’une journée.'],
+    ['Diagnostiquer un écart', 'Les chiffres changent sans que les données bougent : où chercher ?', 'Dans tout ce qui filtre le rapport : filtres de visuel, de page ou de rapport, segments et interactions.'],
     ['Un rapport autonome', 'Comment vérifier qu’un rapport s’utilise sans son auteur ?', 'Tester la navigation, contrôler l’inventaire des objets, l’accessibilité et la conservation des sélections.'],
     ['Restituer des résultats', 'Que doit contenir une bonne restitution ?', 'Des faits vérifiables, leur période et leur sens, leurs limites, et des recommandations proportionnées aux données.']
   ],
@@ -667,7 +668,7 @@ const def = {
     { p: 'oscar', t: 'Toute l’histoire du parc se trouve ici. Si nous rendons ces fichiers exploitables, nous comprendrons enfin une grande partie de nos problèmes.' },
     { p: 'pixel', t: 'Bienvenue dans le monde de Power Query.' }
   ],
-  accroche: 'Huit défis en autonomie devant le conseil : sources, agrégations, segments, graphiques, incidents et restitution.',
+  accroche: 'Le grand jour : tu présentes devant le conseil. Huit défis, sans guidage.',
   fin(P) { P.pages.forEach(p => p.visuals.forEach(v => { if (v.type === 'slicer') v.sel = null; })); P.activePage = 'page_001'; P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

@@ -431,7 +431,7 @@ P_.q2colMenu = function (c, anchor) {
   const q2 = this.q2, T = this.q2table();
   this.q2emit('q2.menu', { kind: 'col', col: c });
   this.q2menu(anchor, [['rm', 'Supprimer'], ['other', 'Supprimer les autres colonnes'], ['dup', 'Dupliquer la colonne'], '-', ['rmdup', 'Supprimer les doublons'], ['rmerr', 'Supprimer les erreurs'], '-',
-    ['type', 'Modifier le type', false, TYPE_ORDER.filter(t => t !== '-').map(t => ['t:' + t, TY[t].nom]).concat([['t:locale', 'Utiliser les paramètres régionaux…']])],
+    ['type', 'Modifier le type', false, TYPE_ORDER.filter(t => t !== '-').map(t => ['t:' + t, TY[t].nom]).concat([['t:locale', 'Utilisation des paramètres régionaux…']])],
     ['fmt', 'Transformer', false, Object.entries(PQE.FMT_FN).map(([f, v]) => ['f:' + f, v[0]])], ['replace', 'Remplacer les valeurs…'], ['fill', 'Remplir', false, [['fill:down', 'Vers le bas'], ['fill:up', 'Vers le haut']]], '-',
     ['group', 'Regrouper par…'], ['split', 'Fractionner la colonne', false, [['split:delim', 'Par délimiteur…']]], '-', ['rename', 'Renommer…'], ['move', 'Déplacer', false, [['mv:left', 'Gauche'], ['mv:right', 'Droite'], ['mv:first', 'Au début'], ['mv:last', 'À la fin']]]], k => {
     if (k === 'rm') this.q2addStep({ op: 'removeCols', cols: [c] });
@@ -459,7 +459,7 @@ P_.q2typeMenu = function (anchor) {
   const cols = q2.sel.length ? q2.sel.slice() : []; if (!cols.length) return;
   const cur = cols.length === 1 ? (T.cols.find(c => c.n === cols[0]) || {}).t : null;
   this.q2emit('q2.menu', { kind: 'type', cols });
-  this.menu(anchor, TYPE_ORDER.map(t => t === '-' ? '-' : [t, TY[t].nom, cur === t, PQ2.tyIcon(t)]).concat(['-', ['locale', 'Utiliser les paramètres régionaux…']]), k => k === 'locale' ? this.q2localeDialog() : this.q2setType(cols, k), { host: this.el });
+  this.menu(anchor, TYPE_ORDER.map(t => t === '-' ? '-' : [t, TY[t].nom, cur === t, PQ2.tyIcon(t)]).concat(['-', ['locale', 'Utilisation des paramètres régionaux…']]), k => k === 'locale' ? this.q2localeDialog() : this.q2setType(cols, k), { host: this.el });
 };
 P_.q2setType = function (cols, type, loc) {
   const q = this.q2q(), q2 = this.q2, eng = this.engine();

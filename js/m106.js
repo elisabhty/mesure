@@ -45,7 +45,7 @@ const def = {
     { bg: 'matinee', n: '8 h 45. Des files se forment aux guichets, d’autres familles présentent leurs billets numériques aux portiques.' },
     { p: 'lola', t: 'Les ventes en ligne semblent fonctionner de mieux en mieux. Mais est-ce vraiment notre canal le plus rentable ?' },
     { p: 'gabriel', t: 'Avant de parler de rentabilité, il faudrait connaître les recettes de chaque canal. Et nous n’avons pas encore intégré les coûts.' },
-    { n: 'Les indicateurs globaux résument une situation. Pour l’expliquer, il faut examiner ses composantes.' },
+    { n: 'Les cartes donnent le total. Pour comprendre d’où il vient, il faut le détail.' },
     { clear: 1, bg: 'bureau', p: 'gabriel', t: 'Victoria a apprécié ton premier rapport. Mais elle m’a demandé quelle était notre plus grande vente, et je n’ai pas su répondre.' },
     { p: 'gabriel', t: 'J’aimerais consulter les transactions directement, sans ouvrir les fichiers Excel à chaque fois.' },
     { p: 'pixel', t: 'Une carte est idéale pour un chiffre. Pour examiner plusieurs informations en détail, un tableau est bien plus adapté.' },
@@ -86,7 +86,7 @@ const def = {
     await x.ok('Le niveau de détail change, mais le total reste le même : ce sont les mêmes données.');
     $('[data-sec="2"]', card).style.display = ''; card.firstElementChild.scrollTo({ top: 9999, behavior: 'smooth' });
     await x.pixel('Trier change l’ordre d’affichage. Filtrer change les données prises en compte. Deux opérations différentes.');
-    await K.jeu(x, { app: 'jeu106', title: 'Trier ou filtrer ?', btn: 'Vérifier', todo: 'Pour chaque demande, choisis : trier ou filtrer.',
+    await K.jeu(x, { app: 'jeu106', title: 'Trier ou filtrer ?', btn: 'Vérifier', todo: 'Envoie chaque demande vers Trier ou vers Filtrer.',
       options: [['tri', 'Trier'], ['flt', 'Filtrer']],
       rows: [['a', 'Afficher les ventes du montant le plus élevé au plus bas', 'tri', 'L’ordre change, mais toutes les ventes restent : c’est un tri.'], ['b', 'Ne garder que les ventes du guichet', 'flt', 'Les autres ventes ne comptent plus : c’est un filtre.'], ['c', 'Classer les canaux par ordre alphabétique', 'tri', 'Les canaux changent de place, aucun ne disparaît : c’est un tri.'], ['d', 'Exclure les ventes passées sur Internet', 'flt', 'Des ventes sortent du calcul : c’est un filtre.']] });
     await x.ok('Trier réorganise, filtrer retire du calcul.');
@@ -122,11 +122,11 @@ const def = {
           if (['get', 'excel'].includes(c)) return x.oops('Importation d’un autre fichier');
         },
         'file.menu': () => {}, file: k => k === 'new' ? x.oops('Création d’un nouveau projet') : k === 'back' ? undefined : x.oops('', 'Reste dans le projet Wonderland_Pilotage.'),
-        'page.del': id => x.oops(id === 'page_001' ? 'Suppression de Vue générale' : '', 'Garde cette page.'),
+        'page.del': id => K.err(x, id === 'page_001' ? 'Suppression de Vue générale' : '', 'Garde cette page.'),
         'page.rename': ({ id, name }) => { if (id === 'page_001') return x.oops('', 'Garde le nom Vue générale.'); setTimeout(next, 0); },
         page: () => { setTimeout(next, 0); },
         'viz.create': ({ type }) => { if (pbi.P.activePage !== 'page_002') return x.oops('', 'Crée le tableau sur la nouvelle page, pas sur Vue générale.'); if (type === 'card') return x.oops('Création d’une Carte'); if (type !== 'table') return x.oops('', 'Gabriel veut voir les lignes : choisis un Tableau.'); setTimeout(next, 0); },
-        'viz.type': ({ type }) => type !== 'table' ? x.oops(type === 'card' ? 'Création d’une Carte' : '', 'Garde un Tableau.') : undefined,
+        'viz.type': ({ type }) => type !== 'table' ? K.err(x, type === 'card' ? 'Création d’une Carte' : '', 'Garde un Tableau.') : undefined,
         'well.add': p => { if (p.field.c === 'ID_Entree' || p.field.t !== B) return x.oops('Sélection de ID_Entree'); if (p.field.c !== 'ID_Vente') return x.oops('', 'Commence par ID_Vente : les autres colonnes viendront ensuite.'); },
         'well.agg': p => { if (p.agg === 'count' || p.agg === 'countd') return x.oops('Nombre de ID_Vente'); },
         'viz.change': () => { if (ok()) return true; next(); },
@@ -134,7 +134,7 @@ const def = {
       }));
       x.guide();
       const t = table(); t.id = 'vis_106_detail_ventes'; t.temp = false; Object.assign(t, { x: 2, y: 4, w: 96, h: 92 }); pbi.st.selVis = null; pbi.render();
-      await x.ok('Une page Détail des ventes, et les vingt identifiants. Un dossier apparaît sur ton deuxième écran.');
+      await x.ok('Une page Détail des ventes, et les vingt identifiants.');
     }, avance: P => { relayout(P); addDetail(P, 1); } },
 
     /* 2 — Remettre les informations dans l'ordre */
@@ -146,7 +146,8 @@ const def = {
       await x.pixel('Ajoutons les champs et organisons-les : d’abord ce qui décrit la vente, ensuite les quantités et les montants.');
       const card = K.lesson('L’ordre attendu', 'Huit colonnes, de gauche à droite', `<ol class="goals">${DETAIL.map((c, i) => `<li>${i + 1}. ${c}${['Date_Achat', 'Date_Visite'].includes(c) ? ' : la date elle-même' : ['Quantite', 'Prix_Unitaire', 'Montant_TTC'].includes(c) ? ' : Ne pas résumer' : ''}</li>`).join('')}</ol><p class="lc-note">Pas de ligne de total : les synthèses porteront les totaux.</p>`);
       x.app('ordre', card);
-      await x.pixel('Voici l’ordre attendu. Sur mobile, le menu de chaque champ propose Monter et Descendre.');
+      await x.pixel('Voici l’ordre attendu. Pour déplacer un champ, touche-le : Monter et Descendre sont dans son menu. Sur ordinateur, on le fait glisser.');
+      await x.pixel('Quand on pose une date dans un visuel, Power BI la découpe en Année, Trimestre, Mois, Jour : c’est sa hiérarchie. Pour lire la date complète, on choisit la date elle-même.');
       x.app('pbi');
       const want = DETAIL.map(c => fl(c, 'none'));
       const next = () => {
@@ -154,12 +155,12 @@ const def = {
         const miss = DETAIL.find(c => !names.includes(c));
         if (miss) { x.todo(`Ajoute ${miss} (${names.length}/8 colonnes).`); x.guide(['[data-a="well:cols"]', `.menu [data-k="${B}|${miss}"]`]); return; }
         const hi = cols.findIndex(f => f.hier);
-        if (hi >= 0) { x.todo(`Pour ${cols[hi].c}, choisis la date elle-même plutôt que sa hiérarchie.`); x.guide([`[data-a="chip:cols|${hi}"]`, '.menu [data-k="raw"]']); return; }
+        if (hi >= 0) { x.todo(`Pour ${cols[hi].c}, choisis la date elle-même, pas sa hiérarchie.`); x.guide([`[data-a="chip:cols|${hi}"]`, '.menu [data-k="raw"]']); return; }
         const ai = cols.findIndex(f => f.agg !== 'none');
         if (ai >= 0) { x.todo(`Règle ${cols[ai].c} sur Ne pas résumer.`); x.guide([`[data-a="chip:cols|${ai}"]`, '.menu [data-k="agg:none"]']); return; }
         const oi = cols.findIndex((f, i) => f.c !== DETAIL[i]);
         if (oi >= 0) { const j = cols.findIndex(f => f.c === DETAIL[oi]); x.todo(`Remonte ${DETAIL[oi]} en position ${oi + 1}.`); x.guide([`[data-a="chip:cols|${j}"]`, '.menu [data-k="up"]']); return; }
-        if (v.fmt.total !== false) { x.todo('Dans Format, désactive la ligne de total.'); x.guide(pbi.st.vzTab !== 'format' ? '[data-a="vztab:format"]' : '[data-a="fmttog:total"]'); return; }
+        if (v.fmt.total !== false) { x.todo('Dans Format, désactive Totaux.'); x.guide(pbi.st.vzTab !== 'format' ? '[data-a="vztab:format"]' : '[data-a="fmttog:total"]'); return; }
       };
       const ok = () => sameCols(v, want) && v.fmt.total === false && pbi.tableData(v).rows.length === 20;
       next();
@@ -193,12 +194,14 @@ const def = {
       await x.pixel('Au lieu de parcourir toutes les lignes, utilisons le tri : on touche l’en-tête d’une colonne.');
       const mi = () => v.f.cols.findIndex(f => f.c === 'Montant_TTC');
       const first = () => pbi.tableData(v).raw[0];
-      let seenAsc = false, seenDesc = false;
+      let seenAsc = false, seenDesc = false, majSaid = false;
       const next = () => {
         if (!seenAsc) { x.todo('Trie Montant_TTC par ordre croissant : touche son en-tête.'); x.guide(`[data-a="thsort:${v.id}|${mi()}"]`); return; }
         if (!seenDesc) { x.todo('Touche à nouveau l’en-tête pour passer en ordre décroissant.'); x.guide(`[data-a="thsort:${v.id}|${mi()}"]`); return; }
-        x.todo('Tri secondaire croissant sur ID_Vente : ⋯ › Ajouter un critère de tri.');
-        x.guide(pbi.st.sortMode === 'secondary' ? `[data-a="thsort:${v.id}|0"]` : [`[data-a="vis:${v.id}"]`, '.vbar .vmore', '.menu [data-k="sort2"]']);
+        /* Tri secondaire : Maj + clic sur ordinateur, pastille Maj ici */
+        if (!majSaid) { majSaid = true; x.note('B001 et B017 font tous les deux 80 €. Sur ordinateur, on tient Maj en cliquant sur un 2ᵉ en-tête. Ici, touche Maj en bas, puis l’en-tête.'); }
+        x.todo('Départage les égalités : active Maj, puis touche l’en-tête ID_Vente.');
+        x.guide(pbi.st.kmod === 'shift' ? `[data-a="thsort:${v.id}|0"]` : '[data-a="kmod:shift"]');
       };
       const ok = () => seenAsc && seenDesc && v.sort && v.sort.i === mi() && v.sort.dir === 'desc' && v.sort2 && v.sort2.i === 0 && v.sort2.dir === 'asc' && pbi.tableData(v).rows.length === 20;
       next();
@@ -207,6 +210,7 @@ const def = {
           if (p.vis !== v.id) return;
           const c = v.f.cols[p.i].c;
           if (p.secondary) { if (c !== 'ID_Vente') return x.oops('', 'Le critère secondaire doit être ID_Vente.'); if (p.dir === 'desc') { setTimeout(() => x.oops('Tri secondaire décroissant sur ID_Vente'), 0); } return; }
+          if (seenDesc && c === 'ID_Vente') return x.oops('', 'Sans Maj, ce toucher remplacerait le tri sur Montant_TTC. Touche d’abord Maj, en bas.');
           if (c === 'Prix_Unitaire') return x.oops('Tri de Prix_Unitaire');
           if (c === 'Quantite') return x.oops('Tri de Quantite');
         },
@@ -218,7 +222,7 @@ const def = {
           if (seenAsc && v.sort && v.sort.i === mi() && v.sort.dir === 'desc' && r[0] === 'B013') seenDesc = true;
           if (ok()) return true; next();
         },
-        'table.sort2mode': () => { setTimeout(next, 0); }, visual: () => { setTimeout(next, 0); }
+        kmod: () => { setTimeout(next, 0); }, visual: () => { setTimeout(next, 0); }
       }));
       x.guide();
       await x.ask('Quelle est la plus grande vente ?', [{ t: 'B013, 160 €', ok: true }, { t: 'B018, 4 billets', err: 'B018 sélectionnée comme maximum' }, { t: 'B005, 120 €', msg: 'B005 arrive juste après B013.' }]);
@@ -276,14 +280,15 @@ const def = {
       pbi.st.selVis = v.id; pbi.st.pane = 'Visualisations'; pbi.st.vzTab = 'champs'; pbi.render();
       await x.say('gabriel', 'Je vois ce que vend chaque catégorie. Peux-tu aussi afficher le montant moyen d’une ligne de vente ?');
       await x.pixel('Oui : on peut utiliser deux fois la même colonne dans un visuel, avec deux agrégations différentes.');
+      await x.pixel('Pour des en-têtes clairs : touche un champ › Renommer pour ce visuel. La colonne d’origine ne change pas.');
       const ok = () => sameCols(v, CAT) && labelsOk(v, CAT) && v.fmt.total !== false && v.sort && v.sort.i === 2 && v.sort.dir === 'desc';
       const next = () => {
         const c = v.f.cols;
         if (c.length < 4) { x.todo('Ajoute une deuxième fois Montant_TTC dans Colonnes.'); x.guide(['[data-a="well:cols"]', `.menu [data-k="${B}|Montant_TTC"]`]); return; }
-        if (c[3] && c[3].agg !== 'avg') { x.todo('Passe la deuxième occurrence de Montant_TTC en Moyenne.'); x.guide(['[data-a="chip:cols|3"]', '.menu [data-k="agg:avg"]']); return; }
+        if (c[3] && c[3].agg !== 'avg') { x.todo('Passe le deuxième Montant_TTC en Moyenne.'); x.guide(['[data-a="chip:cols|3"]', '.menu [data-k="agg:avg"]']); return; }
         const ri = c.findIndex((f, i) => CAT[i] && K.norm(PBI.fieldLabel(f)) !== K.norm(CAT[i].as));
         if (ri >= 0) { x.todo(`Renomme la colonne ${ri + 1} en « ${CAT[ri].as} » pour ce visuel.`); x.guide([`[data-a="chip:cols|${ri}"]`, '.menu [data-k="rename"]']); return; }
-        if (v.fmt.total === false) { x.todo('Réactive la ligne de total.'); x.guide(['[data-a="vztab:format"]', '[data-a="fmttog:total"]']); return; }
+        if (v.fmt.total === false) { x.todo('Dans Format, réactive Totaux.'); x.guide(['[data-a="vztab:format"]', '[data-a="fmttog:total"]']); return; }
         x.todo('Trie le tableau sur Ventes TTC, par ordre décroissant.'); x.guide(`[data-a="thsort:${v.id}|2"]`);
       };
       next();
@@ -300,7 +305,7 @@ const def = {
         'table.sort': () => {},
         'well.remove': p => p.vis === v.id && p.i < 3 ? x.oops('', 'Garde les trois premières colonnes.') : undefined,
         cmd: c => c === 'newmeasure' ? x.oops('Création d’une mesure DAX') : undefined,
-        'viz.change': () => { const c = v.f.cols; if (c.length === 4 && c[2].agg === 'sum' && c[3].agg === 'sum') x.todo('Deux colonnes en Somme : passe la seconde en Moyenne.'); if (ok()) return true; next(); },
+        'viz.change': () => { const c = v.f.cols; if (c.length === 4 && c[2].agg === 'sum' && c[3].agg === 'sum') x.todo('Passe le deuxième Montant_TTC en Moyenne.'); if (ok()) return true; next(); },
         visual: () => { setTimeout(next, 0); }
       }));
       x.guide();
@@ -357,7 +362,7 @@ const def = {
     { async run(x) {
       relayout(x.pbi.P); K.ready(x, 'page_001');
       const pbi = x.pbi, P = pbi.P;
-      await x.say('gabriel', 'J’ai calculé la moyenne des trois canaux affichés. Mais je ne retrouve pas les 65,50 € de notre carte !');
+      await x.say('gabriel', 'J’ai pris le montant moyen de chaque canal, puis la moyenne des trois. Je ne retrouve pas les 65,50 € de la carte !');
       await x.pixel('C’est parce que les trois canaux n’ont pas le même nombre de lignes de vente. Ouvrons un laboratoire.');
       if (!P.pages.some(p => p.id === 'page_lab')) P.pages.push({ id: 'page_lab', name: 'Laboratoire', temp: true, filters: [], visuals: [tbl('vis_lab_canaux', [2, 4, 96, 92], [fl('Canal', 'none', 'Canal'), fl('ID_Vente', 'count', 'Lignes de vente'), fl('Montant_TTC', 'sum', 'Ventes TTC')], 'Laboratoire : moyennes par canal', { temp: true })] });
       P.activePage = 'page_lab'; pbi.st.selVis = 'vis_lab_canaux'; pbi.st.pane = 'Visualisations'; pbi.st.vzTab = 'champs'; pbi.render();
@@ -371,7 +376,7 @@ const def = {
       }));
       x.guide();
       await x.pixel('Web : 71,78 €, Guichet : 60,50 €, Partenaire : 60,00 €. Et le total du tableau affiche 65,50 €.');
-      const cmp = K.lesson('Laboratoire · Comprendre les moyennes', 'Deux méthodes, deux résultats', `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b class="num" style="font-size:24px">64,09${' '}€</b><small>Moyenne des trois moyennes : chaque canal pèse autant, même avec 3 ventes.</small></div><div class="flow-box on hot"><b class="num" style="font-size:24px">65,50${' '}€</b><small>Moyenne recalculée sur les 20 lignes : 1 310 € ÷ 20.</small></div></div><p class="lc-note">Le total standard d’une Moyenne est recalculé sur les lignes sous-jacentes. On ne fait jamais la moyenne des résultats visibles.</p>`);
+      const cmp = K.lesson('Laboratoire · Comprendre les moyennes', 'Deux méthodes, deux résultats', `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b class="num" style="font-size:24px">64,09${' '}€</b><small>Moyenne des trois moyennes : chaque canal pèse autant, même avec 3 ventes.</small></div><div class="flow-box on hot"><b class="num" style="font-size:24px">65,50${' '}€</b><small>Moyenne recalculée sur les 20 lignes : 1 310 € ÷ 20.</small></div></div><p class="lc-note">La ligne Total refait la moyenne sur les 20 ventes, pas sur les trois lignes affichées.</p>`);
       x.app('moy', cmp);
       await x.ask('Quel est le montant moyen global d’une ligne de vente ?', [{ t: '64,09 €', err: 'Total moyen fixé à 64,09 €' }, { t: '65,50 €', ok: true }, { t: '192,28 €', err: 'Addition des moyennes' }]);
       x.app('pbi');
@@ -382,14 +387,14 @@ const def = {
         page: () => {}
       }));
       x.guide();
-      await x.pixel('Dernière étape : rendre les trois tableaux plus lisibles. Les formats euros et dates viennent déjà du modèle audité.');
+      await x.pixel('Dernière étape : rendre les trois tableaux plus lisibles. Les euros et les dates sont déjà bien formatés.');
       const ids = ['vis_106_detail_ventes', 'vis_106_categories', 'vis_106_canaux'];
       const left = () => ids.filter(id => !K.visOf(x, id).fmt.zebra);
       const next = () => {
         const l = left(); if (!l.length) return;
         const v = K.visOf(x, l[0]), pid = P.pages.find(p => p.visuals.includes(v)).id;
-        x.todo(`Active les lignes alternées du tableau « ${v.title || 'Détail des ventes'} » (${3 - l.length}/3).`);
-        x.guide(P.activePage !== pid ? `[data-a="ptab:${pid}"]` : pbi.st.selVis !== v.id ? `[data-a="vis:${v.id}"]` : pbi.st.pane !== 'Visualisations' ? '[data-a="pane:Visualisations"]' : pbi.st.vzTab !== 'format' ? '[data-a="vztab:format"]' : '[data-a="fmttog:zebra"]');
+        x.todo(`Style prédéfini Lignes alternées pour « ${v.title || 'Détail des ventes'} » (${3 - l.length}/3).`);
+        x.guide(P.activePage !== pid ? `[data-a="ptab:${pid}"]` : pbi.st.selVis !== v.id ? `[data-a="vis:${v.id}"]` : pbi.st.pane !== 'Visualisations' ? '[data-a="pane:Visualisations"]' : pbi.st.vzTab !== 'format' ? '[data-a="vztab:format"]' : ['[data-a="fmtsel:style"]', '.menu [data-k="alt"]']);
       };
       next();
       await x.wait(K.guard(x, CARDS, {
@@ -408,8 +413,8 @@ const def = {
       relayout(x.pbi.P); K.ready(x, 'page_001');
       const pbi = x.pbi, can = K.visOf(x, 'vis_106_canaux');
       can.f.cols[1].agg = 'count'; pbi.P.dirty = true; pbi.render();
-      await x.pixel('Victoria attend le rapport. Mais je détecte une anomalie : deux résultats différents pour le même indicateur.');
-      await x.pixel('À toi de trouver l’origine de l’incohérence.');
+      await x.pixel('Victoria attend le rapport… mais deux visuels ne donnent pas le même total de billets.');
+      await x.pixel('À toi de trouver lequel se trompe.');
       const okCan = () => can.f.cols[1].agg === 'sum';
       x.todo('Compare les totaux des tableaux avec les cartes, et corrige le visuel fautif.');
       x.guide([`[data-a="vis:vis_106_canaux"]`, '[data-a="chip:cols|1"]', '.menu [data-k="agg:sum"]']);
@@ -451,7 +456,7 @@ const def = {
     ['La granularité', 'Pourquoi ajouter ID_Vente change-t-il le tableau ?', 'Avec un identifiant, chaque vente reste une ligne. Sans lui, Power BI regroupe les ventes selon les autres colonnes.'],
     ['Hiérarchie de dates', 'Ma date s’affiche en Année, Trimestre, Mois, Jour. Pourquoi ?', 'Power BI propose une hiérarchie automatique. Choisis la date elle-même dans le menu du champ pour l’afficher telle quelle.'],
     ['Trier un tableau', 'Comment trier un tableau Power BI ?', 'Touche l’en-tête d’une colonne : une fois pour croissant, une deuxième fois pour décroissant.'],
-    ['Tri secondaire', 'Comment départager deux montants identiques ?', 'Avec un second critère de tri, par exemple ID_Vente en ordre croissant.'],
+    ['Tri secondaire', 'Comment départager deux montants identiques ?', 'Avec un second critère de tri : Maj + clic sur l’en-tête ID_Vente, en ordre croissant.'],
     ['Un champ, deux calculs', 'Peut-on afficher la Somme et la Moyenne du même champ ?', 'Oui : on ajoute deux fois le champ dans le visuel, avec une agrégation différente pour chaque occurrence.'],
     ['Renommer pour ce visuel', 'Comment changer un en-tête sans toucher au modèle ?', 'Menu du champ › Renommer pour ce visuel : seul le libellé du visuel change, pas la colonne source.'],
     ['Le total d’une moyenne', 'Pourquoi le total moyen n’est-il pas la moyenne des lignes affichées ?', 'Le total recalcule la moyenne sur toutes les lignes sources. Faire la moyenne des moyennes donnerait le même poids à chaque groupe.']
@@ -461,7 +466,7 @@ const def = {
     { p: 'oscar', t: 'Les attractions enregistrent leurs passages. J’aimerais savoir lesquelles attirent le plus de monde.' },
     { p: 'pixel', t: 'Pour comparer des attractions ou suivre une évolution, un graphique sera bien plus parlant qu’un tableau.' }
   ],
-  accroche: 'Tu construiras de vrais tableaux : une page de détail, des colonnes ordonnées, des tris, des regroupements et des totaux justes.',
+  accroche: 'Gabriel cherche la plus grosse vente du parc. Tes premiers tableaux vont l’aider.',
   fin(P) { relayout(P); addDetail(P, 3); addSummary(P, 'cat'); addSummary(P, 'can'); upgradeCat(P); zebra(P); P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

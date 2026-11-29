@@ -29,6 +29,8 @@ const I = {
   save: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 2.5h8l2.5 2.5v8.5H3z"/><path d="M5.5 2.5v3.5h4.5V2.5M5 13.5V9.5h6v4"/></svg>',
   report: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><rect x="3" y="3" width="14" height="14" rx="1.2" stroke-width="1.3"/><path d="M7 14v-3.5M10 14V6.8M13 14v-2.2" stroke-width="1.7"/></svg>',
   model: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="6.5" height="5" rx=".8"/><rect x="10.5" y="12" width="6.5" height="5" rx=".8"/><path d="M6.2 8v4.4c0 1.1.9 2.1 2 2.1h2.3"/></svg>',
+  daxq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="14" height="14" rx="1.2"/><path d="M6 8l2.5 2L6 12M10 12.5h4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tmdl: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4C5.5 4 6 6 6 8s-1.5 2-1.5 2S6 10 6 12s-.5 4 1.5 4M12.5 4c2 0 1.5 2 1.5 4s1.5 2 1.5 2-1.5 0-1.5 2 .5 4-1.5 4"/></svg>',
   chev: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5L6 7.5L9 4.5"/></svg>',
   tbl: '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1" y="1.5" width="11" height="10" rx="1"/><path d="M1 5h11M1 8.3h11M5 1.5v10"/></svg>',
   sheet: '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.5" y="1" width="10" height="11" rx="1"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>',
@@ -280,15 +282,25 @@ class PBI {
     const body = h(`<div class="pbi-body"><nav class="rail" aria-label="Vues">
       <button data-a="view:report" class="${st.view === 'report' ? 'on' : ''}" aria-label="Vue Rapport">${I.report}</button>
       <button data-a="view:table" class="${st.view === 'table' ? 'on' : ''}" aria-label="Vue Table">${I.table}</button>
-      <button data-a="view:model" class="${st.view === 'model' ? 'on' : ''}" aria-label="Vue Modèle">${I.model}</button></nav><div class="pbi-main"></div></div>`);
+      <button data-a="view:model" class="${st.view === 'model' ? 'on' : ''}" aria-label="Vue Modèle">${I.model}</button>
+      <button class="rail-off" disabled tabindex="-1" style="opacity:.32" aria-label="Vue Requête DAX (pas encore utilisée)">${I.daxq}</button>
+      <button class="rail-off" disabled tabindex="-1" style="opacity:.32" aria-label="Vue TMDL (pas encore utilisée)">${I.tmdl}</button></nav><div class="pbi-main"></div></div>`);
     const main = $('.pbi-main', body);
     if (st.view === 'report') this.reportView(main);
     else if (st.view === 'table') this.tableView(main);
     else this.modelView(main);
     this.el.appendChild(body);
     if (keep && keep.pane === st.pane && keep.sel === st.selVis && keep.tab === st.vzTab && keep.view === st.view) { const pb = $('.pane-body', this.el); if (pb) pb.scrollTop = keep.top; }
+    this.paintMods();
     if (this.hooks.after) this.hooks.after(this);
     this.applyMarks();
+  }
+  /* État visible des pastilles Ctrl et Maj */
+  paintMods() {
+    for (const k of $$('[data-a^="kmod:"]', this.el)) {
+      const on = this.st.kmod === k.dataset.a.slice(5);
+      k.classList.toggle('on', on); k.setAttribute('aria-pressed', on);
+    }
   }
   ribbon() {
     const st = this.st;
@@ -330,7 +342,7 @@ class PBI {
   }
   fmtName(t, f) {
     if (['dec', 'fixed', 'int', 'pct'].includes(t)) return f.style === 'currency' ? 'Monnaie' : f.style === 'int' ? 'Nombre entier' : f.style === 'pct' ? 'Pourcentage' : f.style === 'dec' ? 'Nombre décimal' : 'Général';
-    if (t === 'date') return f.pattern === 'iso' || !f.pattern ? 'aaaa-mm-jj' : f.pattern === 'long' ? 'jeudi 14 mars 2001' : f.pattern === 'frt' ? 'jj/mm/aaaa hh:mm:ss' : 'jj/mm/aaaa';
+    if (t === 'date') return f.pattern === 'iso' || (!f.pattern && ((this.opts && this.opts.mission) || 0) >= 200) ? 'aaaa-mm-jj' : f.pattern === 'long' ? 'jeudi 14 mars 2001' : f.pattern === 'frt' ? 'jj/mm/aaaa hh:mm:ss' : 'jj/mm/aaaa';
     if (t === 'time') return f.short ? 'hh:mm' : 'hh:mm:ss';
     return 'Texte';
   }
@@ -375,6 +387,12 @@ class PBI {
       } else tabs.appendChild(h(`<button class="ptab ${p.id === this.P.activePage ? 'on' : ''}" data-a="ptab:${p.id}">${esc(p.name)}</button>`));
     }
     tabs.appendChild(h(`<button class="ptab-add" data-a="cmd:newpage" aria-label="Nouvelle page">+</button>`));
+    /* Pastilles Ctrl et Maj : sur un téléphone, elles remplacent les touches du clavier (un toucher = tenue jusqu'au geste suivant) */
+    const mi = (this.opts && this.opts.mission) || 0;
+    if (mi >= 106 && mi < 200) {
+      const km = h(`<div class="zoomc kmods" role="group" aria-label="Touches du clavier"><button data-a="kmod:ctrl" aria-label="Touche Ctrl">Ctrl</button><button data-a="kmod:shift" aria-label="Touche Maj">Maj</button></div>`);
+      bar.appendChild(km);
+    }
     bar.appendChild(zc);
     main.appendChild(bar);
     keepVisible(tabs, '.ptab.on');
@@ -444,7 +462,8 @@ class PBI {
       const row = h(`<tr class="${o.selRow === i ? 'sel' : ''} ${o.hit && o.hit(r) ? 'hit' : ''}" ${o.rowAct ? `data-a="${o.rowAct}:${i}"` : ''}></tr>`);
       if (o.rn) row.appendChild(h(`<td class="rn">${i + 1}</td>`));
       cols.forEach(c => {
-        const fmt = o.fmtKey ? (this.P.formats[`${o.fmtKey}.${c.n}`] || (c.t === 'date' ? { pattern: 'iso' } : null)) : null;
+        /* Vue Table : en français, une date s'affiche jj/mm/aaaa par défaut (le module 2 garde son affichage) */
+        const fmt = o.fmtKey ? (this.P.formats[`${o.fmtKey}.${c.n}`] || (c.t === 'date' && ((this.opts && this.opts.mission) || 0) >= 200 ? { pattern: 'iso' } : null)) : null;
         const d = o.raw ? { s: r[c.n] === null || r[c.n] === undefined ? '' : String(r[c.n]), cls: '' } : show(r[c.n], c.t, fmt);
         const td = h(`<td class="${d.cls} ${o.selCol === c.n ? 'csel' : ''} ${o.errSel && o.errSel.r === i && o.errSel.c === c.n ? 'errsel' : ''}" ${d.cls === 'err' && o.errAct ? `data-a="${o.errAct}:${i}|${esc(c.n)}"` : ''}></td>`);
         td.textContent = d.s;
@@ -474,7 +493,19 @@ class PBI {
     const raw = b.dataset.a; const k = raw.indexOf(':'); const a = k < 0 ? raw : raw.slice(0, k), v = k < 0 ? null : raw.slice(k + 1);
     if (a === 'ty' || a === '') return;
     const st = this.st;
+    /* Touche tenue pour ce geste : Maj (tri secondaire), Ctrl (sélection multiple, bouton testé, segment) */
+    const mod = a === 'kmod' ? null : (st.kmod || null);
+    this.mod = mod; st.ctrl = mod === 'ctrl';
+    try { this.dispatch(a, v, b, e); } finally {
+      this.mod = null; st.ctrl = false;
+      /* Ctrl reste tenue tant qu'on ajoute des visuels ou des valeurs de segment, comme une touche gardée enfoncée */
+      if (mod && !(mod === 'ctrl' && (a === 'slpick' || (a === 'vis' && this.adv2 && this.adv2())))) { st.kmod = null; this.paintMods(); }
+    }
+  }
+  dispatch(a, v, b, e) {
+    const st = this.st;
     switch (a) {
+      case 'kmod': st.kmod = st.kmod === v ? null : v; this.paintMods(); this.emit('kmod', { key: v, on: st.kmod === v }); break;
       case 'save': this.emit('save', null); break;
       case 'file': if (this.gate('file.menu', null, b)) this.openBackstage(); break;
       case 'tab': st.tab = v; this.emit('tab', v); this.render(); break;
@@ -488,7 +519,15 @@ class PBI {
       case 'trow': if (this.gate('row', +v, b)) { st.selRow = +v; this.render(); } break;
       case 'mtable': if (this.gate('model.table', v, b)) { st.selModel = v; this.render(); } break;
       case 'mtool': this.emit('model.tool', v) === 'no' && shake(b); break;
-      case 'vis': e.stopPropagation(); if (this.gate('visual', v, b)) { if (st.multiMode) st.multi = (st.multi || []).includes(v) ? st.multi.filter(x => x !== v) : [...(st.multi || []), v]; st.selVis = st.multiMode && !st.multi.includes(v) ? (st.multi[st.multi.length - 1] || null) : v; this.render(); } break;
+      case 'vis': e.stopPropagation(); if (this.gate('visual', v, b)) {
+        /* Ctrl + toucher : ajoute le visuel à la sélection (ou l'en retire), comme Ctrl + clic dans Desktop. Sans Ctrl : un seul visuel sélectionné */
+        if (this.mod === 'ctrl' && this.adv2 && this.adv2()) {
+          if (!st.multiMode) { st.multiMode = true; st.multi = st.selVis && st.selVis !== v && this.page().visuals.some(o => o.id === st.selVis) ? [st.selVis] : []; }
+          st.multi = (st.multi || []).includes(v) ? st.multi.filter(x => x !== v) : [...(st.multi || []), v];
+          st.selVis = st.multi.includes(v) ? v : (st.multi[st.multi.length - 1] || null);
+          this.emit('multi.sel', { ids: st.multi.slice() });
+        } else { st.multiMode = false; st.multi = []; st.selVis = v; }
+        this.render(); } break;
       case 'canvas': if (e.target.closest('.vis')) return; this.emit('canvas', null); if (st.selVis || st.xsel || (st.multi && st.multi.length)) { st.selVis = null; st.xsel = null; st.multi = []; this.render(); } break;
       case 'ptab': {
         const r = this.emit('page', v);
@@ -689,7 +728,7 @@ class PBI {
 
   /* ── Importation Texte/CSV ── */
   csvDialog(spec) {
-    const st = { enc: spec.enc || 1252, delim: spec.delim || ',', detect: 'all', selRow: null };
+    const st = { enc: spec.enc || 1252, delim: spec.delim || ',', detect: '200', selRow: null };
     const ENC = [[1252, '1252 : Europe occidentale (Windows)'], [65001, '65001 : Unicode (UTF-8)'], [20127, '20127 : US-ASCII'], [28591, '28591 : Europe occidentale (ISO)'], [1200, '1200 : Unicode (UTF-16 LE)'], [1201, '1201 : Unicode (UTF-16 BE)']];
     const DEL = [[',', 'Virgule'], [';', 'Point-virgule'], ['\t', 'Tabulation'], [' ', 'Espace'], [':', 'Deux-points'], ['-', 'Personnalisé : -'], ['|', 'Personnalisé : |'], ['', 'Aucun']];
     const DET = [['200', 'Selon les 200 premières lignes'], ['all', 'Selon le jeu de données entier'], ['none', 'Ne pas détecter les types de données']];
@@ -808,7 +847,13 @@ class PBI {
       case 'cmd':
         if (v === 'apply') { this.emit('pq.apply', { dirty: pq.dirty }) === 'no' && shake(b); break; }
         if (this.emit('pq.cmd', v) === 'no') { shake(b); break; }
-        if (v === 'replace') this.replaceDialog(b);
+        if (v === 'replace') {
+          /* Comme Power Query : modifier le passé de la requête demande une confirmation */
+          if (pq.selCol && pq.selStep !== null && pq.selStep < q.steps.length - 1) {
+            const body = h(`<p style="font-size:12.5px; line-height:1.45">Voulez-vous vraiment insérer une étape ? L’insertion d’une étape intermédiaire peut affecter les étapes suivantes, ce qui pourrait provoquer une rupture de votre requête.</p>`);
+            this.dialog('Insérer une étape', body, [{ t: 'Insérer', pri: true, id: 'insert', fn: () => { this.closeDialog(true); this.replaceDialog(b); } }, { t: 'Annuler', id: 'cancel', fn: () => this.closeDialog() }], { kind: 'insert' });
+          } else this.replaceDialog(b);
+        }
         break;
       case 'query': if (this.emit('pq.query', +v) !== 'no') { pq.cur = +v; pq.selStep = null; pq.selCol = null; pq.errSel = null; this.pqRender(); } else shake(b); break;
       case 'stepsh': this.emit('pq.steps', null); break;
@@ -824,7 +869,7 @@ class PBI {
   typeMenu(anchor) {
     const pq = this.pqs, T = this.pqTable(), col = T.cols.find(c => c.n === pq.selCol);
     const order = ['dec', 'fixed', 'int', 'pct', '-', 'datetime', 'date', 'time', 'dtz', 'dur', '-', 'text', '-', 'bool', '-', 'bin', '-', 'locale'];
-    const items = order.map(k => k === '-' ? '-' : k === 'locale' ? ['locale', 'Utiliser les paramètres régionaux…'] : [k, TYPES[k].nom, col && col.t === k, tyIcon(k)]);
+    const items = order.map(k => k === '-' ? '-' : k === 'locale' ? ['locale', 'Utilisation des paramètres régionaux…'] : [k, TYPES[k].nom, col && col.t === k, tyIcon(k)]);
     this.menu(anchor, items, k => { if (k === 'locale') this.localeDialog(); else this.setType(pq.selCol, k); }, { host: this.el });
   }
   setType(colName, type, loc) {

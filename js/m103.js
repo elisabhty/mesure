@@ -75,16 +75,16 @@ B003;1</div>
     x.app('lecon', card);
     const sample = 'ID_Entree;Portique;Zone_Entree\nE001;P01;Entrée Nord\nE002;P02;Entrée Sud';
     const tbl = (rows) => `<table class="tbl" style="margin-top:2px"><thead><tr>${rows[0].map(c => `<th><span class="thc">${esc(c)}</span></th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    const drawD = d => { const rows = sample.split('\n').map(l => l.split(d)); $('[data-o="d"]', card).innerHTML = tbl(rows) + `<p class="lc-note">${rows[0].length === 1 ? 'Une seule colonne : le séparateur choisi ne correspond pas au fichier.' : 'Trois colonnes : le séparateur correspond au fichier.'}</p>`; $$('[data-g="d"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === d)); };
+    const drawD = d => { const rows = sample.split('\n').map(l => l.split(d)); $('[data-o="d"]', card).innerHTML = tbl(rows) + `<p class="lc-note">${rows[0].length === 1 ? 'Une seule colonne : le délimiteur choisi ne correspond pas au fichier.' : 'Trois colonnes : le délimiteur correspond au fichier.'}</p>`; $$('[data-g="d"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === d)); };
     const drawE = e => { const fix = s => e === '65001' ? s : s.replace(/é/g, 'Ã©'); const rows = [['Portique', 'Zone_Entree'], ['P01', fix('Entrée Nord')], ['P02', fix('Entrée Sud')], ['P03', fix('Entrée Est')]]; $('[data-o="e"]', card).innerHTML = tbl(rows) + `<p class="lc-note">${e === '65001' ? 'Les accents sont lus correctement.' : 'Les octets UTF-8 sont interprétés avec le mauvais encodage.'}</p>`; $$('[data-g="e"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === e)); };
     $$('[data-g] button', card).forEach(b => b.addEventListener('click', () => PBQ.act('lab.' + b.parentElement.dataset.g, b.dataset.v)));
     await x.pixel('Un CSV est un fichier texte qui représente des données en tableau.');
     await x.pixel('Chaque ligne est un enregistrement, et les valeurs sont séparées par un caractère : le délimiteur.');
-    await x.pixel('Pas de feuilles ni de types déclarés : Power BI doit interpréter les valeurs lui-même.');
+    await x.pixel('Pas de feuilles, pas de mise en forme : juste du texte, que Power BI doit interpréter.');
     $('[data-lab="delim"]', card).style.display = ''; drawD(',');
     card.firstElementChild.scrollTo({ top: 9999, behavior: 'smooth' });
-    await x.pixel('Comment Power BI sait-il où commence et où se termine chaque colonne ? Grâce au séparateur !');
-    x.todo('Essaie les séparateurs jusqu’à obtenir trois colonnes.');
+    await x.pixel('Comment Power BI sait-il où finit chaque colonne ? Grâce au délimiteur, qu’on appelle aussi séparateur.');
+    x.todo('Essaie les délimiteurs jusqu’à obtenir trois colonnes.');
     x.target($$('[data-g="d"] button', card));
     await x.wait({ 'lab.d': v => { drawD(v); if (v === ';') return true; }, 'lab.e': () => {} });
     x.untarget();
@@ -99,17 +99,17 @@ B003;1</div>
     x.untarget();
     await x.ok('Avec UTF-8, « Entrée » retrouve son accent.');
     await x.pixel('Dans Power BI, le connecteur Texte/CSV permet de régler l’origine du fichier, le délimiteur et la détection des types.');
-    await K.jeu(x, { app: 'jeu103', title: 'Quel réglage corriger ?', btn: 'Vérifier', todo: 'Pour chaque symptôme, choisis le réglage à corriger.',
-      options: [['delim', 'Délimiteur'], ['enc', 'Encodage']],
-      rows: [['a', 'Toutes les valeurs arrivent dans une seule colonne', 'delim', 'Les colonnes sont mal découpées : c’est le délimiteur qu’il faut revoir.'], ['b', '« EntrÃ©e » s’affiche au lieu de « Entrée »', 'enc', 'Les accents sont mal lus : c’est l’encodage.'], ['c', 'Les montants et les dates restent collés dans la même cellule', 'delim', 'Deux valeurs dans une même cellule : le séparateur n’est pas le bon.'], ['d', 'Les noms des attractions perdent leurs accents', 'enc', 'Des caractères illisibles à la place des accents : c’est l’encodage.']] });
-    await x.ok('Colonnes mal découpées : le délimiteur. Accents illisibles : l’encodage.');
+    await K.jeu(x, { app: 'jeu103', title: 'Quel réglage corriger ?', btn: 'Vérifier', todo: 'Envoie chaque symptôme vers le réglage à corriger.',
+      options: [['delim', 'Délimiteur'], ['enc', 'Origine du fichier']],
+      rows: [['a', 'Toutes les valeurs arrivent dans une seule colonne', 'delim', 'Les accents vont bien : c’est le découpage en colonnes qui manque.'], ['b', '« EntrÃ©e » s’affiche au lieu de « Entrée »', 'enc', 'Les colonnes sont bien séparées : seuls les accents sont abîmés.'], ['c', 'Les montants et les dates restent collés dans la même cellule', 'delim', 'Deux valeurs dans une même case : c’est le découpage qui cloche.'], ['d', 'Les noms des attractions perdent leurs accents', 'enc', 'Les colonnes sont en place : ce sont les accents qui sont mal lus.']] });
+    await x.ok('Colonnes mal coupées : le délimiteur. Accents abîmés : l’origine du fichier.');
   },
 
   exs: [
     /* 1 — Une nouvelle source de données */
     { async run(x) {
       const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true); pbi.st.view = 'report'; pbi.render();
-      await x.pixel('Notre table de billetterie est toujours là. Nous devons ajouter les entrées du parc, sans supprimer ce qui est déjà chargé.');
+      await x.pixel('Notre table de billetterie est toujours là. On ajoute les entrées du parc, sans rien supprimer.');
       x.todo('Ouvre le fichier Frequentation_Wonderland.csv avec le bon connecteur.');
       x.guide('[data-a="cmd:get"]');
       const CONN = { excel: 'Connecteur Excel', sql: 'Connecteur SQL Server', web: 'Connecteur Web', folder: 'Connecteur Dossier', pdf: 'Connecteur PDF' };
@@ -123,32 +123,32 @@ B003;1</div>
         connector: c => {
           if (!c) return x.oops('', 'Sélectionne d’abord un connecteur.');
           if (c === 'csv') { pbi.filePicker(FILES); x.guide([`[data-f="${SRC}"]`, '[data-d="open"]']); return; }
-          return x.oops(CONN[c] || '', 'Ce connecteur ne lit pas les fichiers texte.');
+          return K.err(x, CONN[c] || '', 'Ce connecteur ne lit pas les fichiers texte.');
         },
         'file.pick': () => {},
         'file.open': id => {
           if (!id) return x.oops('', 'Sélectionne d’abord un fichier.');
           const f = FILES.find(f => f.id === id);
-          if (f.err || f.fb) return x.oops(f.err || '', f.fb);
+          if (f.err || f.fb) return K.err(x, f.err || '', f.fb);
           ensureCsv(x); return true;
         },
         'dialog.cancel': () => { x.guide('[data-a="cmd:get"]'); },
         'file.menu': () => {}, file: k => k === 'new' ? x.oops('Nouveau rapport') : k === 'back' ? undefined : x.oops('', 'Reste dans le projet Wonderland_Pilotage.')
       });
       x.guide();
-      await x.ok('Le fichier est ouvert. Un nouveau dossier rejoint celui de la billetterie dans l’armoire.');
+      await x.ok('Le fichier est ouvert. Voyons s’il est lisible.');
     } },
 
     /* 2 — Toutes les données dans une seule colonne ! */
     { async run(x) {
       const st = ensureCsv(x);
-      await x.pixel('Oups ! Le fichier contient sept informations différentes, mais l’aperçu les affiche toutes dans une seule colonne.');
-      await x.pixel('Le séparateur choisi ne doit pas être le bon.');
+      await x.pixel('Oups ! Sept informations par ligne… toutes entassées dans une seule colonne.');
+      await x.pixel('D’habitude, Power BI devine le délimiteur. Ici, il s’est trompé : il a pris la virgule.');
       x.todo('Choisis le délimiteur qui répartit les valeurs en sept colonnes.');
       x.guide(['[data-x="delim"]', '.menu button:nth-child(2)']);
       if (st.delim === ';') { await x.pause(300); }
       else await x.wait({
-        'csv.delim': ({ value }) => { if (value === ';') return true; x.oops(DELIM_ERR[value] || '', 'Ce caractère ne sépare pas nos colonnes.'); },
+        'csv.delim': ({ value }) => { if (value === ';') return true; K.err(x, DELIM_ERR[value] || '', DELIM_ERR[value] ? undefined : 'Ce caractère ne sépare pas nos colonnes.'); },
         'csv.enc': () => {}, 'csv.detect': () => {}, 'csv.row': () => {},
         'csv.load': () => x.oops('Charger avant correction'), 'csv.transform': () => x.oops('Charger avant correction'),
         'csv.cancel': () => x.oops('', 'Garde la fenêtre ouverte : on corrige l’aperçu.'), 'csv.close': () => x.oops('', 'Garde la fenêtre ouverte : on corrige l’aperçu.')
@@ -162,13 +162,13 @@ B003;1</div>
       const st = ensureCsv(x, { delim: ';' });
       const pv = $('.dlg .nav-prev', x.pbi.el); if (pv) pv.scrollTo({ left: pv.scrollWidth, behavior: 'smooth' });
       await x.say('oscar', 'Attends… pourquoi est-il écrit EntrÃ©e Nord ? Nos portiques ne s’appellent pas comme ça !');
-      await x.pixel('Le fichier utilise UTF-8, mais il est lu avec un autre encodage. Corrigeons son origine.');
+      await x.pixel('Le fichier est en UTF-8, mais Power BI le lit avec un autre encodage. On corrige son origine.');
       x.todo('Règle l’origine du fichier sur l’encodage indiqué par Oscar.');
       x.guide(['[data-x="enc"]', '.menu button:nth-child(2)']);
       const done = () => csvOk(st);
       if (done()) await x.pause(300);
       else await x.wait({
-        'csv.enc': ({ value }) => { if (value === 65001) { if (done()) return true; x.oops('', 'L’encodage est bon. Remets le point-virgule comme délimiteur.'); return; } x.oops(ENC_ERR[value] || '', 'Ce n’est pas l’encodage du fichier.'); },
+        'csv.enc': ({ value }) => { if (value === 65001) { if (done()) return true; x.oops('', 'L’encodage est bon. Remets le point-virgule comme délimiteur.'); return; } K.err(x, ENC_ERR[value] || '', ENC_ERR[value] ? undefined : 'Ce n’est pas l’encodage du fichier.'); },
         'csv.delim': ({ value }) => { if (value !== ';') { x.oops('Changer le délimiteur'); return; } if (done()) return true; },
         'csv.detect': () => {}, 'csv.row': () => {},
         'csv.load': () => x.oops('Charger les caractères corrompus'), 'csv.transform': () => x.oops('Charger les caractères corrompus'),
@@ -248,7 +248,7 @@ B003;1</div>
     /* 6 — Les données sont-elles bien arrivées ? */
     { async run(x) {
       const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true);
-      await x.pixel('Avant d’utiliser ces données, vérifions que l’importation est complète. Une petite erreur fausserait toutes nos analyses.');
+      await x.pixel('Petit contrôle avant de s’en servir : rien ne doit manquer.');
       x.todo('Ouvre la vue Table et sélectionne Frequentation_Wonderland.');
       x.guide('[data-a="view:table"]');
       const inTable = () => pbi.st.view === 'table';
@@ -294,13 +294,13 @@ B003;1</div>
         ${[['01/06/2026', 3], ['02/06/2026', 6], ['03/06/2026', 4], ['04/06/2026', 8], ['05/06/2026', 10], ['06/06/2026', 5], ['07/06/2026', 4]].map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td></tr>`).join('')}
         <tr><td><b>Total</b></td><td class="r"><b>40</b></td></tr></tbody></table>
         <div class="lc-big" style="margin-top:12px"><b class="num" data-tot>0</b><span>billets répartis sur 40</span></div>
-        <p class="lc-note">Support précalculé pour l’enquête : rien n’est ajouté au projet.</p>`);
+        <p class="lc-note">Ce tableau sert juste à l’enquête : il n’est pas ajouté au projet.</p>`);
       x.app('enquete', board);
       x.todo('Aide Victoria à répartir les 40 billets.');
       await x.inputs({
-        lbl: 'Répartition des 40 billets', btn: 'Présenter mes résultats',
-        fields: [{ id: 'e', label: 'Entrées enregistrées' }, { id: 'u', label: 'Billets inutilisés à échéance' }, { id: 'f', label: 'Visites futures' }],
-        live: ({ e, u, f }) => { $('[data-tot]', board).textContent = (e || 0) + (u || 0) + (f || 0); },
+        lbl: 'Répartition des 40 billets', q: 'Total : 0 / 40', btn: 'Présenter mes résultats',
+        fields: [{ id: 'e', label: 'Entrées enregistrées' }, { id: 'u', label: 'Billets non utilisés (visite prévue avant le 6 juin)' }, { id: 'f', label: 'Visites futures' }],
+        live: ({ e, u, f }) => { const t = (e || 0) + (u || 0) + (f || 0); $('[data-tot]', board).textContent = t; const q = $('#answer .q'); if (q) q.textContent = fr(`Total : ${t} / 40`); },
         check: ({ e, u, f }) => {
           if (e === null || u === null || f === null) return ['', 'Renseigne les trois catégories.'];
           if (e === 40) return '40 entrées'; if (e === 31) return '31 entrées'; if (e === 20) return '20 visiteurs';
@@ -315,14 +315,14 @@ B003;1</div>
         { t: 'Oui, 27 personnes différentes', err: '27 personnes uniques' },
         { t: 'Non : 27 entrées, une par billet, sans identifiant de personne', ok: true }
       ]);
-      await x.say('victoria', 'C’est exactement pour cette raison que nous avons besoin d’un Data Analyst. Un chiffre mal interprété peut nous conduire à une mauvaise décision.');
+      await x.say('victoria', 'Voilà pourquoi j’avais besoin de toi : un chiffre mal lu, et on prend la mauvaise décision.');
     } },
 
     /* 8 — Deux sources, un seul projet */
     { async run(x) {
       const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true);
       const P = () => pbi.P;
-      await x.pixel('Nous avons maintenant deux tables. Demain, nous vérifierons leurs types de données avant de commencer les analyses.');
+      await x.pixel('On a maintenant deux tables. Demain, on vérifiera leurs types avant de commencer les analyses.');
       const valid = () => pbi.st.view === 'report' && !P().dirty && P().name === 'Wonderland_Pilotage' && P().tables.length === 2 && P().pages.length === 1 && !P().pages[0].visuals.length && !P().relationships.length;
       const next = () => {
         if (pbi.st.view !== 'report') { x.todo('Reviens dans la vue Rapport, sur la page Vue générale.'); x.guide('[data-a="view:report"]'); }
@@ -379,10 +379,8 @@ B003;1</div>
     { bg: 'controle', n: 'Le lendemain, Pixel prépare une comparaison entre les dates de vente et les dates d’entrée. Des symboles apparaissent au-dessus des colonnes.' },
     { card: { k: 'Les types de données', chips: ['ABC Texte', '123 Nombre entier', '1,2 Nombre décimal', 'Date', '09:30 Heure', 'Vrai/Faux'] } },
     { p: 'pixel', t: 'Nous avons bien importé nos données. Mais sais-tu que Power BI peut lire un nombre comme du texte ? Ou une date comme une simple chaîne de caractères ?' },
-    { p: 'gabriel', t: 'Avant de calculer nos recettes, vérifie que Power BI reconnaît correctement nos montants, nos dates et nos quantités.' },
-    { p: 'pixel', t: 'Notre prochaine mission sera donc de vérifier les types de données de nos deux tables.' }
   ],
-  accroche: 'Tu importeras l’export des portiques : format CSV, délimiteur, encodage, et une deuxième table dans le modèle.',
+  accroche: 'Les portiques envoient leur fichier… et il arrive tout de travers. À toi de le rendre lisible.',
   fin(P) { importFrequentation(P); P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

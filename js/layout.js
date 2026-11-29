@@ -35,10 +35,14 @@ PBI.THEMES = THEMES; PBI.COLORS = COLORS;
 const cname = c => (COLORS.find(x => x[0].toLowerCase() === String(c || '').toLowerCase()) || [c, c])[1];
 const hexA = (c, a) => { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
+/* Transparence de l'arrière-plan du canevas : 100 % par défaut, comme dans Power BI. Un thème qui fixe la couleur du canevas la rend visible. */
+const alphaOf = (P, pg) => pg.alpha != null ? pg.alpha : (P.theme && P.theme.canvas ? 0 : 100);
+PBI.alphaOf = alphaOf;
 /* ───────── Aspect de la page : arrière-plan, transparence, thème, quadrillage ───────── */
 P_.pageLook = function (pg, el) {
-  const T = this.P.theme, a = 1 - (pg.alpha || 0) / 100, c = pg.bg || (T && T.canvas) || '#FFFFFF';
-  el.style.background = a <= 0 ? 'transparent' : hexA(c, a);
+  const T = this.P.theme, a = 1 - alphaOf(this.P, pg) / 100, c = pg.bg || (T && T.canvas) || '#FFFFFF';
+  /* Transparente, la page laisse voir le fond d'écran, blanc par défaut */
+  el.style.background = a <= 0 ? '#FFFFFF' : a >= 1 ? c : `linear-gradient(${hexA(c, a)}, ${hexA(c, a)}), #FFFFFF`;
   if (T) { el.classList.add('themed'); [['--t-surface', T.surface], ['--t-ink', T.ink], ['--t-ink2', T.ink2], ['--t-accent', T.accent], ['--t-history', T.history || T.surface]].forEach(([k, v]) => el.style.setProperty(k, v)); }
   if (this.P.viewOpts && this.P.viewOpts.grid) el.classList.add('pg-grid');
 };
@@ -97,7 +101,8 @@ const baseFT = P_.formatTab;
 P_.formatTab = function () {
   const a = baseFT.call(this);
   if (!this.adv2()) return a;
-  return a.concat([['multisel', 'Sélection multiple', ICO.multi, this.st.multiMode ? 'on' : ''], ['align', 'Aligner', ICO.align], ['arrange', 'Organiser', ICO.arrange]]);
+  /* Pas de bouton « Sélection multiple » dans Power BI : on sélectionne plusieurs objets avec Ctrl (pastille Ctrl ici) */
+  return a.concat([['align', 'Aligner', ICO.align], ['arrange', 'Organiser', ICO.arrange]]);
 };
 const selected = pb => { const st = pb.st, pg = pb.page(); const ids = st.multiMode && st.multi && st.multi.length ? st.multi : st.selVis ? [st.selVis] : []; return ids.map(id => pg.visuals.find(v => v.id === id)).filter(Boolean); };
 const baseCA = P_.cmdAct;
@@ -258,7 +263,8 @@ P_.geoSection = function (vs) {
   const pg = this.page(), G = vs.map(v => px(pg, v));
   const box = h(`<div class="fmt geo"><div class="fmt-sec">Taille et position (px)</div><div class="geo-g"></div></div>`);
   const g = $('.geo-g', box);
-  [['x', 'X'], ['y', 'Y'], ['w', 'Largeur'], ['h', 'Hauteur']].forEach(([k, lab]) => {
+  /* Libellés de Format › Général › Propriétés : Taille (Hauteur, Largeur), Position (Horizontal, Vertical) */
+  [['h', 'Hauteur'], ['w', 'Largeur'], ['x', 'Horizontal'], ['y', 'Vertical']].forEach(([k, lab]) => {
     const same = G.every(o => o[k] === G[0][k]);
     const inp = h(`<label><span>${lab}</span><input class="fmt-in" data-geo="${k}" inputmode="numeric" value="${same ? G[0][k] : ''}" placeholder="${same ? '' : 'Plusieurs'}" spellcheck="false"></label>`);
     const i = $('input', inp);
@@ -322,8 +328,8 @@ P_.pageFormat = function () {
   const s = SIZE(pg), key = (SIZES.find(z => z[2][0] === s[0] && z[2][1] === s[1]) || SIZES[0])[0];
   row(box, 'Type de canevas', h(`<button class="sel-box" data-a="pgsel:size">${esc((SIZES.find(z => z[0] === key) || SIZES[0])[1])}</button>`));
   const bg = pg.bg || (this.P.theme && this.P.theme.canvas) || '#FFFFFF';
-  row(box, 'Arrière-plan', h(`<button class="sel-box" data-a="pgsel:bg"><span class="sw-dot" style="background:${bg}"></span>${esc(cname(bg))}</button>`));
-  row(box, 'Transparence', h(`<button class="sel-box" data-a="pgsel:alpha">${pg.alpha || 0} %</button>`));
+  row(box, 'Arrière-plan du canevas', h(`<button class="sel-box" data-a="pgsel:bg"><span class="sw-dot" style="background:${bg}"></span>${esc(cname(bg))}</button>`));
+  row(box, 'Transparence', h(`<button class="sel-box" data-a="pgsel:alpha">${alphaOf(this.P, pg)} %</button>`));
   row(box, 'Affichage', h(`<button class="sel-box" data-a="pgsel:fit">${esc({ page: 'Ajuster à la page', width: 'Ajuster à la largeur', actual: 'Taille réelle' }[pg.fit || 'page'])}</button>`));
   return box;
 };
@@ -344,7 +350,7 @@ P_.selPane = function () {
   const pg = this.page(), st = this.st, box = h(`<div class="sp"></div>`);
   if (!pg) return box;
   const tab = st.spTab || 'layers';
-  box.appendChild(h(`<div class="vz-sub"><b>Sélection</b><span class="vz-tabs"><button class="${tab === 'layers' ? 'on' : ''}" data-a="sptab:layers">Couches</button><button class="${tab === 'tab' ? 'on' : ''}" data-a="sptab:tab">Tabulation</button></span></div>`));
+  box.appendChild(h(`<div class="vz-sub"><b>Sélection</b><span class="vz-tabs"><button class="${tab === 'layers' ? 'on' : ''}" data-a="sptab:layers">Ordre des calques</button><button class="${tab === 'tab' ? 'on' : ''}" data-a="sptab:tab">Ordre de tabulation</button></span></div>`));
   if (tab === 'layers') {
     [...pg.visuals].reverse().forEach(v => box.appendChild(h(`<button class="sp-it ${st.selVis === v.id ? 'on' : ''}" data-a="vis:${v.id}"><span>${esc(vname(v))}</span></button>`)));
     return box;
@@ -373,7 +379,7 @@ P_.panes = function () {
 const acts = {
   pgsel(k, b) {
     const pg = this.page(); if (!pg) return;
-    if (k === 'bg') { this.colorMenu(b, pg.bg || '#FFFFFF', 'Arrière-plan de la page', c => this.setPage(pg, 'bg', c)); return; }
+    if (k === 'bg') { this.colorMenu(b, pg.bg || '#FFFFFF', 'Arrière-plan du canevas', c => this.setPage(pg, 'bg', c)); return; }
     const items = k === 'size' ? SIZES.map(z => [z[0], z[1]]) : k === 'alpha' ? [['0', '0 %'], ['50', '50 %'], ['100', '100 %']] : [['page', 'Ajuster à la page'], ['width', 'Ajuster à la largeur'], ['actual', 'Taille réelle']];
     this.menu(b, items, v => this.setPage(pg, k, k === 'size' ? SIZES.find(z => z[0] === v)[2] : k === 'alpha' ? +v : v));
   },
@@ -398,6 +404,13 @@ const acts = {
     if (e) e.stopPropagation();
     const [vid, pid] = arg.split('|'), P = this.P;
     if (!P.pages.some(p => p.id === pid)) return;
+    /* Dans Desktop, un toucher simple sélectionne le navigateur ; Ctrl + toucher suit le bouton */
+    if (this.mod !== 'ctrl') {
+      if (this.emit('visual', vid) === 'no') { shake(b); return; }
+      this.st.selVis = vid; this.st.multiMode = false; this.st.multi = []; this.render();
+      this.emit('nav.noctrl', { vis: vid, page: pid, from: P.activePage });
+      return;
+    }
     if (this.emit('nav.page', { vis: vid, page: pid, from: P.activePage }) === 'no') { shake(b); return; }
     if (pid !== P.activePage) { P.activePage = pid; this.st.selVis = null; this.st.xsel = null; this.st.multi = []; }
     this.render();

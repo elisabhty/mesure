@@ -20,12 +20,18 @@ const SET = stage => P => {
   if (stage >= 3) P.queries.push(K2.C.d209(stage));
   if (stage >= 6) P.queries.push(K2.C.e209());
 };
+/* Les deux CSV bruts sont déjà importés par Oscar (comme les douze mois de Gabriel en mission 208) */
+function START(P) {
+  K2.grp(P, GRP);
+  if (!P.queries.some(q => q.name === IB || q.id === 'q_ib209')) P.queries.push(K2.C.ib209());
+  if (!P.queries.some(q => q.name === RB || q.id === 'q_rb209')) P.queries.push(K2.C.rb209());
+}
 function EX8(P) { SET(6)(P); P.name = 'Wonderland_Pilotage_M209'; P.saved = true; P.dirty = false; }
 const tmps = P => P.queries.filter(q => q.tmp209);
 const srcFile = q => q && q.steps[0] && q.steps[0].op === 'csv' ? q.steps[0].file : null;
 const colsOf = s => (s.cols || []).concat(s.col ? [s.col] : [], (s.pairs || []).map(z => z[0]));
 const qrenTodo = name => [`Renomme la requête ${name} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-const loadTodo = ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+const loadTodo = ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
 const mergeRibbon = ['[data-q="tab:Accueil"]', '[data-q="cmd:merge"]', '.menu [data-k="new"]'];
 /* Contrôle commun d'une boîte Fusionner : interventions à gauche, référentiel à droite, clés préparées, correspondance exacte */
 const mergeCheck = (x, p, kind, labels) => {
@@ -60,26 +66,27 @@ const def = {
     { bg: 'connexions', n: 'Lundi 8 juin, 13 h 30. Bureau Data. Oscar affiche les deux fichiers côte à côte : des interventions avec un code d’équipement, et un référentiel qui décrit ces équipements.' },
     { p: 'gabriel', t: 'Il faut ramener les noms et les responsables dans la liste des interventions.' },
     { card: { k: 'Clé commune', h: 'Code_Equipement', p: 'Présent dans les deux fichiers' } },
-    { p: 'pixel', t: 'Nous allons rapprocher les tables à partir de cette clé. Cette fois, nous ne les empilons pas.' },
+    { p: 'pixel', t: 'On va rapprocher les tables grâce à cette clé. Cette fois, on ne les empile pas.' },
     { clear: 1, n: 'Gabriel tente un rapprochement de démonstration et développe les résultats.' },
     { card: { k: 'Démonstration', h: '8 → 9 lignes', p: 'Coût HT : 2 200 € → 2 450 €' } },
     { p: 'gabriel', t: 'Nous n’avons ajouté aucune intervention. Pourquoi le total augmente-t-il ?' },
     { p: 'oscar', t: 'J004 apparaît deux fois. Le code EQ04 a deux responsables dans le référentiel.' },
-    { p: 'pixel', t: 'Une ligne de gauche peut trouver plusieurs lignes à droite. Quand on développe les correspondances, elle est répétée.' },
+    { p: 'pixel', t: 'Une intervention peut trouver deux lignes dans le référentiel. En développant, elle apparaît deux fois.' },
     { clear: 1, p: 'victoria', t: 'Je veux retrouver chaque intervention une seule fois. Si le responsable n’est pas certain, laissez l’incertitude visible.' },
     { btn: 'Choisir ce que la jointure conserve' }
   ],
   leconTitre: 'Choisir ce que la jointure conserve',
   async lecon(x) {
-    const card = K.lesson('Leçon', 'Quatre jointures, quatre populations', `
+    const card = K.lesson('Leçon', 'Quatre jointures, quatre résultats', `
       <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Externe gauche</b><small>Toutes les lignes de gauche, avec leurs correspondances à droite, s’il y en a</small></div><div class="flow-box"><b>Interne</b><small>Seulement les lignes qui trouvent une correspondance</small></div></div>
-      <div class="flow-row" style="grid-template-columns:1fr 1fr; margin-top:8px"><div class="flow-box"><b>Anti gauche</b><small>Seulement les lignes de gauche qui ne trouvent rien</small></div><div class="flow-box"><b>Externe complète</b><small>Toutes les lignes des deux côtés, appariées quand c’est possible</small></div></div>
+      <div class="flow-row" style="grid-template-columns:1fr 1fr; margin-top:8px"><div class="flow-box"><b>Anti gauche</b><small>Seulement les lignes de gauche qui ne trouvent rien</small></div><div class="flow-box"><b>Externe entière</b><small>Toutes les lignes des deux côtés, appariées quand c’est possible</small></div></div>
+      <p class="lc-note">Il existe aussi Externe droite et Anti droite : les mêmes, en partant de la table de droite.</p>
       <div data-sec="2" style="display:none; margin-top:14px"></div>`);
     x.app('lecon', card);
     const sc = card.firstElementChild;
     await x.pixel('À gauche, les interventions. À droite, le référentiel. Le choix de la jointure dépend de ce qu’on veut garder.');
-    await x.pixel('Pour enrichir notre registre sans perdre d’événement, nous partirons d’une jointure externe gauche. À toi d’associer chaque besoin à sa jointure.');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quelle jointure pour ce besoin ?', btn: 'Vérifier', options: [['lo', 'Externe gauche'], ['in', 'Interne'], ['la', 'Anti gauche'], ['fo', 'Externe complète']],
+    await x.pixel('Pour enrichir sans perdre d’intervention, on partira d’une jointure externe gauche. À toi de trouver la bonne jointure.');
+    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quelle jointure pour ce besoin ?', btn: 'Vérifier', options: [['lo', 'Externe gauche'], ['in', 'Interne'], ['la', 'Anti gauche'], ['fo', 'Externe entière']],
       rows: [['a', 'Garder les huit interventions et ajouter leur description', 'Même sans correspondance'], ['b', 'Ne garder que les interventions décrites', 'Les autres disparaissent'], ['c', 'Lister les interventions qui ne trouvent rien', 'Codes à vérifier'], ['d', 'Voir aussi les équipements sans intervention', 'Les deux côtés']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
     const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
     requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
@@ -92,19 +99,19 @@ const def = {
       if (bad.includes('a')) return x.oops('', 'Pour garder toutes les interventions, même sans correspondance : externe gauche.');
       if (bad.includes('b')) return x.oops('', 'Ne garder que les lignes appariées, c’est la jointure interne.');
       if (bad.includes('c')) return x.oops('', 'Les lignes de gauche qui ne trouvent rien : anti gauche.');
-      return x.oops('', 'Les lignes des deux côtés, appariées ou non : externe complète.');
+      return x.oops('', 'Les lignes des deux côtés, appariées ou non : Externe entière.');
     } });
     await x.say('gabriel', 'Avec l’externe gauche, nous aurons forcément huit lignes à la fin ?');
-    await x.pixel('Pas après développement, si une clé trouve plusieurs correspondances. Il faudra aussi compter les correspondances de chaque clé.');
-    await x.ok('Deux contrôles distincts : la jointure décide quelles lignes restent ; le nombre de correspondances par clé décide du risque de répétition.');
+    await x.pixel('Pas forcément : si un code trouve deux lignes à droite, l’intervention sera doublée.');
+    await x.ok('La jointure choisit les lignes gardées. Le nombre de correspondances dit si une ligne risque d’être doublée.');
   },
   exs: [
-    /* 1 — Importer deux rôles différents */
+    /* 1 — Préparer les deux tables (les CSV bruts sont déjà importés) */
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
+      START(P());
       x.app('pbi'); pbi.render();
-      await x.say('oscar', 'Le premier fichier décrit les événements. Le second fournit des informations sur les équipements.');
-      await x.pixel('Nous gardons ces deux rôles visibles dans les noms des requêtes. Les deux fichiers sont dans Maintenance › Atelier_M209.');
+      await x.say('oscar', 'J’ai importé les deux fichiers ce matin, dans le groupe Atelier M209. Le premier décrit les interventions, le second les équipements : c’est le référentiel.');
       const FILES = [{ f: FI, n: IB }, { f: FR, n: RB }], W = K2.dirWatch(x);
       const byFile = f => P().queries.find(q => q.m2 && srcFile(q) === f);
       await K2.work(x, {
@@ -149,7 +156,7 @@ const def = {
           }
         })
       });
-      await x.pixel('Les sources brutes restent intactes. On travaille dans deux références de préparation.');
+      await x.pixel('Les sources brutes restent intactes : on travaille dans deux références, une par rôle.');
       const errs = { edit: 'Sources brutes transformées directement', srcEdit: 'Sources brutes transformées directement', load: 'Chargement activé', legacy: '', legacyName: '', name: '' };
       await K2.branch(x, { src: IB, name: I, deps: false, errs });
       await K2.branch(x, { src: RB, name: R, deps: false, errs });
@@ -176,8 +183,8 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('gabriel', 'EQ01 apparaît deux fois dans les interventions. Est-ce déjà un problème ?');
       await x.say('oscar', 'Deux interventions peuvent concerner le même équipement.');
-      await x.pixel('La répétition est normale dans les événements. Dans le référentiel, qui doit fournir une seule description, elle demande un contrôle.');
-      await x.pixel('D’abord, une clé de comparaison préparée de la même façon des deux côtés : espaces retirés, majuscules, texte vide changé en null. Le code reçu reste intact.');
+      await x.pixel('Côté interventions, c’est normal. Côté référentiel, chaque code ne devrait apparaître qu’une fois.');
+      await x.pixel('D’abord, une clé de comparaison, préparée pareil des deux côtés : sans espaces, en majuscules, et une case vide devient null.');
       const cleTries = q => p => {
         if (p.kind === 'add' && ['fmt', 'replace', 'rename', 'removeCols'].includes(p.op) && colsOf(p.step).includes('Code_Equipement')) return x.oops('Clés sources écrasées');
         if (p.kind === 'add' && p.op === 'custom' && /"EQ99"/.test(p.step.src || '')) return x.oops('Code absent remplacé par EQ99');
@@ -253,8 +260,8 @@ const def = {
       await x.pixel('Chaque cellule Table contient les correspondances d’une intervention. Touche celle de J004, en ligne 4.');
       const cellIs = r => !!pbi.q2.cell && pbi.q2.cell.r === r && pbi.q2.cell.c === 'Correspondances';
       const noExp = p => { if (p.kind === 'add' && p.op === 'expand') return x.oops('Développement immédiat sans contrôle'); };
-      await K2.work(x, { cur: D, next: () => !K2.shown(x, D) ? K2.showTodo(x, D) : cellIs(3) ? true : ['Touche l’espace de la cellule Table de J004, ligne 4 de Correspondances.', ['[data-q="cell:3|Correspondances"]']], tries: noExp });
-      await K2.ask(x, 'Que contient la table de J004 ?', [{ t: 'Deux lignes EQ04 : Malik et Lina', ok: true }, { t: 'Une seule ligne, comme les autres', msg: 'Lis le volet du bas : Table · 2 lignes.' }]);
+      await K2.work(x, { cur: D, next: () => !K2.shown(x, D) ? K2.showTodo(x, D) : cellIs(3) ? true : ['Ligne 4 (J004), colonne Correspondances : touche le blanc à côté du mot Table.', ['[data-q="cell:3|Correspondances"]']], tries: noExp });
+      await K2.ask(x, 'Que contient la table de J004 ?', [{ t: 'Deux lignes EQ04 : Malik et Lina', ok: true }, { t: 'Une seule ligne, comme les autres', msg: 'Compte les lignes de la table affichée en bas.' }]);
       await K2.work(x, { cur: D, next: () => !K2.shown(x, D) ? K2.showTodo(x, D) : cellIs(6) ? true : ['Touche maintenant la cellule de J007, ligne 7.', ['[data-q="cell:6|Correspondances"]']], tries: noExp });
       await K2.ask(x, 'Et celle de J007 ?', [{ t: 'Une table vide : EQ99 ne trouve rien', ok: true }, { t: 'Une ligne EQ99', msg: 'Lis le volet du bas : la table est vide.' }]);
       await K2.num(x, `Combien de lignes compte ${D} ?`, [{ id: 'l', label: 'Lignes' }], v => v.l === 8 ? true : ['', 'Lis la barre d’état : la fusion garde une ligne par intervention.']);
@@ -265,12 +272,12 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('gabriel', 'La cellule indique Table. Comment savoir qu’elle contient deux responsables ?');
-      await x.pixel('En comptant ses lignes. Nous allons transformer ce risque en contrôle visible.');
+      await x.pixel('En comptant ses lignes. On va rendre ce risque visible.');
       await K2.custom(x, { q: D, col: 'Nb_Correspondances', type: 'int', src: K2.F.nb209,
         tries: p => { if (p.kind === 'add' && p.op === 'custom' && new RegExp(R).test(p.step.src || '')) return x.oops('Compte réalisé sur le référentiel entier'); if (p.kind === 'add' && p.op === 'expand') return x.oops('', 'Pas encore : on compte avant de développer.'); },
         check: T => K2.find(T, 'ID_Intervention', 'J004').Nb_Correspondances === 2 && K2.find(T, 'ID_Intervention', 'J007').Nb_Correspondances === 0 ? true : ['', 'Vérifie la formule collée.'] });
       await K2.num(x, 'Nombre de correspondances.', [{ id: 'a', label: 'J004' }, { id: 'b', label: 'J007' }, { id: 'c', label: 'J008' }], v => v.a === 2 && v.b === 0 && v.c === 0 ? true : (v.b === 1 || v.c === 1) ? ['Table vide traitée comme correspondance valide'] : ['', 'Lis Nb_Correspondances sur chaque ligne.']);
-      await x.pixel('Observons le risque dans une branche de démonstration : on y développe les correspondances sans protection.');
+      await x.pixel('Voyons le piège dans une vue temporaire : on développe tout, sans précaution.');
       const demo = () => tmps(P()).find(q => q.tmp209 === 'demo');
       await K2.tmp(x, { src: D, flag: 'tmp209', kind: 'demo', ops: ['expand'],
         next: t => t.steps.some(s => s.op === 'expand') ? true : x.pbi.dlgKind === 'q2expand' ? ['Garde les colonnes proposées, puis OK.', ['[data-d="ok"]']] : ['Touche l’icône de développement de l’en-tête Correspondances.', ['[data-q="exp:Correspondances"]']],
@@ -279,24 +286,24 @@ const def = {
           if (p.kind === 'add' && (p.op === 'removeCols' || p.op === 'selectCols')) return x.oops('Colonne de coût supprimée pour cacher l’écart');
           if (p.kind === 'add' && p.op === 'expand') return p.step.col === 'Correspondances' ? true : x.oops('', 'Développe Correspondances.');
         } });
-      await K2.num(x, 'Dans la branche développée…', [{ id: 'l', label: 'Lignes' }, { id: 'j', label: 'Lignes de J004' }], v => v.l === 9 && v.j === 2 ? true : ['', 'Lis la barre d’état, puis compte les lignes J004.']);
+      await K2.num(x, 'Dans la vue développée :', [{ id: 'l', label: 'Lignes' }, { id: 'j', label: 'Lignes de J004' }], v => v.l === 9 && v.j === 2 ? true : ['', 'Lis la barre d’état, puis compte les lignes J004.']);
       await K2.ask(x, 'J004 représente-t-il deux interventions ?', [{ t: 'Non : le développement a répété la même intervention', ok: true }, { t: 'Oui : deux lignes, deux interventions', err: 'J004 déclaré deux interventions' }]);
-      await K2.num(x, 'Les huit interventions coûtent 2 200 €, dont 250 € pour J004. Quel total HT afficherait cette branche ?', [{ id: 't', label: 'Total HT', unit: '€' }], v => v.t === 2450 ? true : v.t === 2200 ? ['', 'J004 compte deux fois dans la branche : son coût aussi.'] : ['', '2 200 €, plus la répétition de J004.']);
-      await x.pixel('2 450 € au lieu de 2 200 € : la répétition de J004 gonfle le total. Cette branche a servi à le montrer, on la supprime.');
+      await K2.num(x, 'Les huit interventions coûtent 2 200 €, dont 250 € pour J004. Quel total HT afficherait cette vue ?', [{ id: 't', label: 'Total HT', unit: '€' }], v => v.t === 2450 ? true : v.t === 2200 ? ['', 'J004 compte deux fois dans la vue : son coût aussi.'] : ['', '2 200 €, plus la répétition de J004.']);
+      await x.pixel('2 450 € au lieu de 2 200 € : la répétition de J004 gonfle le total. Cette vue a servi à le montrer, on la supprime.');
       await K2.work(x, {
         cur: D,
-        next: () => { const t = demo(); return t ? [`Supprime la branche ${t.name} : volet Requêtes, ⋯, Supprimer.`, ['[data-q="qd"]', K2.qmenu(x, t), '.menu [data-k="del"]', '[data-d="del"]']] : true; },
+        next: () => { const t = demo(); return t ? [`Supprime la vue ${t.name} : volet Requêtes, ⋯, Supprimer.`, ['[data-q="qd"]', K2.qmenu(x, t), '.menu [data-k="del"]', '[data-d="del"]']] : true; },
         delQuery: p => p.target === demo() ? true : false,
         tries: p => { if (p.kind === 'renameQuery' && p.target === demo()) return x.oops('Branche multipliée conservée comme résultat final'); }
       });
-      await x.ok('Le comptage distingue déjà absence, correspondance unique et ambiguïté. La démonstration a montré le piège ; elle est rangée.');
+      await x.ok('Le comptage sépare déjà les cas : 0, 1 ou 2 correspondances. La démonstration est supprimée.');
     }, avance: SET(4) },
 
     /* 5 — Séparer les absences et les ambiguïtés */
     { async run(x) {
       await x.say('oscar', 'Malik et Lina figurent tous les deux comme responsables de EQ04. Ce pourrait être un changement d’affectation, mais ce référentiel n’a aucune date de validité.');
-      await x.say('victoria', 'Ne choisissez personne arbitrairement. Signalez le dossier.');
-      await x.pixel('Une colonne de statut va classer chaque rapprochement selon sa cause : clé absente, code inconnu, correspondance unique ou référentiel ambigu.');
+      await x.say('victoria', 'Ne choisis personne au hasard. Signale le dossier.');
+      await x.pixel('Une colonne de statut va classer chaque rapprochement selon sa cause : clé absente, code inconnu, correspondance unique ou référentiel ambigu. On teste d’abord la clé absente : dans Power Query, une clé vide peut trouver une clé vide en face.');
       await K2.custom(x, { q: D, col: 'Statut_Rapprochement', type: 'text', src: K2.F.statut209,
         tries: p => {
           if (p.kind !== 'add' || p.op !== 'custom') return;
@@ -313,17 +320,17 @@ const def = {
       await K2.prof(x, D, 'Statut_Rapprochement');
       await K2.num(x, 'Répartition des statuts.', [{ id: 'u', label: 'Correspondance unique' }, { id: 'a', label: 'Référentiel ambigu' }, { id: 'i', label: 'Code inconnu' }, { id: 'c', label: 'Clé absente' }], v => v.u === 5 && v.a === 1 && v.i === 1 && v.c === 1 ? true : ['', 'Lis la distribution des valeurs.']);
       await K2.ask(x, 'Victoria : « J004 concerne Sky Tower. Pouvons-nous l’attribuer à Malik, puisqu’il apparaît en premier dans le référentiel ? »', [{ t: 'Non : l’ordre du fichier ne prouve pas l’affectation. J004 garde son coût, son enrichissement attend', ok: true }, { t: 'Oui, la première ligne fait foi', err: 'Malik choisi parce qu’il apparaît avant Lina' }, { t: 'On écrit « Malik/Lina »', err: 'Deux responsables fusionnés dans une chaîne puis validés' }]);
-      await K2.ask(x, 'Pour J004, quelle question poser au métier ?', [{ t: 'Quel responsable s’applique à la date de l’intervention, et faut-il des dates de validité ?', ok: true }, { t: 'Aucune : on garde le premier responsable', err: 'Premier responsable conservé automatiquement' }, { t: 'Aucune : on fixe une validité au 1er juin', err: 'Date de validité inventée' }]);
-      x.app('q209', K.lesson('Questions métier', 'Trois dossiers ouverts, aucune réponse inventée', `<div class="k2-facts" style="grid-template-columns:1fr">${[['J004 · Sky Tower', 'Quel responsable s’applique à la date de l’intervention ? Le référentiel doit-il porter des dates de validité ?'], ['J007 · EQ99', 'Code valide absent du référentiel, ou erreur de saisie ?'], ['J008 · sans code', 'Quel équipement figure sur le bon d’intervention ?']].map(i => `<div><b>${esc(fr(i[0]))}</b><span>${esc(fr(i[1]))}</span></div>`).join('')}</div>`));
+      await K2.ask(x, 'Pour J004, quelle question poser à l’exploitation ?', [{ t: 'Quel responsable s’applique à la date de l’intervention, et faut-il des dates de validité ?', ok: true }, { t: 'Aucune : on garde le premier responsable', err: 'Premier responsable conservé automatiquement' }, { t: 'Aucune : on fixe une validité au 1er juin', err: 'Date de validité inventée' }]);
+      x.app('q209', K.lesson('Questions à poser', 'Trois dossiers ouverts, aucune réponse inventée', `<div class="k2-facts" style="grid-template-columns:1fr">${[['J004 · Sky Tower', 'Quel responsable s’applique à la date de l’intervention ? Le référentiel doit-il porter des dates de validité ?'], ['J007 · EQ99', 'Code valide absent du référentiel, ou erreur de saisie ?'], ['J008 · sans code', 'Quel équipement figure sur le bon d’intervention ?']].map(i => `<div><b>${esc(fr(i[0]))}</b><span>${esc(fr(i[1]))}</span></div>`).join('')}</div>`));
       await x.ok('Cinq correspondances uniques et trois dossiers à investiguer, chacun avec sa cause. Aucune confirmation n’est fournie : ils restent ouverts.');
       x.app('pbi');
     }, avance: SET(5) },
 
-    /* 6 — Développer uniquement les résultats uniques */
+    /* 6 — Développer sans doubler */
     { async run(x) {
       const pbi = x.pbi;
       await x.say('gabriel', 'Pouvons-nous enrichir les cinq dossiers certains tout en gardant les trois autres ?');
-      await x.pixel('Oui : une seule description par intervention. Pour les cas non résolus, les attributs resteront nulls, et leur cause restera visible. Nouvelle branche, à partir du diagnostic.');
+      await x.pixel('Oui : une seule description par intervention. Pour les trois autres, les colonnes restent vides, et leur statut dit pourquoi. On part d’une référence du diagnostic.');
       await K2.branch(x, { src: D, name: E, deps: false, errs: { edit: '', srcEdit: '', load: '', legacy: '', legacyName: '', name: '' } });
       await K2.custom(x, { q: E, col: 'Description', type: 'any', src: K2.F.desc209,
         tries: p => {
@@ -379,7 +386,7 @@ const def = {
           const a = anti();
           if (!a) return pbi.dlgKind === 'q2merge' ? mergeTodo(x, 'leftanti', 'Anti gauche') : ['Vue temporaire : Accueil › Fusionner des requêtes › Fusionner des requêtes comme nouvelle.', mergeRibbon];
           if (!K2.shown(x, a.name)) return K2.showTodo(x, a.name);
-          if (a.load !== false) return ['Désactive le chargement de cette vue temporaire.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (a.load !== false) return ['Désactive le chargement de cette vue temporaire : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           return true;
         },
         tries: p => {
@@ -433,7 +440,7 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('oscar', 'Nous savons maintenant quels dossiers peuvent être décrits, et lesquels nécessitent une investigation.');
-      await x.say('victoria', 'Conservez cet état. Je veux retrouver les mêmes événements et les mêmes montants à la prochaine ouverture.');
+      await x.say('victoria', 'Garde cet état. Je veux retrouver les mêmes interventions et les mêmes montants à la prochaine ouverture.');
       const look = n => K2.work(x, { cur: n, next: () => K2.shown(x, n) ? true : K2.showTodo(x, n) });
       await look(E);
       await K2.num(x, `État de ${E}.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 8 && v.c === 11 ? true : ['', 'Lis la barre d’état.']);
@@ -477,10 +484,8 @@ const def = {
   suiteTitre: 'Lundi, 15 h 30',
   suite: [
     { bg: 'reunion', n: 'Oscar regarde le panneau des requêtes. Victoria dépose un dossier au centre du bureau.' },
-    { p: 'oscar', t: 'Nous avons appris à structurer, diagnostiquer, normaliser, ajouter et fusionner. Mais saurons-nous tout enchaîner dans une préparation complète, sans perdre le fil ?' },
     { p: 'victoria', t: 'Ce sera votre épreuve de fin de module. Je veux une chaîne de préparation claire, reproductible et contrôlée.' },
-    { card: { k: 'Le parcours', h: 'Sources › Structure › Qualité › Transformations › Contrôles › Décision' } },
-    { p: 'pixel', t: 'La finale ne consistera pas à faire disparaître toutes les erreurs à l’écran. Il faudra démontrer ce qui est exploitable, ce qui reste incertain, et pourquoi.' }
+    { p: 'pixel', t: 'Pour la finale, pas besoin d’effacer toutes les erreurs. Il faudra montrer ce qui est fiable, ce qui ne l’est pas, et pourquoi.' }
   ],
   accroche: 'Deux fichiers, une clé, un responsable en double : enrichir sans perdre ni répéter une seule intervention.',
   fin(P) { EX8(P); }

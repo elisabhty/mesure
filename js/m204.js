@@ -1,4 +1,4 @@
-/* Mission 204 — Les billets en double (doublons, collisions d'identifiants, retrait justifié) */
+/* Mission 204 — Les interventions en double (doublons, collisions d'identifiants, retrait justifié) */
 (function () {
 'use strict';
 const { esc, fr, $, $$, h } = window.PBQ;
@@ -23,9 +23,7 @@ const def = {
     { bg: 'dossiers', n: 'Dimanche 7 juin, 14 h 10. Bureau Data. Sur le tableau des investigations, sept dossiers attendent leurs justificatifs.' },
     { p: 'gabriel', t: 'M0899… et encore M0899. Même attraction, même date, même technicien, même montant. Avons-nous payé deux fois la même intervention ?' },
     { p: 'oscar', t: 'Peut-être. Mais cela peut aussi venir de l’export. Deux lignes dans un fichier ne prouvent pas deux paiements.' },
-    { p: 'pixel', t: 'Avant de supprimer quoi que ce soit, déterminons ce qui est répété : la ligne, l’identifiant ou l’événement métier.' },
     { clear: 1, card: { k: 'M0949 · deux lignes', h: 'Même numéro, contenus différents', p: 'La seconde porte le commentaire : « Deuxième passage ? BT-0950 à rapprocher de BT-0949 ».' } },
-    { p: 'oscar', t: 'Si nous supprimons une ligne parce que le numéro est répété, nous risquons d’effacer une vraie intervention.' },
     { p: 'gabriel', t: 'Donc le bouton Supprimer les doublons ne peut pas décider à notre place.' },
     { clear: 1, p: 'victoria', t: 'Je veux un traitement explicable. Pour chaque ligne retirée, nous devons savoir pourquoi, et comment la retrouver.' },
     { btn: 'Trois répétitions différentes' }
@@ -33,7 +31,7 @@ const def = {
   leconTitre: 'Trois répétitions différentes',
   async lecon(x) {
     const card = K.lesson('Leçon', 'Qu’est-ce qui se répète ?', `
-      <div class="flow-row" style="grid-template-columns:1fr 1fr 1fr"><div class="flow-box on"><b>Doublon de contenu</b><small>Toutes les colonnes métier sont identiques.</small></div><div class="flow-box on"><b>Collision d’identifiant</b><small>Même identifiant, contenus différents.</small></div><div class="flow-box on"><b>Répétition légitime</b><small>Même attraction ou même date : deux événements.</small></div></div>
+      <div class="flow-row" style="grid-template-columns:1fr 1fr 1fr"><div class="flow-box on"><b>Doublon de contenu</b><small>Toutes les colonnes reçues sont identiques.</small></div><div class="flow-box on"><b>Collision d’identifiant</b><small>Même identifiant, contenus différents.</small></div><div class="flow-box on"><b>Répétition légitime</b><small>Même attraction ou même date : deux événements.</small></div></div>
       <div data-sec="2" style="display:none">
         <div class="lc-k" style="margin-top:16px">Expérience · Supprimer les doublons, mais sur quelles colonnes ?</div>
         <div class="seg" data-g="c"><button data-v="id">ID seul</button><button data-v="src">12 colonnes sources</button><button data-v="all">Les 13 colonnes</button></div>
@@ -43,7 +41,7 @@ const def = {
     const sc = card.firstElementChild;
     await x.pixel('Deux interventions sur Dragon le même jour peuvent être parfaitement légitimes.');
     await x.say('oscar', 'Une inspection le matin et une réparation l’après-midi, par exemple.');
-    await K2.ask(x, 'M0949 apparaît deux fois, avec une autre attraction et un autre technicien. C’est…', [{ t: 'Une collision d’identifiant', ok: true }, { t: 'Un doublon de contenu', msg: 'Les contenus diffèrent : ce n’est pas une copie.' }, { t: 'Une répétition légitime', msg: 'Le même identifiant ne devrait désigner qu’une intervention : la clé est en cause.' }]);
+    await K2.ask(x, 'M0949 apparaît deux fois, avec une autre attraction et un autre technicien. C’est…', [{ t: 'Une collision d’identifiant', ok: true }, { t: 'Un doublon de contenu', msg: 'Les contenus diffèrent : ce n’est pas une copie.' }, { t: 'Une répétition légitime', msg: 'Un numéro d’intervention ne devrait servir qu’une fois : c’est l’identifiant qui pose problème.' }]);
     $('[data-sec="2"]', card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }));
     const R = { id: ['1 098 lignes', 'Les deux groupes perdent une ligne : une intervention de M0949 disparaîtrait.'], src: ['1 099 lignes', 'Seule la copie de M0899, identique sur les 12 colonnes, est rapprochée.'], all: ['1 100 lignes', 'Ligne_Source diffère toujours : aucune ligne n’est reconnue comme identique.'] };
     const draw = v => { $$('[data-g="c"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('[data-o="c"]', card).innerHTML = `<div class="flow-box on hot" style="margin-top:4px"><b>${esc(fr(R[v][0]))}</b><small>${esc(fr(R[v][1]))}</small></div>`; };
@@ -53,16 +51,17 @@ const def = {
     await x.wait({ 'lab.c': v => { draw(v); seen.add(v); if (seen.size === 3) return true; } });
     await x.say('gabriel', 'Nous devons donc définir ce que signifie « identique » avant d’utiliser la commande.');
     await x.ok('Exactement. Et même deux lignes identiques demandent de comprendre leur origine avant une suppression définitive.');
+    await x.pixel('Autre piège : la comparaison respecte les majuscules. Pour Supprimer les doublons, « Dragon » et « dragon » sont deux valeurs différentes.');
   },
   exs: [
     /* 1 — Préparer une branche de traitement */
     { async run(x) {
       const pbi = x.pbi;
       x.app('pbi'); pbi.render();
-      await x.say('victoria', 'Nous devons conserver la préparation précédente pour comparer les résultats. Crée une branche dédiée aux doublons.');
+      await x.say('victoria', 'Garde la préparation précédente pour comparer. Crée une nouvelle référence, rien que pour les doublons.');
       await K2.branch(x, { src: NULLS, name: NAME, deps: false, errs: { imp: 'Nouvelle importation du classeur', edit: 'Travail dans la requête brute', srcEdit: 'Modification de la préparation Nulls', name: 'Nom de requête ambigu', load: 'Chargement activé', legacy: 'Utilisation d’une table commerciale' } });
       K2.open(x, NAME);
-      await K2.num(x, 'Vérifie le volume de départ.', [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1100 && v.c === 19 ? true : v.l < 1100 ? ['Volume déjà réduit'] : v.c < 19 ? ['Colonnes de diagnostic perdues'] : ['', 'Lis la barre d’état : 19 colonnes, 999+ lignes, soit les 1 100 candidats.']);
+      await K2.num(x, 'Vérifie le volume de départ.', [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1100 && v.c === 19 ? true : v.l < 1100 ? ['Volume déjà réduit'] : v.c < 19 ? ['Colonnes de diagnostic perdues'] : ['', 'Lis la barre d’état pour les colonnes. Pour les lignes, 999+ ne suffit pas : le profil donne le nombre exact.']);
       await x.ok('1 100 lignes et 19 colonnes : l’état exact de la mission 203.');
     }, avance: EX1 },
 
@@ -71,14 +70,14 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P, D = () => K2.q(x, NAME);
       K2.open(x, NAME);
       await x.say('gabriel', 'Combien de numéros sont répétés ? Et combien de lignes cela représente-t-il ?');
-      await x.pixel('Ces deux questions n’ont pas la même réponse. Regroupons par identifiant, dans une référence temporaire.');
+      await x.pixel('Ces deux questions n’ont pas la même réponse. Regroupons par identifiant, dans une vue temporaire.');
       const T1 = () => tmps(P()).find(q => q.steps.some(s => s.op === 'group')) || tmps(P()).find(q => q.kind204 === 'grp');
       await K2.work(x, {
         cur: NAME, edit: [], editNew: true, ops: ['group', 'filter'],
         next: () => {
           const t = T1();
           if (!t) return [`Volet Requêtes : ⋯ à côté de ${NAME}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, D()), '.menu [data-k="ref"]']];
-          if (t.load !== false) return ['Désactive le chargement de cette référence temporaire.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (t.load !== false) return ['Désactive le chargement de cette vue temporaire : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (!K2.shown(x, t.name)) return K2.showTodo(x, t.name);
           if (!t.steps.some(s => s.op === 'group')) return K2.groupTodo(x, { col: 'ID_Intervention', tab: 'Accueil', keys: ['ID_Intervention'], aggs: [{ as: 'Nombre_Lignes', op: 'count' }] });
           if (!t.steps.some(s => s.op === 'filter')) return ['Filtre Nombre_Lignes : Filtres numériques › est supérieur à 1.', ['[data-q="flt:Nombre_Lignes"]', '[data-f="adv"]', '[data-k="o1"]', '[data-k="v1"]', '[data-d="ok"]']];
@@ -86,10 +85,10 @@ const def = {
         },
         tries: p => {
           const t = T1();
-          if (p.kind === 'newQuery') { if (t) return x.oops('', 'La référence temporaire existe déjà.'); if (p.how !== 'ref' || p.src !== D()) return x.oops('', `Crée une référence de ${NAME}.`); p.query.tmp204 = true; p.query.kind204 = 'grp'; return true; }
-          if (p.kind === 'load') { if (p.on) return x.oops('', 'Cette vue temporaire reste non chargée.'); return p.target === t ? true : x.oops('', 'Règle seulement la référence temporaire.'); }
+          if (p.kind === 'newQuery') { if (t) return x.oops('', 'La vue temporaire existe déjà.'); if (p.how !== 'ref' || p.src !== D()) return x.oops('', `Crée une référence de ${NAME}.`); p.query.tmp204 = true; p.query.kind204 = 'grp'; return true; }
+          if (p.kind === 'load') { if (p.on) return x.oops('', 'Cette vue temporaire reste non chargée.'); return p.target === t ? true : x.oops('', 'Règle seulement la vue temporaire.'); }
           if (p.kind === 'renameQuery') return p.target === t ? true : x.oops('', 'Garde le nom de cette requête.');
-          if (p.kind === 'add' && p.q === D()) return x.oops(p.op === 'group' ? 'Regroupement conservé dans la préparation principale' : '', 'La préparation principale ne change pas : travaille dans la référence temporaire.');
+          if (p.kind === 'add' && p.q === D()) return x.oops(p.op === 'group' ? 'Regroupement conservé dans la préparation principale' : '', 'La préparation principale ne change pas : travaille dans la vue temporaire.');
           if (p.kind === 'add' && p.op === 'group') {
             const k = p.step.keys;
             if (k.length !== 1 || k[0] !== 'ID_Intervention') return x.oops(k.includes('Attraction') ? 'Regroupement par attraction' : k.some(c => /^Date/.test(c)) ? 'Regroupement par date seulement' : '', 'Regroupe seulement par ID_Intervention.');
@@ -100,7 +99,7 @@ const def = {
           if (p.kind === 'add' && p.op === 'filter') { const T = K2.simulate(x, t, p.step).table; return T && T.rows.length === 2 ? true : x.oops('', 'Garde seulement les groupes dont Nombre_Lignes est supérieur à 1.'); }
         }
       });
-      await K2.num(x, 'Lis le résultat, puis distingue les quatre nombres.', [{ id: 'g', label: 'Groupes répétés' }, { id: 'l', label: 'Lignes dans ces groupes' }, { id: 's', label: 'Occurrences en trop' }], v => {
+      await K2.num(x, 'Trois nombres à ne pas confondre :', [{ id: 'g', label: 'Groupes répétés' }, { id: 'l', label: 'Lignes dans ces groupes' }, { id: 's', label: 'Occurrences en trop' }], v => {
         if (v.g === 2 && v.l === 4 && v.s === 2) return true;
         if (v.g === 4) return ['Quatre groupes annoncés'];
         return ['', 'Deux identifiants apparaissent chacun deux fois : combien de lignes, et combien en plus d’une ligne par identifiant ?'];
@@ -114,14 +113,14 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P, D = () => K2.q(x, NAME);
       K2.open(x, NAME);
       await x.say('oscar', 'Les deux lignes de M0899 semblent identiques. Vérifions toutes les informations avant de conclure.');
-      await x.pixel('Une seconde référence temporaire, avec Conserver les doublons sur ID_Intervention : les quatre lignes concernées, côte à côte.');
+      await x.pixel('Une deuxième vue temporaire, avec Conserver les doublons : on voit les quatre lignes côte à côte.');
       const T2 = () => tmps(P()).find(q => q.kind204 === 'dup');
       await K2.work(x, {
         cur: NAME, edit: [], editNew: true, ops: ['keepDups'],
         next: () => {
           const t = T2();
           if (!t) return [`Volet Requêtes : ⋯ à côté de ${NAME}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, D()), '.menu [data-k="ref"]']];
-          if (t.load !== false) return ['Désactive le chargement de cette référence.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (t.load !== false) return ['Désactive le chargement de cette vue : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (!K2.shown(x, t.name)) return K2.showTodo(x, t.name);
           if (!t.steps.some(s => s.op === 'keepDups')) return ['Sélectionne ID_Intervention, puis Accueil › Conserver les lignes › Conserver les doublons.', ['[data-q="hd:ID_Intervention"]', '[data-q="tab:Accueil"]', '[data-q="cmd:keeprows"]', '.menu [data-k="dups"]']];
           return true;
@@ -138,7 +137,7 @@ const def = {
       await x.pixel('Quatre lignes. Fais défiler l’aperçu vers la droite pour comparer les deux M0899, colonne par colonne.');
       await K2.num(x, 'Quelles positions d’origine portent les deux lignes M0899 ?', [{ id: 'a', label: 'Première Ligne_Source' }, { id: 'b', label: 'Seconde Ligne_Source' }], v => v.a === 906 && v.b === 907 ? true : ['', 'Lis la colonne Ligne_Source, tout à droite de l’aperçu.']);
       await K2.ask(x, 'Entre ces deux lignes, quelles colonnes sources diffèrent ?', [{ t: 'Aucune : seule Ligne_Source change', ok: true }, { t: 'Ligne_Source : les lignes sont donc différentes', err: 'Lignes déclarées différentes à cause de l’index' }, { t: 'Le commentaire', err: 'Commentaire oublié', msg: 'Les deux lignes portent le même commentaire : Bon BT-0899.' }]);
-      await x.ok('Même contenu métier, deux positions dans l’export. L’origine de cette répétition doit être confirmée avant tout retrait.');
+      await x.ok('Même contenu, deux places dans l’export. Avant d’en retirer une, il faut savoir pourquoi elle est là.');
     } },
 
     /* 4 — Enquêter sur la collision M0949 */
@@ -151,7 +150,7 @@ const def = {
       await x.pixel('Les deux lignes M0949 sont les deux dernières de l’aperçu. Fais-le défiler vers la droite pour tout comparer.');
       const COLS = ['Attraction', 'Date_Demande', 'Date_Intervention', 'Type_Maintenance', 'Statut', 'Technicien', 'Duree_Heures', 'Cout_HT', 'TVA_Taux', 'Cout_TTC', 'Commentaire'], SAME = ['Statut', 'TVA_Taux'];
       const DIFF = COLS.filter(c => !SAME.includes(c));
-      await x.multi('Coche tous les champs qui diffèrent entre les deux lignes M0949.', COLS.map(c => ({ t: c, v: c })), sel => {
+      await x.multi('Quels champs diffèrent entre les deux lignes M0949 ?', COLS.map(c => ({ t: c, v: c })), sel => {
         const miss = DIFF.filter(c => !sel.includes(c)), extra = sel.filter(c => SAME.includes(c));
         if (!miss.length && !extra.length) return true;
         if (extra.length) return ['', `${extra[0]} est identique sur les deux lignes.`];
@@ -159,21 +158,21 @@ const def = {
         return ['', `Il manque des différences : regarde aussi ${miss[0]}.`];
       });
       await K2.ask(x, 'Quel cas représente M0949 ?', [{ t: 'Une collision d’identifiant : deux interventions possibles sous un même numéro', ok: true }, { t: 'Une copie à supprimer', err: 'Suppression de la seconde ligne' }, { t: 'Rien à signaler, puisque les lignes diffèrent', err: 'Collision ignorée parce que les lignes diffèrent' }, { t: 'Il suffit de renuméroter la seconde en M0950', err: 'Remplacement automatique par M0950' }]);
-      await x.ok('Les deux lignes diffèrent sur plusieurs champs : une suppression fondée sur l’identifiant seul serait injustifiée. Les deux restent, la question est inscrite au registre.');
+      await x.ok('Les deux lignes diffèrent : supprimer sur le seul numéro effacerait une vraie intervention. On garde les deux et on note la question.');
     } },
 
     /* 5 — Lire le justificatif et autoriser une seule suppression */
     { async run(x) {
       const pbi = x.pbi;
       await x.say('oscar', 'J’ai retrouvé les éléments nécessaires pour ces deux groupes.');
-      await x.mail({ de: 'oscar', lbl: 'Pièce pédagogique du scénario', heure: '15:02', objet: 'CONF-M204-01 · Bon de confirmation', corps: ['M0899 : le bon BT-0899 correspond à une seule intervention. Le journal d’export confirme que son enregistrement a été émis deux fois consécutivement.', 'M0949 : les bons BT-0949 et BT-0950 correspondent à deux interventions distinctes. L’identifiant a été recopié sur la seconde ligne. La correction de la clé doit être traitée séparément.'], btn: 'Prendre les décisions' });
+      await x.mail({ de: 'oscar', lbl: 'Pièce jointe', heure: '15:02', objet: 'CONF-M204-01 · Bon de confirmation', corps: ['M0899 : le bon BT-0899 correspond à une seule intervention. Le journal d’export confirme que son enregistrement a été émis deux fois consécutivement.', 'M0949 : les bons BT-0949 et BT-0950 correspondent à deux interventions distinctes. L’identifiant a été recopié sur la seconde ligne. La correction de la clé doit être traitée séparément.'], btn: 'Prendre les décisions' });
       await x.say('oscar', 'Pour M0899, nous conservons la première occurrence de l’export et retirons la copie. Pour M0949, nous gardons les deux interventions.');
-      const B = K2.sorter({ key: () => SOL, title: 'Décision par ligne', intro: 'Pièce utilisée : CONF-M204-01. Choisis le sort de chaque ligne.', btn: 'Valider les décisions',
+      const B = K2.sorter({ key: () => SOL, title: 'Décision par ligne', intro: 'D’après le bon CONF-M204-01.', btn: 'Valider les décisions',
         options: [['keep', 'Conserver'], ['drop', 'Retirer']],
         rows: [['906', 'M0899 · première occurrence'], ['907', 'M0899 · copie émise une seconde fois'], ['956', 'M0949 · BT-0949'], ['957', 'M0949 · BT-0950, clé recopiée']].map(r => ({ id: r[0], t: `Ligne_Source ${r[0]}`, sub: r[1] })) });
       x.app('dec204', B.el);
       const SOL = { 906: 'keep', 907: 'drop', 956: 'keep', 957: 'keep' };
-      x.todo('Décide pour chacune des quatre lignes.');
+      x.todo('Envoie chaque ligne sur sa voie.');
       await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
         if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Décide pour les quatre lignes.');
         const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
@@ -193,7 +192,7 @@ const def = {
       if (!pbi.P.decisions) EX5(pbi.P);
       K2.open(x, NAME);
       await x.say('gabriel', 'Nous savons quelle ligne retirer. Comment être sûrs que la transformation ne choisira pas une autre occurrence ?');
-      await x.pixel('En visant la position source convenue : Ligne_Source 907. Pas le rang dans l’aperçu, pas un tri.');
+      await x.pixel('En visant Ligne_Source 907. Pas « la deuxième ligne de l’aperçu » : l’ordre peut changer.');
       await K2.work(x, {
         cur: NAME, edit: [NAME], ops: ['filter'], offOp: '', offOpMsg: 'Exclus seulement Ligne_Source 907, avec le filtre de la colonne.',
         next: () => {
@@ -206,7 +205,7 @@ const def = {
         tries: p => {
           const q = D();
           if (p.kind === 'add') {
-            if (p.op === 'distinct') { const c = p.step.cols; return x.oops(c.length === 1 && c[0] === 'ID_Intervention' ? 'Supprimer les doublons sur ID seul' : c.length >= 19 ? 'Sélection des 19 colonnes' : '', 'Vise la ligne source confirmée plutôt qu’une règle de doublons.'); }
+            if (p.op === 'distinct') { const c = p.step.cols; return x.oops(c.length === 1 && c[0] === 'ID_Intervention' ? 'Supprimer les doublons sur ID seul' : c.length >= 19 ? 'Sélection des 19 colonnes' : '', c.length === 1 && c[0] === 'ID_Intervention' ? 'Sur l’ID seul, une des deux interventions M0949 disparaîtrait. Filtre Ligne_Source 907.' : c.length >= 19 ? 'Sur toutes les colonnes, Ligne_Source rend chaque ligne unique : rien ne partirait. Filtre Ligne_Source 907.' : 'Vise la ligne confirmée : filtre Ligne_Source 907.'); }
             if (p.op === 'sort') return x.oops('Tri présenté comme garantie suffisante du survivant');
             if (p.op === 'skip' || p.op === 'removeBottom' || p.op === 'keepTop') return x.oops('Retrait de la position courante 907');
             if (p.op === 'filter') {
@@ -257,7 +256,7 @@ const def = {
       K2.open(x, NAME);
       await x.say('oscar', 'Le premier dossier est résolu. Le second reste ouvert pour corriger son identifiant.');
       await x.say('victoria', 'C’est cet état exact que je veux retrouver à la prochaine mission.');
-      x.app('reg204', K.lesson('Registre de décision', 'CONF-M204-01', `<table class="tbl wrap" style="width:100%"><thead><tr><th><span class="thc">Groupe</span></th><th><span class="thc">Décision</span></th><th><span class="thc">Statut</span></th></tr></thead><tbody>${P().decisions.map(d => `<tr><td>${esc(d.groupe)}</td><td>${esc(fr(d.decision))}</td><td>${esc(d.statut)}</td></tr>`).join('')}</tbody></table><p class="lc-note">${esc(fr('Le registre est enregistré dans le projet. Les vues temporaires peuvent maintenant disparaître.'))}</p>`));
+      x.app('reg204', K.lesson('Registre de décision', 'CONF-M204-01', `<table class="tbl wrap" style="width:100%"><thead><tr><th><span class="thc">Groupe</span></th><th><span class="thc">Décision</span></th><th><span class="thc">Statut</span></th></tr></thead><tbody>${P().decisions.map(d => `<tr><td>${esc(d.groupe)}</td><td>${esc(fr(d.decision))}</td><td>${esc(d.statut)}</td></tr>`).join('')}</tbody></table><p class="lc-note">${esc(fr('Le registre est rangé dans Maintenance, à côté de l’export : Registre_Qualite_Maintenance.xlsx. Les vues temporaires peuvent maintenant disparaître.'))}</p>`));
       await K2.ask(x, 'M0949 est-il résolu ?', [{ t: 'Non : sa collision de clé reste ouverte', ok: true }, { t: 'Oui, ses deux lignes sont conservées', err: 'M0949 marqué résolu' }]);
       x.app('pbi'); K2.open(x, NAME);
       await K2.final(x, {
@@ -284,24 +283,22 @@ const def = {
   ],
   recompense: { titre: 'Doublons démêlés !', sous: 'Une seule copie retirée, et une collision gardée sous surveillance.', badge: 'b204', badgeNom: 'Enquêteur des doublons', objet: 'armoire-preuves' },
   fiches: [
-    ['Partir d’un état connu', 'Pourquoi créer une branche dédiée au dédoublonnage ?', 'Elle part d’un état conservé : on mesure exactement l’effet du traitement en comparant avant et après.'],
+    ['Partir d’un état connu', 'Pourquoi créer une nouvelle référence pour les doublons ?', 'Elle part d’un état conservé : on mesure exactement l’effet du traitement en comparant avant et après.'],
     ['Identifiants répétés', 'Comment compter les identifiants répétés ?', 'Regrouper par identifiant avec Nombre de lignes, puis filtrer les groupes supérieurs à 1. Groupes, lignes concernées et suppressions sont trois nombres différents.'],
-    ['Doublon de contenu', 'Comment savoir si deux lignes sont des copies ?', 'Comparer les colonnes métier une à une. Les colonnes de provenance, comme Ligne_Source, décrivent l’emplacement, pas le contenu.'],
+    ['Doublon de contenu', 'Comment savoir si deux lignes sont des copies ?', 'Comparer les colonnes reçues une à une. Les colonnes de provenance, comme Ligne_Source, décrivent l’emplacement, pas le contenu.'],
     ['Collision d’identifiant', 'Deux lignes différentes partagent un identifiant : que faire ?', 'Les conserver toutes les deux et signaler la clé. Les supprimer pourrait effacer un événement légitime.'],
     ['Décision justifiée', 'Que doit contenir une décision de dédoublonnage ?', 'La pièce utilisée, les lignes concernées, la règle de conservation et le nombre de retraits autorisés, limité au cas examiné.'],
     ['Retrait déterminé', 'Pourquoi viser Ligne_Source plutôt que Supprimer les doublons ?', 'Sur l’ID seul, M0949 perdrait une ligne. Sur toutes les colonnes, rien ne serait retiré. La position confirmée donne un résultat déterminé.'],
-    ['Réconcilier', 'Une copie retirée de 630 € est-elle une économie ?', 'Non. On explique l’écart de volume et de contenu : une baisse d’un total technique n’est pas une économie métier.'],
-    ['Enquête à deux états', 'Une enquête peut-elle se terminer avec un dossier ouvert ?', 'Oui. La persistance doit conserver un dossier résolu et un dossier ouvert, sans les confondre.']
+    ['Réconcilier', 'Une copie retirée de 630 € est-elle une économie ?', 'Non. On explique l’écart de volume et de contenu : une baisse d’un total technique n’est pas une économie réelle.'],
+    ['Enquête à deux états', 'Une enquête peut-elle se terminer avec un dossier ouvert ?', 'Oui. Le fichier enregistré garde un dossier résolu et un dossier ouvert, sans les confondre.']
   ],
   suiteTitre: 'Dimanche, 15 h 45',
   suite: [
     { bg: 'calendrier', n: 'Gabriel sélectionne la demande M0040.' },
     { p: 'gabriel', t: 'Regardons maintenant la période des interventions… Le 31 février ?' },
-    { p: 'oscar', t: 'Et ici, une intervention enregistrée avant sa demande…' },
-    { p: 'pixel', t: 'Certaines dates sont impossibles. D’autres utilisent une autre convention. D’autres encore sont bien écrites, mais incohérentes dans le métier.' },
     { p: 'victoria', t: 'Alors notre prochaine enquête portera sur le temps.' }
   ],
-  accroche: 'M0899 en double, M0949 en collision : distinguer copie, clé répétée et vraie répétition avant de retirer quoi que ce soit.',
+  accroche: 'M0899 en double, M0949 au même numéro : comprendre avant de supprimer quoi que ce soit.',
   fin(P) { EX6(P); EX5(P); EX8(P); }
 };
 window.PBQ.mission(def);

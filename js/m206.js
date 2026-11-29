@@ -24,7 +24,7 @@ const isMain = q => q && q.m2 && !q.a206 && !/^q_a206/.test(q.id) && !q.tmp206;
 
 const def = {
   id: 206,
-  objectifs: ['Importer un échantillon dans un atelier isolé', 'Compter les éléments avant de fractionner', 'Fractionner, extraire et fusionner sans écraser la source', 'Signaler les cellules qui ne respectent pas le contrat'],
+  objectifs: ['Importer un échantillon dans un atelier isolé', 'Compter les éléments avant de fractionner', 'Fractionner, extraire et fusionner sans écraser la source', 'Signaler les cellules qui ne suivent pas la structure attendue'],
   intro: [
     { bg: 'compartiments', n: 'Archives techniques · Dimanche 7 juin, 17 h 15. Oscar branche un ancien disque de sauvegarde. Un export apparaît à l’écran.' },
     { card: { k: 'Deux cellules', h: 'Dragon | Zone Nord | Corrective', p: 'Dupont, Jean-Pierre' } },
@@ -40,15 +40,15 @@ const def = {
   ],
   leconTitre: 'Fractionner, extraire ou fusionner ?',
   async lecon(x) {
-    const OPS = [['frac', 'Fractionner'], ['extr', 'Extraire'], ['fcol', 'Fusionner des colonnes'], ['freq', 'Fusionner des requêtes']];
+    const OPS = [['frac', 'Fractionner la colonne'], ['extr', 'Extraire'], ['fcol', 'Fusionner les colonnes'], ['freq', 'Fusionner des requêtes']];
     const card = K.lesson('Leçon', 'Quatre gestes, quatre effets', `
-      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Fractionner</b><small>Répartir un champ en plusieurs colonnes</small></div><div class="flow-box on"><b>Extraire</b><small>Récupérer une partie définie d’un texte</small></div><div class="flow-box on"><b>Fusionner des colonnes</b><small>Construire un texte à partir de plusieurs champs</small></div><div class="flow-box"><b>Fusionner des requêtes</b><small>Rapprocher deux tables : autre opération, hors sujet ici</small></div></div>
+      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Fractionner la colonne</b><small>Répartir un champ en plusieurs colonnes</small></div><div class="flow-box on"><b>Extraire</b><small>Récupérer une partie définie d’un texte</small></div><div class="flow-box on"><b>Fusionner les colonnes</b><small>Construire un texte à partir de plusieurs champs</small></div><div class="flow-box"><b>Fusionner des requêtes</b><small>Rapprocher deux tables : autre opération, hors sujet ici</small></div></div>
       <div data-sec="2" style="display:none; margin-top:14px"></div>`);
     x.app('lecon', card);
     const sc = card.firstElementChild;
-    await x.pixel('Fractionner une cellule ne doit pas changer le nombre d’événements. Nous allons donc fractionner en colonnes.');
+    await x.pixel('Fractionner une cellule ne doit pas changer le nombre d’interventions. On va donc fractionner en colonnes.');
     await x.say('oscar', 'Et si nous choisissons « en lignes » ?');
-    await x.pixel('Une cellule de trois éléments produirait alors trois lignes. Ce n’est pas notre objectif : chaque ligne d’entraînement doit rester une ligne. À toi : quel geste pour chaque besoin ?');
+    await x.pixel('Une cellule de trois éléments donnerait trois lignes. Ce n’est pas ce qu’on veut : chaque ligne de l’échantillon doit rester une ligne. À toi : quel geste pour quel besoin ?');
     const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quel geste pour quel besoin ?', btn: 'Vérifier', options: OPS,
       rows: [['a', 'Équipement → attraction, zone, type', 'Une cellule, trois champs'], ['b', 'Le texte avant une virgule', 'Martin, Alice → Martin'], ['c', 'Prénom + espace + nom', 'Alice Martin'], ['d', 'Retrouver la zone d’un équipement dans une autre table', 'Deux tables, une clé commune']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
     const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
@@ -59,8 +59,8 @@ const def = {
       if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis un geste pour les quatre besoins.');
       const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
       if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('d')) return x.oops('', 'Rapprocher deux tables, c’est fusionner des requêtes : une autre opération, pour plus tard.');
-      if (bad.includes('c')) return x.oops('', 'Assembler deux champs en un texte, c’est fusionner des colonnes.');
+      if (bad.includes('d')) return x.oops('', 'Rapprocher deux tables, c’est Fusionner des requêtes : une autre opération, pour plus tard.');
+      if (bad.includes('c')) return x.oops('', 'Assembler deux champs en un texte, c’est Fusionner les colonnes.');
       if (bad.includes('b')) return x.oops('', 'On ne garde qu’une partie définie du texte : c’est une extraction.');
       return x.oops('', 'Un champ réparti en plusieurs colonnes : c’est un fractionnement.');
     } });
@@ -83,11 +83,11 @@ const def = {
             return ['Accueil › Nouvelle source › Texte/CSV.', ['[data-q="tab:Accueil"]', '[data-q="cmd:newsource"]', '.menu [data-k="csv"]']];
           }
           if (b.name !== BRUT) { if (!K2.shown(x, b.name)) return K2.showTodo(x, b.name); return [`Renomme la requête ${BRUT} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']]; }
-          if (b.load !== false) { if (!K2.shown(x, BRUT)) return K2.showTodo(x, BRUT); return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']]; }
+          if (b.load !== false) { if (!K2.shown(x, BRUT)) return K2.showTodo(x, BRUT); return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']]; }
           if (!c) return [`Volet Requêtes : ⋯ à côté de ${BRUT}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, b), '.menu [data-k="ref"]']];
           if (!K2.shown(x, c.name)) return K2.showTodo(x, c.name);
           if (c.name !== COLS) return [`Renomme la référence ${COLS}.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-          if (c.load !== false) return ['Désactive aussi son chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (c.load !== false) return ['Désactive aussi son chargement : décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           return true;
         },
         tries: p => {
@@ -140,7 +140,7 @@ const def = {
     /* 2 — Compter avant de couper */
     { async run(x) {
       K2.open(x, COLS);
-      await x.pixel('Nous attendons trois éléments. Ces cellules respectent-elles toutes la même structure ?');
+      await x.pixel('On attend trois éléments. Ces cellules ont-elles toutes la même structure ?');
       await x.say('oscar', 'S001 oui. S006 en possède deux. S007 en possède quatre.');
       await x.pixel('Avant de couper, on compte. Text.Split découpe le texte à chaque barre verticale ; List.Count compte les morceaux obtenus.');
       await K2.custom(x, { q: COLS, col: 'Nb_Elements_Equipement', type: 'int', src: K2.F.nb,
@@ -164,7 +164,7 @@ const def = {
       const untrimmed = () => { const t = T(); return t ? PARTS.filter(c => t.rows.some(r => typeof r[c] === 'string' && r[c] !== r[c].trim())) : []; };
       K2.open(x, COLS);
       await x.say('oscar', 'Nous voulons pouvoir filtrer les attractions et les zones séparément.');
-      await x.pixel('On fractionne une copie, pour garder Equipement_Brut intact. Quatre colonnes : S007 a besoin d’une place pour son élément en plus.');
+      await x.pixel('On coupe une copie, pour garder Equipement_Brut intact. En quatre colonnes : S007 a un élément en plus.');
       await K2.work(x, {
         cur: COLS, edit: [COLS], ops: ['dup', 'split', 'rename', 'fmt', 'type', 'replace'],
         offOpMsg: 'Cette transformation n’est pas demandée : duplique, fractionne, renomme, puis nettoie les espaces.',
@@ -176,7 +176,7 @@ const def = {
           for (let i = 0; i < 4; i++) if (c.includes(`${CP}.${i + 1}`)) return K2.colTodo(`${CP}.${i + 1}`, PARTS[i]);
           const u = untrimmed(), multi = x.pbi.q2.multi, sel = x.pbi.q2.sel;
           if (u.length === 1) return [`Espaces dans ${u[0]} : sélectionne-la, puis Transformer › Format › Supprimer les espaces.`, [`[data-q="hd:${u[0]}"]`, '[data-q="tab:Transformer"]', '[data-q="cmd:format"]', '.menu [data-k="trim"]']];
-          if (u.length) return [`En sélection multiple, les ${u.length === 4 ? 'quatre' : u.length} colonnes extraites, puis Transformer › Format › Supprimer les espaces.`, (multi ? [] : ['[data-q="tab:Accueil"]', '[data-q="cmd:multi"]']).concat(u.filter(c => !sel.includes(c)).map(c => `[data-q="hd:${c}"]`), ['[data-q="tab:Transformer"]', '[data-q="cmd:format"]', '.menu [data-k="trim"]'])];
+          if (u.length) return [`Sélectionne les ${u.length === 4 ? 'quatre' : u.length} colonnes extraites : touche Ctrl en haut (Ctrl+clic sur ordinateur), puis leurs en-têtes. Ensuite, Transformer › Format › Supprimer les espaces.`, (multi ? [] : ['[data-q="cmd:multi"]']).concat(u.filter(c => !sel.includes(c)).map(c => `[data-q="hd:${c}"]`), ['[data-q="tab:Transformer"]', '[data-q="cmd:format"]', '.menu [data-k="trim"]'])];
           return true;
         },
         tries: p => {
@@ -214,6 +214,7 @@ const def = {
           if (p.op === 'replace') { const cl = s.cols || [s.col]; return cl.every(c => PARTS.includes(c)) && (s.to === null || s.to === undefined) ? true : x.oops('Type inventé pour S006'); }
         }
       });
+      await x.pixel('Attention : Power Query a écrit « quatre colonnes » dans l’étape. Un export avec cinq morceaux perdrait le cinquième, sans erreur. C’est pour ça qu’on garde le comptage.');
       await K2.ask(x, 'Que vaut Type_Extrait pour S006 ?', [{ t: 'null : la source ne fournit pas ce type', ok: true }, { t: 'Il faudrait y mettre Corrective', err: 'Type inventé pour S006' }]);
       await x.ok('Quatre colonnes nettoyées, huit lignes, Equipement_Brut intact. Wonder Wheel et Sky Tower gardent leurs espaces internes, S006 garde son absence, S007 son complément.');
     }, avance: EX3 },
@@ -240,7 +241,7 @@ const def = {
         check: T => { const g = id => T.rows.find(r => r.ID_Ligne === id).Prenom_Extrait; return g('S006') === 'Anne Marie' && g('S005') === 'Jean-Pierre' && g('S008') === null ? true : g('S006') === 'Anne' ? ['Anne Marie réduit à Anne'] : g('S005') === 'Dupont' ? ['Nom et prénom inversés'] : ['', 'Vérifie la formule collée.']; } });
       await K2.num(x, 'Combien de couples nom et prénom sont exploitables ?', [{ id: 'n', label: 'Couples exploitables' }], v => v.n === 7 ? true : v.n === 8 ? ['S008 interprété automatiquement'] : ['', 'Compte les lignes où Nom_Extrait n’est pas null.']);
       await x.say('oscar', 'Nous savons que Robert Nora ressemble à un nom complet. Pourquoi ne pas couper à l’espace ?');
-      await K2.ask(x, 'Que répondre à Oscar ?', [{ t: 'Ce serait une seconde règle non documentée, qui échouerait sur d’autres noms : S008 reste à confirmer', ok: true }, { t: 'Coupons à l’espace pour cette seule ligne', err: 'S008 interprété automatiquement' }]);
+      await K2.ask(x, 'Que répondre à Oscar ?', [{ t: 'Non : en règle générale, couper à l’espace casserait « Le Goff » ou « Anne Marie ». S008 reste à confirmer', ok: true }, { t: 'Coupons à l’espace pour cette seule ligne', err: 'S008 interprété automatiquement' }]);
       await x.ok('Sept couples exploitables : Le Goff, Anne Marie et Jean-Pierre gardent tous leurs caractères. S008 reste à null, sans interprétation, et Technicien_Brut est intact.');
     }, avance: EX4 },
 
@@ -248,7 +249,7 @@ const def = {
     { async run(x) {
       K2.open(x, COLS);
       await x.say('victoria', 'Pour une liste destinée aux responsables, je préférerais lire Alice Martin. Mais les champs Nom et Prénom restent utiles séparément.');
-      await x.pixel('On ajoute une colonne de présentation, sans remplacer les champs structurés. Text.Combine assemble les morceaux avec un espace, seulement quand les deux sont présents.');
+      await x.pixel('On ajoute une colonne de présentation, sans remplacer les champs structurés. Text.Combine assemble les morceaux avec un espace. Il ignore les null : sans notre test, S008 donnerait un texte vide.');
       await K2.custom(x, { q: COLS, col: 'Technicien_Affichage', type: 'text', src: K2.F.aff,
         check: T => {
           const g = id => T.rows.find(r => r.ID_Ligne === id).Technicien_Affichage;
@@ -298,12 +299,12 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('gabriel', 'Nous avons davantage de colonnes. Comment prouver que nous n’avons perdu aucun morceau d’information ?');
-      await x.pixel('Commençons par le témoin : la requête brute.');
+      await x.pixel('Commençons par la requête brute, notre point de comparaison.');
       await K2.work(x, { cur: BRUT, next: () => K2.shown(x, BRUT) ? true : K2.showTodo(x, BRUT) });
-      await K2.num(x, `État de ${BRUT}.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 8 && v.c === 5 ? true : ['Colonne source nettoyée puis présentée comme originale', 'Le témoin garde ses huit lignes et ses cinq colonnes : lis sa barre d’état.']);
+      await K2.num(x, `État de ${BRUT}.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 8 && v.c === 5 ? true : ['Colonne source nettoyée puis présentée comme originale', 'La requête brute garde ses huit lignes et ses cinq colonnes : lis sa barre d’état.']);
       await K2.prof(x, COLS, 'ID_Ligne');
       await K2.num(x, 'Profil de ID_Ligne dans la préparation.', [{ id: 'n', label: 'Nombre' }, { id: 'd', label: 'Distinct' }], v => v.n === 8 && v.d === 8 ? true : ['Contrôle limité au nombre de lignes', 'Lis Nombre et Distinct dans le profil.']);
-      await x.pixel('Reconstruisons maintenant les équipements conformes, dans une vue temporaire : si la jonction des trois morceaux redonne le texte reçu, l’extraction est cohérente.');
+      await x.pixel('Dernière preuve, dans une vue temporaire : on recolle les trois morceaux. Si on retrouve le texte reçu, rien n’a été perdu.');
       await x.formula(K2.F.recon, 'Formule · Reconstruction_OK');
       await K2.tmp(x, { src: COLS, flag: 'tmp206', kind: 'rec', ops: ['custom'],
         next: t => K2.cols(K2.T(x, t.name)).includes('Reconstruction_OK') ? true : K2.customTodo(x, 'Reconstruction_OK', 'bool'),
@@ -320,7 +321,7 @@ const def = {
           }
         } });
       await K2.prof(x, (tmps(P()).find(q => q.tmp206 === 'rec') || {}).name || COLS, 'Reconstruction_OK');
-      await K2.num(x, 'Combien d’équipements se reconstruisent à l’identique ?', [{ id: 'n', label: 'TRUE' }], v => v.n === 6 ? true : ['', 'Lis la ligne TRUE de la distribution.']);
+      await K2.num(x, 'Combien d’équipements se reconstruisent à l’identique ?', [{ id: 'n', label: 'Équipements reconstruits' }], v => v.n === 6 ? true : ['', 'Lis la ligne TRUE de la distribution.']);
       await K2.ask(x, 'S007 n’est pas reconstruit ici. Son contenu est-il perdu ?', [{ t: 'Non : Urgence est conservé dans Complement_Equipement', ok: true }, { t: 'La reconstruction prouve que tout est conservé', err: 'S007 reconstruit sans son complément puis déclaré intégralement conservé' }]);
       await K2.ask(x, 'La reconstruction certifie-t-elle que Dragon est le bon équipement ?', [{ t: 'Non : elle contrôle la transformation, pas la réalité', ok: true }, { t: 'Oui', err: 'Reconstruction assimilée à certification métier' }]);
       await x.ok('Huit lignes, huit identifiants, cinq colonnes sources intactes. Six équipements se reconstruisent ; S006 et S007 sont expliqués à part ; S008 garde son texte reçu.');
@@ -360,18 +361,16 @@ const def = {
     ['Deux séparateurs', 'Quelle différence entre le délimiteur d’un fichier et un séparateur dans une cellule ?', 'Le délimiteur définit les colonnes du fichier. Un séparateur à l’intérieur d’une cellule définit une structure supplémentaire, à traiter ensuite.'],
     ['Compter avant de couper', 'Pourquoi compter les éléments avant de fractionner ?', 'Pour anticiper les pertes et les décalages : un élément en trop ou en moins doit rester visible.'],
     ['Fractionner en colonnes', 'Que vérifier après un fractionnement en colonnes ?', 'Le nombre de lignes, inchangé, et la conservation des éléments supplémentaires.'],
-    ['Séparateur contractuel', 'Pourquoi couper Nom, Prénom à la virgule plutôt qu’aux espaces ?', 'Un séparateur explicite est plus fiable que l’apparence des mots : les noms composés gardent leurs espaces et leurs traits d’union.'],
+    ['Le bon séparateur', 'Pourquoi couper Nom, Prénom à la virgule plutôt qu’aux espaces ?', 'Un séparateur explicite est plus fiable que l’apparence des mots : les noms composés gardent leurs espaces et leurs traits d’union.'],
     ['Colonne de présentation', 'Une colonne fusionnée remplace-t-elle les champs séparés ?', 'Non. Elle sert à la présentation ; les champs séparés restent nécessaires aux contrôles.'],
-    ['Contrôle de structure', 'Que dit un contrôle de structure ?', 'Pourquoi une extraction est exploitable ou doit être revue. Il ne valide pas l’événement métier lui-même.'],
+    ['Contrôle de structure', 'Que dit un contrôle de structure ?', 'Pourquoi une extraction est exploitable ou doit être revue. Il ne valide pas l’intervention elle-même.'],
     ['Contrôle de conservation', 'Le nombre de lignes suffit-il à prouver la conservation ?', 'Non : une ligne conservée peut avoir perdu une partie de son texte. Il faut vérifier les valeurs et les exceptions.'],
-    ['Atelier isolé', 'Un support d’entraînement peut-il rester dans Power Query ?', 'Oui, sans alimenter le modèle ni modifier les données du projet principal : chargement désactivé, aucun ajout au registre.']
+    ['Atelier isolé', 'Un échantillon de test peut-il rester dans Power Query ?', 'Oui, sans alimenter le modèle ni modifier les données du projet principal : chargement désactivé, aucun ajout au registre.']
   ],
   suiteTitre: 'Lundi, 8 h 40',
   suite: [
     { bg: 'exploitation', n: 'Pixel revient au registre principal de maintenance. Une attraction apparaît sous la forme « dragon », entourée d’espaces. Un statut affiche « terminee ». Un type porte le libellé « Correctif ».' },
-    { p: 'gabriel', t: 'Ces valeurs ressemblent à celles que nous utilisons déjà. Nous pourrions toutes les remplacer par les bons libellés.' },
-    { p: 'pixel', t: 'Certaines corrections sont simples. Pour d’autres, il faut confirmer que deux mots désignent réellement la même chose.' },
-    { p: 'victoria', t: 'Demain, nous allons remettre de l’ordre dans les valeurs. Sans modifier leur sens.' }
+    { p: 'victoria', t: 'Ce matin, on remet de l’ordre dans les valeurs. Sans changer leur sens.' }
   ],
   accroche: 'Trois informations dans une cellule, des noms composés et un élément en trop : fractionner, extraire et fusionner sans rien perdre.',
   fin(P) { EX6(P); EX8(P); }

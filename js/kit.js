@@ -38,8 +38,19 @@ function board(title, intro) {
   return { el, body: $('.board', el) };
 }
 
+/* Attractions du registre (js/attr/) : avec `attr`, la planche passe par J.make (repli sur l'ancien moteur tant que l'attraction n'existe pas).
+   Champs transmis en plus : scene (décor, facultatif), rappel (définitions de la leçon), help, rest. */
+const extra = spec => { const o = {}; ['scene', 'rappel', 'help', 'rest', 'doneText', 'seq'].forEach(k => { if (spec[k] !== undefined) o[k] = spec[k]; }); return o; };
+/* Paires : la mission marque (justes, fausses) ; le moteur attend (fausses, justes) */
+const pairMark = B => { const mark = B.mark; B.mark = (ok, bad) => (ok || bad) ? mark(bad || [], ok || undefined) : mark(); B.values = B.vals; return B; };
+
 /* Association : deux réponses possibles → montagnes russes ; sinon → grande roue. Émet match.pick et match.check {values} */
 function matching(spec) {
+  if (spec.attr) {
+    const B = pairMark(window.J.make(spec.attr, { title: spec.title, intro: spec.intro, options: spec.options, rows: spec.rows.map(r => ({ id: r.id, t: r.label, sub: r.sub })), btn: spec.btn || 'Vérifier mes réponses', key: spec.key, why: spec.why, ev: 'match', ...extra(spec) }));
+    B.body = B.el.firstElementChild;
+    return B;
+  }
   if (spec.options.length === 2) {
     const B = window.J.tri({ title: spec.title, intro: spec.intro, options: spec.options, rows: spec.rows.map(r => ({ id: r.id, t: r.label, sub: r.sub })), btn: spec.btn || 'Vérifier mes réponses', key: spec.key, ev: 'match' });
     const mark = B.mark; B.mark = (ok, bad) => (ok || bad) ? mark(bad || [], ok || undefined) : mark();
@@ -50,14 +61,15 @@ function matching(spec) {
 }
 
 /* Ordre : le petit train, gare après gare. Émet order.change et order.check {order} */
-function ordering(spec) { return window.J.order(spec); }
+function ordering(spec) { return spec.attr ? window.J.make(spec.attr, { ...spec, family: 'ordre' }) : window.J.order(spec); }
 
 /* Attraction de leçon, avec sa solution (chaque choix est jugé tout de suite) et une explication par erreur.
    Tri : rows [id, texte, case, explication]. Paires : rows [id, libellé, partenaire, explication]. Ordre : items dans le bon ordre, start mélangé, why[position]. */
 async function jeu(x, spec) {
-  const T = { title: spec.title, intro: spec.intro, btn: spec.btn || 'Vérifier' };
+  const T = { title: spec.title, intro: spec.intro, btn: spec.btn || 'Vérifier', ...extra(spec) };
+  const J = window.J, A = spec.attr;
   if (spec.pairs) {
-    const B = window.J.pairs({ ...T, rows: spec.rows.map(r => ({ id: r[0], label: r[1] })), options: spec.options, key: Object.fromEntries(spec.rows.map(r => [r[0], r[2]])), why: Object.fromEntries(spec.rows.map(r => [r[0], r[3]])) });
+    const B = (A ? (s => pairMark(J.make(A, { ...s, ev: 'match', rows: s.rows.map(r => ({ id: r.id, t: r.label })) }))) : J.pairs)({ ...T, rows: spec.rows.map(r => ({ id: r[0], label: r[1] })), options: spec.options, key: Object.fromEntries(spec.rows.map(r => [r[0], r[2]])), why: Object.fromEntries(spec.rows.map(r => [r[0], r[3]])) });
     x.app(spec.app, B.el); x.todo(spec.todo);
     await x.wait({ 'match.pick': () => { B.mark(); }, 'match.check': ({ values }) => {
       if (spec.rows.some(r => !values[r[0]])) return x.oops('', spec.miss || 'Place chaque élément avant de vérifier.');
@@ -67,7 +79,7 @@ async function jeu(x, spec) {
       return x.oops('', bad[0][3]);
     } });
   } else if (spec.items) {
-    const B = window.J.order({ ...T, items: spec.items, start: spec.start, key: spec.items.map(i => i[0]), why: spec.why });
+    const B = (A ? s => J.make(A, { ...s, family: 'ordre' }) : J.order)({ ...T, items: spec.items, start: spec.start, key: spec.items.map(i => i[0]), why: spec.why });
     x.app(spec.app, B.el); x.todo(spec.todo);
     await x.wait({ 'order.change': () => {}, 'order.check': ({ order }) => {
       const k = order.findIndex((id, i) => id !== spec.items[i][0]);
@@ -75,7 +87,7 @@ async function jeu(x, spec) {
       B.flag([k]); return x.oops('', spec.why[k]);
     } });
   } else {
-    const B = window.J.tri({ ...T, options: spec.options, rows: spec.rows.map(r => ({ id: r[0], t: r[1] })), key: Object.fromEntries(spec.rows.map(r => [r[0], r[2]])), why: Object.fromEntries(spec.rows.map(r => [r[0], r[3]])), ev: 'jeu' });
+    const B = (A ? s => J.make(A, s) : J.tri)({ ...T, options: spec.options, rows: spec.rows.map(r => ({ id: r[0], t: r[1], ...(A && r[4] ? { sub: r[4] } : {}) })), key: Object.fromEntries(spec.rows.map(r => [r[0], r[2]])), why: Object.fromEntries(spec.rows.map(r => [r[0], r[3]])), ev: 'jeu' });
     x.app(spec.app, B.el); x.todo(spec.todo);
     await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
       const bad = spec.rows.filter(r => values[r[0]] !== r[2]);
@@ -132,7 +144,8 @@ const visOf = (x, id) => { for (const p of x.pbi.P.pages) { const v = p.visuals.
 /* Remet l'espace de travail sur une page, en vue Rapport, sans dialogue ouvert */
 function ready(x, pageId) {
   const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true); if (pbi.closePQ) pbi.closePQ(true); pbi.closeBackstage && pbi.closeBackstage();
-  pbi.st.view = 'report'; pbi.st.focus = null; if (pageId && pageOf(x, pageId)) pbi.P.activePage = pageId; pbi.render();
+  /* Le zoom automatique d'un guide (cible trop petite) ne doit pas suivre la personne dans l'exercice suivant */
+  pbi.st.view = 'report'; pbi.st.focus = null; pbi.st.zoom = 1; pbi.st.kmod = null; if (pageId && pageOf(x, pageId)) pbi.P.activePage = pageId; pbi.render();
 }
 const sig = f => `${f.c}:${f.agg}${f.hier ? ':H' : ''}`;
 const titleIs = (v, t) => !!(v && v.title && norm(v.title) === norm(t));
@@ -169,5 +182,13 @@ async function saveStep(x, valid, msgs = {}) {
   x.guide();
 }
 
-window.K = { menu, closeMenu, board, matching, ordering, jeu, desktop, lesson, typo, ICONS, norm, pageOf, visOf, ready, sig, titleIs, guard, saveStep };
+/* Erreur avec repli : le message relu de textes.js (trouvé par son libellé) passe avant le repli écrit dans la mission.
+   Le cœur fait l'inverse depuis le correctif du module 2 : ici, le repli ne sert que si le libellé est inconnu. */
+function err(x, label, fallback) {
+  const n = label ? norm(label) : '';
+  const known = !!n && (x.errs || []).some(e => { const k = norm(e[0]); return k === n || k.startsWith(n) || k.includes(n); });
+  return x.oops(label, known ? undefined : fallback);
+}
+
+window.K = { menu, closeMenu, board, matching, ordering, jeu, desktop, lesson, typo, ICONS, norm, pageOf, visOf, ready, sig, titleIs, guard, saveStep, err };
 })();

@@ -114,8 +114,7 @@ const def = {
     { p: 'victoria', t: 'Je veux aussi savoir quels jours nos attractions sont les plus sollicitées. Cela nous aidera à préparer les prochaines semaines.' },
     { p: 'lola', t: 'Je vais demander au service Data de nous préparer des graphiques.' },
     { clear: 1, bg: 'bureau', mail: { de: 'oscar', a: 'Direction Data', heure: '10:32', objet: 'Statistiques des attractions', corps: ['Bonjour, voici les statistiques quotidiennes de nos quatre attractions pour les cinq premiers jours de juin.', 'Le registre contient 50 passages validés. Attention : ce ne sont pas 50 visiteurs différents, une même personne peut faire plusieurs attractions.', 'Peux-tu construire des graphiques pour Victoria et Lola ? Merci ! Oscar'], pj: { nom: FILE, type: 'csv', info: 'UTF-8, séparateur point-virgule' } } },
-    { p: 'pixel', t: 'Attends… notre registre indique 27 entrées, et Oscar annonce 50 passages. C’est une erreur ?' },
-    { p: 'pixel', t: 'Bien sûr que non ! Une famille entre une fois dans le parc, puis monte dans Dragon et dans Pirates. Une entrée, plusieurs passages.' },
+    { p: 'pixel', t: '27 entrées mais 50 passages ? Normal : une famille entre une fois, puis enchaîne plusieurs attractions.' },
     { btn: 'Récupérer les données d’Oscar' }
   ],
   leconTitre: 'Comprendre les graphiques',
@@ -175,7 +174,6 @@ const def = {
     };
     $$('[data-g] button', card).forEach(b => b.addEventListener('click', () => PBQ.act('lab.' + b.parentElement.dataset.g, b.dataset.v)));
     const quiet = { 'lab.r': m => { drawR(m); }, 'lab.l': m => { drawL(m); }, 'lab.z': m => { drawZ(m); } };
-    await x.pixel('Une famille entre une seule fois dans le parc. Elle monte ensuite dans Dragon, dans Pirates et dans Wonder Wheel.');
     await x.pixel('Une entrée, trois passages. Avant tout graphique, demande-toi ce que représente une ligne : c’est la granularité.');
     await x.pixel('La table des attractions ne contient aucun identifiant de visiteur. Elle ne dira jamais combien de personnes différentes sont venues.');
     show(2); drawR('t');
@@ -189,7 +187,7 @@ const def = {
     await x.ok('Les barres classent bien des noms longs. Les colonnes conviennent aussi, surtout pour une suite de dates.');
     show(3);
     await x.pixel('L’axe X est horizontal, l’axe Y vertical. Entre barres et colonnes, les catégories et les valeurs échangent leur axe.');
-    await x.pixel('Dans Power BI, les zones du visuel suivent ce changement : les catégories vont sur l’axe Y d’un graphique à barres, sur l’axe X d’un histogramme.');
+    await x.pixel('Attention au vocabulaire : dans Power BI, un graphique en colonnes s’appelle un « histogramme ». Les catégories vont sur l’axe Y des barres, sur l’axe X d’un histogramme.');
     show(4); drawL('0');
     await x.pixel('Une légende répartit les valeurs en plusieurs séries, selon les catégories d’un champ.');
     x.todo('Ajoute la légende Attraction.');
@@ -197,6 +195,7 @@ const def = {
     await x.wait({ ...quiet, 'lab.l': m => { drawL(m); if (m === '1') return true; } });
     x.untarget();
     await x.ok('Deux séries, une par attraction. La légende n’ajoute ni table ni mesure : elle découpe les mêmes valeurs.');
+    await x.pixel('Avec une légende, les séries se mettent côte à côte (histogramme groupé) ou l’une sur l’autre (histogramme empilé).');
     show(5); drawZ('0');
     await x.say('lola', 'Si Dragon est un peu devant Pirates, peut-on changer l’échelle pour rendre l’écart plus spectaculaire ?');
     await x.pixel('Ce serait trompeur. Regarde plutôt.');
@@ -213,7 +212,7 @@ const def = {
       K.ready(x, 'page_001');
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('oscar', 'Cette fois-ci, les données sont déjà bien structurées. Tu devrais pouvoir les intégrer rapidement.');
-      await x.pixel('Importer un CSV, contrôler ses types : tu sais faire. Je te laisse réutiliser ces gestes sans te guider à chaque clic.');
+      await x.pixel('Importer un CSV, contrôler ses types : tu sais faire. Je te laisse réutiliser ces gestes sans te guider à chaque geste.');
       let stage = 'get', csv = null, q = null;
       const audited = new Set();
       const colT = n => { if (!q) return null; const c = PBI.evalQuery(q).cols.find(c => c.n === n); return c ? c.t : null; };
@@ -261,13 +260,13 @@ const def = {
         connector: c => {
           if (!c) return x.oops('', 'Sélectionne d’abord un connecteur.');
           if (c === 'csv') { pbi.filePicker(FILES); later(); return; }
-          return x.oops(c === 'excel' ? 'Connecteur Excel sélectionné' : '', 'Ce connecteur ne lit pas les fichiers texte.');
+          return K.err(x, c === 'excel' ? 'Connecteur Excel sélectionné' : '', 'Ce connecteur ne lit pas les fichiers texte.');
         },
         'file.pick': () => {},
         'file.open': id => {
           if (!id) return x.oops('', 'Sélectionne d’abord un fichier.');
           const f = FILES.find(f => f.id === id);
-          if (f.err || f.fb) return x.oops(f.err || '', f.fb);
+          if (f.err || f.fb) return K.err(x, f.err || '', f.fb);
           csv = pbi.csvDialog({ file: FILE, text: CSV, enc: 1252, delim: ',' }); stage = 'csv'; later();
         },
         'dialog.cancel': () => { later(); },
@@ -275,7 +274,7 @@ const def = {
         'csv.load': ({ st }) => {
           if (st.delim !== ';') return x.oops('Mauvais délimiteur');
           if (st.enc !== 65001) return x.oops('Mauvais encodage');
-          return x.oops('', 'Oscar a été clair : contrôle les types avant de charger. Choisis Transformer les données.');
+          return x.oops('', 'Avant de charger, on contrôle les types : choisis Transformer les données.');
         },
         'csv.transform': () => {
           if (csv.delim !== ';') return x.oops('Mauvais délimiteur');
@@ -289,7 +288,7 @@ const def = {
         'pq.col': ({ col, query }) => { if (q && query === q.name) audited.add(col); later(); },
         'pq.step': () => {}, 'pq.steps': () => {}, 'pq.err': () => {},
         'pq.typeTry': ({ col, type, query }) => {
-          if (!q || query !== q.name) return x.oops(query === 'Frequentation_Wonderland' ? 'Remplacement du registre des entrées' : '', 'Les deux tables existantes sont déjà auditées : ne modifie que Frequentation_Attractions.');
+          if (!q || query !== q.name) return K.err(x, query === 'Frequentation_Wonderland' ? 'Remplacement du registre des entrées' : '', 'Les deux tables existantes sont déjà auditées : ne modifie que Frequentation_Attractions.');
           const w = WANT[col];
           if (type === w) return;
           if (col === 'Passages' && type === 'text') return x.oops('Passages en Texte');
@@ -307,7 +306,7 @@ const def = {
           if (audited.size < 5) return x.oops('', `Contrôle d’abord les cinq colonnes (${audited.size}/5).`);
           if (colT('Passages') === 'text') return x.oops('Passages en Texte');
           if (colT('Date_Passage') === 'text') return x.oops('Date_Passage en Texte');
-          if (!typesOk()) return x.oops('', 'Un type ne correspond pas encore au dictionnaire des données.');
+          if (!typesOk()) return x.oops('', 'Un type n’est pas encore bon : Date_Passage en Date, Passages en Nombre entier.');
           importAttractions(P(), q); pbi.applyPQ(); pbi.closePQ(); pbi.loading('Chargement de Frequentation_Attractions dans le modèle…', 20);
           return true;
         }
@@ -345,7 +344,7 @@ const def = {
         { t: 'Il manque 30 lignes dans l’importation', msg: 'Rien ne manque : la colonne Passages donne la quantité de chaque ligne.' }
       ]);
       K.ready(x, 'page_001');
-      await x.ok('Trois sources, trois tables, aucune relation. Un nouveau bâtiment s’illumine sur la carte de Wonderland.');
+      await x.ok('Trois sources, trois tables, aucune relation.');
     }, avance: P => { importAttractions(P); P.dirty = true; } },
 
     /* 2 — Quel graphique choisir ? */
@@ -355,8 +354,8 @@ const def = {
       await x.say('lola', 'Je veux comparer les attractions, suivre leur fréquentation jour après jour, et comprendre comment elles composent chaque journée.');
       await x.say('lola', 'Quel type de graphique pour chacune de ces questions ?');
       const B = K.matching({ key: () => W,
-        title: 'Laboratoire · Choix des visualisations', intro: 'Chaque question de Lola monte dans la nacelle du visuel le plus adapté.', placeholder: 'Choisir un visuel', btn: 'Présenter mes choix', plain: true,
-        options: [['card', 'Carte'], ['table', 'Tableau'], ['bar', 'Barres horizontales'], ['column', 'Colonnes simples'], ['stacked', 'Colonnes empilées'], ['stacked100', 'Colonnes empilées 100 %'], ['pie', 'Secteurs']],
+        title: 'Quel graphique pour chaque question ?', placeholder: 'Choisir un visuel', btn: 'Présenter mes choix', plain: true,
+        options: [['card', 'Carte'], ['table', 'Tableau'], ['bar', 'Barres groupées'], ['column', 'Histogramme groupé'], ['stacked', 'Histogramme empilé'], ['stacked100', 'Histogramme empilé 100 %'], ['pie', 'Secteurs']],
         rows: [{ id: 'q1', label: 'Classer les attractions par nombre de passages' }, { id: 'q2', label: 'Comparer les passages des cinq journées successives' }, { id: 'q3', label: 'Observer le total quotidien et sa composition par attraction' }]
       });
       x.app('choix', B.el);
@@ -380,10 +379,10 @@ const def = {
           const bad = ks.filter(k => values[k] !== W[k]);
           B.mark(ks.filter(k => !bad.includes(k)), bad);
           if (!bad.length) { B.lock(); return true; }
-          return x.oops((ERR[bad[0]] || {})[values[bad[0]]] || '', FB[bad[0]]);
+          return K.err(x, (ERR[bad[0]] || {})[values[bad[0]]] || '', FB[bad[0]]);
         }
       });
-      await x.ok('Barres pour classer, colonnes pour suivre les jours, colonnes empilées pour la composition.');
+      await x.ok('Barres pour classer, histogramme pour suivre les jours, histogramme empilé pour voir qui compose chaque journée.');
       await x.pixel('C’est le cahier des charges de Wonderland. D’autres choix existent : une courbe, par exemple, suit très bien une évolution dans le temps.');
       x.app('pbi');
       await x.pixel('Ces graphiques auront leur propre page. Les cartes et les tableaux restent où ils sont.');
@@ -403,7 +402,7 @@ const def = {
           if (c === 'newpage') { if (p3()) return x.oops('', 'Une seule nouvelle page suffit.'); const p = pbi.newPage(); p.id = 'page_003'; p.slots = clone(SLOTS3); P().activePage = 'page_003'; pbi.render(); later(); return; }
           return base.cmd(c);
         },
-        'page.del': id => id === 'page_003' ? x.oops('', 'Garde la nouvelle page : renomme-la plutôt.') : x.oops(id === 'page_002' ? 'Suppression de Détail des ventes' : 'Remplacement des quatre cartes', 'Garde cette page.'),
+        'page.del': id => id === 'page_003' ? x.oops('', 'Garde la nouvelle page : renomme-la plutôt.') : K.err(x, id === 'page_002' ? 'Suppression de Détail des ventes' : 'Remplacement des quatre cartes', 'Garde cette page.'),
         'page.renameStart': id => id !== 'page_003' ? x.oops('', 'Garde le nom de cette page : renomme seulement la nouvelle.') : undefined,
         'page.rename': ({ id, name }) => {
           if (id !== 'page_003') return x.oops('', 'Garde le nom de cette page.');
@@ -411,7 +410,7 @@ const def = {
           later();
         },
         page: () => { later(); },
-        'viz.create': () => P().activePage === 'page_001' ? x.oops('Remplacement des quatre cartes') : x.oops(p3() && K.norm(p3().name) !== K.norm('Attractions') ? 'Création d’une nouvelle page nommée Page 3' : '', 'Les graphiques viendront juste après : nomme d’abord la page.'),
+        'viz.create': () => P().activePage === 'page_001' ? x.oops('Remplacement des quatre cartes') : K.err(x, p3() && K.norm(p3().name) !== K.norm('Attractions') ? 'Création d’une nouvelle page nommée Page 3' : '', 'Les graphiques viendront juste après : nomme d’abord la page.'),
         'vis.delete': p => OLD.slice(0, 4).includes(p.vis) ? x.oops('Remplacement des quatre cartes') : x.oops('', 'Garde ce visuel : il fait partie du rapport.')
       }));
       x.guide();
@@ -423,7 +422,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       K.ready(x, 'page_003'); pbi.st.xsel = null; pbi.st.selVis = null; pbi.render();
       await x.say('lola', 'Commençons par identifier notre attraction la plus fréquentée. Je veux comprendre le classement en un seul regard.');
-      await x.pixel('Un graphique à barres groupées fera l’affaire. Avec une seule série, chaque attraction aura sa barre.');
+      await x.pixel('On prend le graphique à barres groupées. Avec une seule série, ça donne simplement une barre par attraction.');
       const want = { Dragon: 18, Pirates: 14, 'Wonder Wheel': 10, 'Sky Tower': 8 };
       const ok = () => {
         const v = tempChart(x); if (!v || v.type !== 'bar') return false;
@@ -484,7 +483,7 @@ const def = {
       }));
       x.guide();
       const v = tempChart(x); v.id = 'vis_107_attraction_bars'; v.temp = false; Object.assign(v, geo(SLOTS3[0])); pbi.st.selVis = null; pbi.st.xsel = null; pbi.render();
-      await x.ok('Dragon 18, Pirates 14, Wonder Wheel 10, Sky Tower 8 : les 50 passages d’Oscar. Pour l’instant, l’ordre ne dit rien du classement.');
+      await x.ok('Dragon 18, Pirates 14, Wonder Wheel 10, Sky Tower 8 : les 50 passages d’Oscar. Power BI a déjà trié les barres, de la plus longue à la plus courte.');
     }, avance: P => addBars(P, 1) },
 
     /* 4 — Un classement lisible et honnête */
@@ -493,13 +492,29 @@ const def = {
       K.ready(x, 'page_003'); pbi.st.xsel = null;
       const v = K.visOf(x, 'vis_107_attraction_bars');
       pbi.st.selVis = v.id; pbi.st.pane = 'Visualisations'; pbi.st.vzTab = 'format'; pbi.render();
-      await x.say('victoria', 'Je vois les quatre attractions, mais j’aimerais que la plus fréquentée apparaisse en premier.');
-      await x.say('victoria', 'Et je ne veux pas devoir survoler chaque barre pour lire les chiffres.');
-      await x.pixel('Réglons le tri, les étiquettes, les décimales, la couleur et le titre de l’axe.');
+      await x.say('lola', 'Pour mes affiches, j’aimerais retrouver une attraction par son nom.');
+      const alpha = () => !!v.sort && v.sort.by === 'axis' && v.sort.dir === 'asc';
+      x.todo('Trie l’axe sur Attraction, croissant : menu ⋯ › Trier l’axe.'); x.guide(menuG(x, v, ['.vbar .vmore', '.menu [data-k="s:axis:asc"]']));
+      if (!alpha()) await x.wait(K.guard(x, OLD, {
+        page: () => {}, pane: () => {}, canvas: () => {}, visual: () => { x.guide(menuG(x, v, ['.vbar .vmore', '.menu [data-k="s:axis:asc"]'])); },
+        'vis.sort': p => { if (p.vis !== v.id) return; if (!(p.by === 'axis' && p.dir === 'asc')) return x.oops('', 'Lola veut l’ordre alphabétique : Attraction, croissant.'); },
+        'viz.fmt': p => OLD.includes(p.vis) ? noTouch(x) : undefined,
+        'well.add': p => p.vis === v.id ? x.oops('', 'Les champs sont prêts : change seulement le tri.') : undefined,
+        'well.agg': p => p.vis === v.id ? x.oops('', 'Garde la Somme de Passages.') : undefined,
+        'well.remove': p => p.vis === v.id ? x.oops('', 'Garde les deux champs du graphique.') : undefined,
+        'viz.type': p => p.vis === v.id || OLD.includes(p.vis) ? x.oops('', 'Garde le graphique à barres groupées.') : undefined,
+        'viz.create': () => x.oops('', 'Améliore le graphique existant, sans en créer un autre.'),
+        'vis.delete': p => p.vis === v.id || OLD.includes(p.vis) ? x.oops('', 'Garde ce visuel : il fait partie du rapport.') : undefined,
+        'viz.change': () => alpha() ? true : undefined
+      }));
+      x.guide();
+      await x.ok('Dragon, Pirates, Sky Tower, Wonder Wheel : l’ordre de l’alphabet.');
+      await x.say('victoria', 'Pour la direction, je préfère le classement. Et je ne veux pas survoler chaque barre pour lire les chiffres.');
+      await x.pixel('Même menu, autre tri. Puis les étiquettes, les décimales, la couleur et le titre de l’axe.');
       const G = CHARTE.Dragon;
       const col = () => ((v.fmt.colors || {})['Somme de Passages'] || '').toLowerCase();
       const STEPS = [
-        [() => !!v.sort && v.sort.by === 'value' && v.sort.dir === 'desc', 'Trie l’axe sur Somme de Passages, par ordre décroissant : menu ⋯ du visuel.', () => menuG(x, v, ['.vbar .vmore', '.menu [data-k="s:value:desc"]'])],
+        [() => !!v.sort && v.sort.by === 'value' && v.sort.dir === 'desc', 'Remets le tri sur Somme de Passages, décroissant.', () => menuG(x, v, ['.vbar .vmore', '.menu [data-k="s:value:desc"]'])],
         [() => !!v.fmt.labels, 'Dans Format, active les étiquettes de données.', () => fmtG(x, v, '[data-a="fmttog:labels"]')],
         [() => v.fmt.dec === 0, 'Règle les décimales sur 0.', () => fmtG(x, v, ['[data-a="fmtsel:dec"]', '.menu [data-k="0"]'])],
         [() => col() === G, 'Colore les barres en Or Wonderland.', () => fmtG(x, v, ['[data-a="fmtcol:Somme de Passages"]', `.menu [data-c="${G}"]`])],
@@ -525,7 +540,7 @@ const def = {
           if (p.vis !== v.id) return;
           if (p.key === 'labels' && !p.value) return x.oops('Étiquettes désactivées');
           if (p.key === 'zero' && p.value === false) return x.oops('Axe numérique commençant à 7');
-          if (p.key === 'dec' && p.value !== 0) return x.oops(p.value === 2 ? 'Deux décimales affichées' : '', 'Les passages sont des quantités entières : 0 décimale.');
+          if (p.key === 'dec' && p.value !== 0) return K.err(x, p.value === 2 ? 'Deux décimales affichées' : '', 'Les passages sont des quantités entières : 0 décimale.');
           if (p.key === 'units' && p.value !== 'none') return x.oops('', 'Garde les nombres exacts : aucune unité d’affichage.');
           if ((p.key === 'title' || p.key === 'axisTitle') && /visiteur|unique|personne/i.test(p.value || '')) return x.oops('Titre Nombre de visiteurs uniques');
           if (p.key === 'title' && !K.titleIs({ title: p.value }, 'Passages par attraction')) return x.oops('', 'Garde le titre « Passages par attraction ».');
@@ -541,7 +556,7 @@ const def = {
         'viz.change': () => { if (ok()) return true; next(); }
       }));
       x.guide(); pbi.st.selVis = null; pbi.st.xsel = null; pbi.render();
-      await x.ok('Dragon passe en tête avec 18 passages, puis Pirates, Wonder Wheel et Sky Tower. L’axe part de zéro : les longueurs restent honnêtes.');
+      await x.ok('Dragon en tête avec 18 passages, puis Pirates, Wonder Wheel et Sky Tower. L’axe part de zéro : les longueurs restent honnêtes.');
     }, avance: P => addBars(P, 2) },
 
     /* 5 — Une fréquentation qui évolue */
@@ -565,7 +580,7 @@ const def = {
         if (v.type !== 'column') { x.todo('Transforme ce visuel en histogramme groupé.'); x.guide(selG(x, v, '[data-a="vtype:column"]')); return; }
         if (!v.f.axis.length) { x.todo('Place Date_Passage sur l’axe X.'); x.guide(champsG(x, v, ['[data-a="well:axis"]', `.menu [data-k="${A}|Date_Passage"]`])); return; }
         if (!v.f.values.length) { x.todo('Place Passages sur l’axe Y.'); x.guide(champsG(x, v, ['[data-a="well:values"]', `.menu [data-k="${A}|Passages"]`])); return; }
-        if (v.f.axis[0].hier) { x.todo('Une seule colonne pour 2026 : choisis Date_Passage elle-même, pas sa hiérarchie.'); x.guide(champsG(x, v, ['[data-a="chip:axis|0"]', '.menu [data-k="raw"]'])); return; }
+        if (v.f.axis[0].hier) { x.todo('Tout tient dans une colonne « 2026 » : choisis Date_Passage elle-même, pas sa hiérarchie.'); x.guide(champsG(x, v, ['[data-a="chip:axis|0"]', '.menu [data-k="raw"]'])); return; }
         if (v.f.values[0].agg !== 'sum') { x.todo('Choisis la Somme de Passages.'); x.guide(champsG(x, v, ['[data-a="chip:values|0"]', '.menu [data-k="agg:sum"]'])); return; }
         if (v.sort && (v.sort.by !== 'axis' || v.sort.dir !== 'asc')) { x.todo('Remets les dates dans l’ordre chronologique.'); x.guide(menuG(x, v, ['.vbar .vmore', '.menu [data-k="s:axis:asc"]'])); return; }
         x.todo('Nomme le graphique « Passages quotidiens dans les attractions ».'); x.guide(fmtG(x, v, '[data-f="title"]'));
@@ -585,7 +600,7 @@ const def = {
         'well.add': p => {
           if (!mine(p.vis)) return noTouch(x);
           const f = p.field;
-          if (f.t !== A) return x.oops(f.t === 'tbl_frequentation' ? 'Utilisation de la table des portiques' : '', 'Les passages viennent de Frequentation_Attractions.');
+          if (f.t !== A) return K.err(x, f.t === 'tbl_frequentation' ? 'Utilisation de la table des portiques' : '', 'Les passages viennent de Frequentation_Attractions.');
           if (p.well === 'legend') return x.oops('', 'Laisse la légende vide : une seule série suffit.');
           if (p.well === 'axis' && f.c === 'Attraction') return x.oops('Attraction sur l’axe X');
           if (p.well === 'axis' && f.c !== 'Date_Passage') return x.oops('', 'Les journées viennent de Date_Passage.');
@@ -631,7 +646,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       K.ready(x, 'page_003'); pbi.st.xsel = null; pbi.st.selVis = null; pbi.render();
       await x.say('lola', 'Le 5 juin a été notre journée la plus fréquentée. Mais quelles attractions ont contribué à ces quinze passages ?');
-      await x.pixel('Ajoutons une dimension au graphique grâce à la légende. On commence par un essai en colonnes groupées.');
+      await x.pixel('Ajoutons les attractions avec la légende. D’abord un essai en histogramme groupé.');
       const KEEP = OLD.concat('vis_107_attraction_bars', 'vis_107_daily_columns');
       const legOk = v => v.f.legend.length === 1 && isF(v.f.legend[0], 'Attraction', 'none');
       const baseOk = v => v.f.axis.length === 1 && isF(v.f.axis[0], 'Date_Passage', 'none') && !v.f.axis[0].hier && v.f.values.length === 1 && isF(v.f.values[0], 'Passages', 'sum');
@@ -671,7 +686,7 @@ const def = {
         'viz.type': p => {
           if (KEEP.includes(p.vis)) return noTouch(x);
           if (p.type === 'stacked100') return x.oops('Colonnes 100 % empilées');
-          if (phase === 1 && p.type !== 'column') { const v = tempChart(x); if (v && !legOk(v) && p.type === 'stacked') return x.oops('Légende vide'); return x.oops('', 'D’abord l’essai en colonnes groupées, avec la légende.'); }
+          if (phase === 1 && p.type !== 'column') { const v = tempChart(x); if (v && !legOk(v) && p.type === 'stacked') return x.oops('Légende vide'); return x.oops('', 'D’abord l’essai en histogramme groupé, avec la légende.'); }
           if (phase === 2 && p.type !== 'stacked') return x.oops('', 'Il faut maintenant un histogramme empilé.');
           if (phase === 2) { const v = tempChart(x); if (v && !legOk(v)) return x.oops('Légende vide'); }
         },
@@ -717,10 +732,10 @@ const def = {
       const bars = K.visOf(x, 'vis_107_attraction_bars'), cols = K.visOf(x, 'vis_107_daily_columns'), stk = K.visOf(x, 'vis_107_daily_stacked');
       await x.say('victoria', 'Les informations sont là, mais je voudrais un rapport plus professionnel.');
       await x.say('victoria', 'Des titres clairs, et des couleurs qui permettent de reconnaître les attractions au premier coup d’œil.');
-      await x.pixel('Un graphique doit être agréable à lire, mais sa mise en forme sert d’abord la compréhension. Voici la charte des attractions.');
+      await x.pixel('Voici la charte : une couleur par attraction, la même partout.');
       const card = K.lesson('Charte graphique · Attractions', 'Une attraction, une couleur', `<div class="charte">${ORDER.map(a => `<div><i style="background:${CHARTE[a]}"></i><b>${esc(a)}</b><span>${esc(NAME[CHARTE[a]])}</span><small>${CHARTE[a].toUpperCase()}</small></div>`).join('')}</div><p class="lc-note">${esc(fr('Ces couleurs serviront dans tous les rapports sur les attractions. La couleur ne suffit pas : les noms, la légende et les info-bulles restent indispensables.'))}</p>`);
       x.app('charte', card);
-      await x.pixel('Dragon garde l’or de Wonderland, comme dans le classement. Chaque attraction aura la même couleur partout.');
+      await x.pixel('Dragon garde l’or du classement.');
       x.app('pbi');
       const SER = ['Dragon', 'Pirates', 'Sky Tower', 'Wonder Wheel'];   // ordre des séries dans le graphique
       const eff = (all, s) => ((all || {})[s] || PBI.PAL[SER.indexOf(s) % PBI.PAL.length]).toLowerCase();
@@ -733,7 +748,7 @@ const def = {
         [() => stk.fmt.dec === 0, () => 'Histogramme empilé : règle les décimales sur 0.', () => fmtG(x, stk, ['[data-a="fmtsel:dec"]', '.menu [data-k="0"]'])],
         [() => !!cols.fmt.labels, () => 'Histogramme quotidien : active les étiquettes de données.', () => fmtG(x, cols, '[data-a="fmttog:labels"]')],
         [() => cols.fmt.dec === 0, () => 'Histogramme quotidien : règle les décimales sur 0.', () => fmtG(x, cols, ['[data-a="fmtsel:dec"]', '.menu [data-k="0"]'])],
-        [() => tipOk, () => 'Dernière vérification : touche le segment Dragon de la colonne du 05/06 pour lire son info-bulle.', () => `[data-a="seg:${stk.id}|4|0"]`]
+        [() => tipOk, () => 'Touche la part Dragon du 05/06 pour lire son info-bulle.', () => `[data-a="seg:${stk.id}|4|0"]`]
       ];
       const ok = () => STEPS.every(s => s[0]()) && !!bars.fmt.labels && bars.fmt.dec === 0 && ((bars.fmt.colors || {})['Somme de Passages'] || '').toLowerCase() === CHARTE.Dragon
         && [bars, cols, stk].every(v => v.fmt.zero !== false && (v.fmt.units || 'none') === 'none' && K.titleIs(v, TITLES[v.id])) && stk.fmt.legend !== false && !stk.fmt.labels;
@@ -768,7 +783,7 @@ const def = {
             if (c !== CHARTE[s]) return x.oops('', `Dans la charte, ${s} est en ${NAME[CHARTE[s]]}.`);
             return;
           }
-          if (p.key === 'legend' && p.value === false) return x.oops(v === stk ? 'Légende désactivée dans le graphique empilé' : '', 'Garde la légende.');
+          if (p.key === 'legend' && p.value === false) return K.err(x, v === stk ? 'Légende désactivée dans le graphique empilé' : '', 'Garde la légende.');
           if (p.key === 'labels' && p.value && v === stk) return x.oops('Étiquettes de toutes les séries superposées');
           if (p.key === 'labels' && !p.value && v !== stk) return x.oops('', 'Garde les étiquettes : elles donnent les valeurs exactes.');
           if (p.key === 'totals' && !p.value) return x.oops('', 'Garde les étiquettes de total : elles donnent le volume de chaque journée.');
@@ -782,7 +797,7 @@ const def = {
           if (p.vis !== stk.id || p.clear) return;
           if (p.cat === '2026-06-05' && p.series === 'Dragon') { tipOk = true; return; }
           if (p.cat === '2026-06-05' && p.series === 'Pirates') return x.oops('Info-bulle associée à Pirates au lieu de Dragon');
-          if (STEPS.slice(0, -1).every(s => s[0]())) return x.oops('', 'Cherche la colonne du 05/06, puis son segment Dragon, tout en bas.');
+          if (STEPS.slice(0, -1).every(s => s[0]())) return x.oops('', 'Cherche la colonne du 05/06, puis sa part Dragon, tout en bas.');
         },
         'viz.change': () => { if (ok()) return true; next(); }
       }));
@@ -792,7 +807,7 @@ const def = {
         { t: '15 passages', msg: '15, c’est le total de la journée, toutes attractions confondues.' },
         { t: '18 passages', msg: '18, c’est le total de Dragon sur les cinq jours.' }
       ]);
-      await x.ok('Une charte cohérente, des axes à zéro, des totaux lisibles. Et les info-bulles donnent le détail de chaque segment.');
+      await x.ok('Une charte cohérente, des axes à zéro, des totaux lisibles. Et les info-bulles donnent le détail de chaque part.');
     }, avance: P => { addColumns(P, 2); addStacked(P, 2); } },
 
     /* 8 — Cinquante visiteurs ? */
@@ -802,7 +817,7 @@ const def = {
       const KEEP10 = OLD.concat(NEW);
       await x.say('victoria', 'Notre parc a donc accueilli cinquante visiteurs pendant les cinq premiers jours de juin !');
       await x.pixel('Attention ! Notre registre des entrées contient 27 enregistrements. Les 50 passages dans les attractions sont un autre indicateur.');
-      await x.pixel('Corrigeons cette interprétation avant la réunion. Mais d’abord, la copie d’entraînement du graphique par attraction affiche un résultat étrange.');
+      await x.pixel('On corrige ça juste après. D’abord, un souci : la copie d’entraînement du classement affiche 5 partout.');
       if (!P().pages.some(p => p.id === 'page_lab')) P().pages.push({ id: 'page_lab', name: 'Laboratoire', temp: true, filters: [], visuals: [
         { id: 'vis_lab_bars', type: 'bar', x: 2, y: 4, w: 96, h: 92, f: { values: [fa('Passages', 'count')], axis: [fa('Attraction', 'none')], legend: [], cols: [] }, title: 'Copie d’entraînement : passages par attraction', fmt: { labels: true, dec: 0 }, temp: true }] });
       P().activePage = 'page_lab'; pbi.st.selVis = null; pbi.render();
@@ -837,7 +852,7 @@ const def = {
       const B = K.matching({ key: () => W,
         title: 'Quatre chiffres, quatre significations', intro: 'Chaque indicateur du rapport monte dans la nacelle de sa valeur.', placeholder: 'Choisir', btn: 'Vérifier', plain: true,
         options: [['20', '20'], ['27', '27'], ['40', '40'], ['50', '50']],
-        rows: [{ id: 'lv', label: 'Lignes de vente', sub: 'Enregistrements commerciaux' }, { id: 'bv', label: 'Billets vendus', sub: 'Somme des quantités vendues' }, { id: 'ee', label: 'Entrées enregistrées', sub: 'Premières admissions validées' }, { id: 'pa', label: 'Passages dans les attractions', sub: 'Somme des utilisations d’attractions' }]
+        rows: [{ id: 'lv', label: 'Lignes de vente', sub: 'Une ligne par vente' }, { id: 'bv', label: 'Billets vendus', sub: 'Toutes les quantités additionnées' }, { id: 'ee', label: 'Entrées enregistrées', sub: 'Billets scannés aux portiques' }, { id: 'pa', label: 'Passages dans les attractions', sub: 'Tours dans les attractions' }]
       });
       x.app('quatre', B.el);
       x.todo('Fais monter chaque indicateur dans la nacelle de sa valeur.');
@@ -868,7 +883,7 @@ const def = {
         check: ({ top, topn, low, lown }) => {
           if (!top || topn === null || !low || lown === null) return ['', 'Renseigne les quatre réponses.'];
           if (n(top) !== 'dragon') return ['', 'Relis le haut du classement.'];
-          if (topn === 5 && pbi.st.xsel) return ['', 'Une sélection filtre encore la page : touche un espace vide du canevas pour retrouver les totaux.'];
+          if (topn === 5 && pbi.st.xsel) return ['', 'La part touchée tout à l’heure est encore sélectionnée : touche un espace vide pour tout réafficher.'];
           if (topn !== 18) return ['', 'Relis la barre de Dragon.'];
           if (n(low) !== 'skytower') return ['', 'Relis le bas du classement.'];
           if (lown !== 8) return ['', 'Relis la barre de Sky Tower.'];
@@ -911,12 +926,12 @@ const def = {
       const nextS = () => {
         if (P().pages.some(p => p.id === 'page_lab')) { x.todo('Ferme le laboratoire : supprime la page Laboratoire depuis son onglet.'); x.guide(P().activePage !== 'page_lab' ? '[data-a="ptab:page_lab"]' : ['[data-a="ptab:page_lab"]', '.menu [data-k="del"]']); return; }
         if (P().activePage !== 'page_003') { x.todo('Reviens sur la page Attractions.'); x.guide('[data-a="ptab:page_003"]'); return; }
-        if (pbi.st.xsel) { x.todo('Une sélection filtre encore la page : touche un espace vide du canevas pour l’effacer.'); x.guide('[data-a="canvas"]'); return; }
+        if (pbi.st.xsel) { x.todo('La part touchée tout à l’heure est encore sélectionnée : touche un espace vide pour tout réafficher.'); x.guide('[data-a="canvas"]'); return; }
         x.todo('Dix visuels, trois pages : enregistre Wonderland_Pilotage.'); x.guide('.pbi-save');
       };
       nextS();
       const laterS = () => { setTimeout(nextS, 0); };
-      const save = () => { pbi.closeBackstage(); const e = valid(); if (e) return x.oops(e[0] || '', e[1]); P().dirty = false; P().saved = true; pbi.render(); return true; };
+      const save = () => { pbi.closeBackstage(); const e = valid(); if (e) return K.err(x, e[0] || '', e[1]); P().dirty = false; P().saved = true; pbi.render(); return true; };
       await x.wait(K.guard(x, KEEP10, {
         page: laterS, canvas: laterS, pane: laterS, visual: laterS, 'chart.point': laterS,
         'page.del': id => {
@@ -951,22 +966,19 @@ const def = {
   ],
   recompense: { titre: 'Les chiffres prennent vie !', sous: 'Tu sais désormais transformer des données en visualisations pertinentes.', badge: 'b107', badgeNom: 'Architecte des graphiques', objet: 'dragon' },
   fiches: [
-    ['Choix du graphique', 'Quel graphique utiliser pour classer des catégories aux noms longs ?', 'Un graphique à barres horizontales : les noms se lisent sur l’axe Y, et les longueurs se comparent d’un coup d’œil.'],
+    ['Choix du graphique', 'Quel graphique utiliser pour classer des catégories aux noms longs ?', 'Un graphique à barres groupées : les noms se lisent sur l’axe Y, et les longueurs se comparent d’un coup d’œil.'],
     ['Les axes X et Y', 'Dans un graphique à barres, où vont les catégories ?', 'Sur l’axe Y, vertical. Les valeurs vont sur l’axe X. Dans un histogramme, c’est l’inverse.'],
     ['La légende', 'À quoi sert la zone Légende ?', 'À répartir les valeurs en plusieurs séries selon les catégories d’un champ, par exemple une série par attraction.'],
-    ['Groupé ou empilé ?', 'Quand préférer des colonnes empilées ?', 'Pour lire à la fois le total de chaque catégorie et la contribution de chaque série. Les colonnes groupées comparent plutôt les séries entre elles.'],
+    ['Groupé ou empilé ?', 'Quand préférer un histogramme empilé ?', 'Pour lire à la fois le total de chaque catégorie et la contribution de chaque série. L’histogramme groupé compare plutôt les séries entre elles.'],
     ['L’axe à zéro', 'Pourquoi faire commencer l’axe des valeurs à zéro ?', 'Pour que la longueur des barres reste proportionnelle aux valeurs. Un axe tronqué exagère les écarts.'],
     ['Date ou hiérarchie ?', 'Pourquoi mon histogramme n’affiche-t-il qu’une colonne 2026 ?', 'Le champ date utilise sa hiérarchie automatique. Choisis la date elle-même pour obtenir une colonne par jour.'],
     ['Somme ou Nombre ?', 'Somme de Passages ou Nombre de Passages ?', 'Somme additionne les quantités : 50. Nombre compte les lignes qui contiennent une valeur : 20.'],
     ['Passages et visiteurs', '50 passages, est-ce 50 visiteurs ?', 'Non. Une même entrée peut donner plusieurs passages, et la source ne contient aucun identifiant de visiteur.']
   ],
   suite: [
-    { bg: 'samedi', n: 'Samedi 6 juin, 7 h 30. Les allées de Wonderland sont encore désertes. Oscar vérifie les portiques avant l’ouverture.' },
-    { p: 'victoria', t: 'Je dois organiser les équipes d’accueil du week-end. Combien de billets avons-nous déjà vendus pour samedi et dimanche ?' },
-    { p: 'gabriel', t: 'Notre rapport affiche toutes les ventes à la fois. Comment isoler les seules visites du week-end ?' },
-    { p: 'pixel', t: 'Le rapport va devenir interactif : chacun pourra choisir le périmètre qu’il veut analyser.' }
+    { bg: 'samedi', n: 'Samedi matin. Le week-end commence, et Victoria a une question urgente.' }
   ],
-  accroche: 'Tu construiras tes premiers graphiques : barres, colonnes, légende, tri, couleurs et axes honnêtes.',
+  accroche: 'Dragon est-elle vraiment la star du parc ? Réponse en graphiques.',
   fin(P) { importAttractions(P); addBars(P, 2); addColumns(P, 2); addStacked(P, 2); P.pages = P.pages.filter(p => p.id !== 'page_lab'); P.activePage = 'page_003'; P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

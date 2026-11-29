@@ -13,7 +13,9 @@ const fr = s => String(s).replace(/`/g, '')
   .replace(/ ([?!:;»€%])/g, NB + '$1')
   .replace(/« /g, '«' + NB)
   .replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB)
-  .replace(/(\d) (h|min|XP|lignes|colonnes|billets|entrées|ventes)(?![a-zéèà])/g, '$1' + NB + '$2');
+  .replace(/(\d) (h|min|XP|lignes|colonnes|billets|entrées|ventes|passages|juin|px|pt)(?![a-zéèà])/g, '$1' + NB + '$2')
+  .replace(/(\d) × (?=\d)/g, '$1' + NB + '×' + NB)
+  .replace(/ — /g, NB + '— ');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const eur = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/[   ]/g, NB) + NB + '€';
@@ -173,6 +175,7 @@ function openMissionSheet(id) {
     <h2>${esc(fr(m.titre))}</h2>
     <div class="meta"><span>${esc(fr(m.duree))}</span><span>8 ${finale(id) ? 'défis' : 'exercices'}</span><span>${xpOf(id)}${NB}XP</span><span>${finale(id) ? 'Épreuve finale' : modOf(id) > 1 ? 'Intermédiaire' : 'Débutant'}</span></div>
     ${goals ? `<ul class="goals">${goals}</ul>` : ''}
+    ${(def && def.note) || modOf(id) === 2 ? `<p class="sheet-note">${esc(fr((def && def.note) || 'Les fichiers de ce module sont fictifs, créés pour la formation.'))}</p>` : ''}
     ${attrCard(id, st === 'done')}
   </div>`));
   if (st === 'locked') {
@@ -464,9 +467,16 @@ function bubble(who, text, kind = '') {
   return el;
 }
 /* Bulle de code : texte exact à copier (formules M), sans typographie française */
+/* Formules M affichées : mots-clés (if, then, else, null, let, in, each…) et [Colonnes] en couleur ; le texte copié reste brut */
+function hlM(src) {
+  return String(src).split(/("(?:[^"]|"")*")/).map((part, i) => i % 2 ? `<span class="m-str">${esc(part)}</span>`
+    : esc(part).replace(/(\[[^\]\n]+\])|\b(if|then|else|null|let|in|each|and|or|not|true|false)\b/g, (m, col, kw) => col ? `<span class="m-col">${col}</span>` : `<b class="m-kw">${kw}</b>`)).join('');
+}
+/* Dates (2026-05-14, 14/05/2026) et identifiants (M0040, EQ01, J004) d'un texte déjà échappé : jamais coupés en fin de ligne */
+const nw = html => String(html).replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{2}\/\d{2}\/\d{4}\b|\b[A-Z]{1,3}\d{2,5}\b/g, '<span class="nw">$&</span>');
 function codeBubble(text, label) {
   const el = h(`<div class="bub pixel code" data-who="pixel" data-kind="code"><img class="av" src="${avatar('pixel')}" alt=""><div class="t">${label ? `<small>${esc(fr(label))}</small>` : ''}<pre></pre><button class="copy" type="button">Copier</button></div></div>`);
-  $('pre', el).textContent = text; el.dataset.txt = text;
+  $('pre', el).innerHTML = hlM(text); el.dataset.txt = text;
   $('.copy', el).addEventListener('click', e => {
     e.stopPropagation(); window.PBQ.clip = text;
     try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (er) {}
@@ -641,17 +651,46 @@ function makeCtx(m, t, exIndex, pbi) {
     async ok(text) { endTodo(); for (const part of splitLine(text)) { bubble('pixel', part, 'ok'); await sleep(readMs(part), t); } },
     note(text) { bubble('pixel', text); },
     code(text, label) { endTodo(); codeBubble(text, label); return sleep(900, t); },
-    /* Question à choix multiples : des pastilles à cocher, validées ensemble */
-    multi(q, options, check, btnLabel) {
-      scr('cases', { q: fr(q || ''), options: options.map(o => fr(String(o.t))) });
-      /* Affirmations longues : une pile de cartes à balayer, à droite pour cocher, à gauche pour écarter */
-      if (window.J && options.some(o => String(o.t).length > 26)) return new Promise((resolve, reject) => {
-        const el = h(`<div>${window.J.tag('coaster')}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}</div>`);
-        const T = window.J.tri({ bare: true, mini: true, options: [['non', 'Écarter'], ['oui', 'Cocher']], rows: options.map(o => ({ id: String(o.v), t: o.t })), btn: btnLabel || 'Valider',
-          help: 'Envoie chaque wagon : à droite pour le cocher, à gauche pour l’écarter.', onPick: () => {},
+    /* Question à choix multiples : des pastilles à cocher, validées ensemble.
+       5e argument (ou 4e, à la place du libellé) : { attr, key, why, btn, scene, rappel, help }.
+       attr : attraction du registre (js/attr/ : montgolfière, wagons, tape-taupe…), affichée dans le panneau du bas ; tant qu'elle n'existe pas, affichage actuel.
+       key : les valeurs à cocher (solution connue) → chaque choix est jugé tout de suite et expliqué par check() (ou why[v]). */
+    multi(q, options, check, btnLabel, opts) {
+      if (btnLabel && typeof btnLabel === 'object') { opts = btnLabel; btnLabel = opts.btn; }
+      opts = opts || {};
+      scr('cases', { q: fr(q || ''), options: options.map(o => fr(String(o.t))), ...(opts.attr ? { attr: opts.attr } : {}) });
+      const J = window.J, sid = o => String(o.v);
+      const key = opts.key ? opts.key.map(String) : null;
+      const toV = ids => options.filter(o => ids.includes(sid(o))).map(o => o.v);
+      /* Essai à blanc : la mission explique un choix comme si tout le reste était juste */
+      const explain = (ids, id) => { const r = check(toV(ids)); if (r === true) return true; const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', (opts.why && opts.why[id]) || bad[1]); return false; };
+      if (J && J.make && opts.attr && J.has && J.has(opts.attr, 'multi')) return new Promise((resolve, reject) => {
+        let B = null;
+        B = J.make(opts.attr, { family: 'multi', title: q || '', rows: options.map(o => ({ id: sid(o), t: o.t })), key, why: opts.why || null, btn: btnLabel || 'Valider',
+          ...(opts.scene ? { scene: opts.scene } : {}), ...(opts.rappel ? { rappel: opts.rappel } : {}), ...(opts.help ? { help: opts.help } : {}),
+          probe: (sim, c) => explain(sim, c.id),
+          check: ids => {
+            if (t !== run) return;
+            const sel = toV(ids), r = check(sel);
+            if (r === true) { B.lock(); setTimeout(() => { if (t !== run) return; closeAnswer(); resolve(sel); }, window.PBQ_FAST ? 30 : 550); return true; }
+            const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', bad[1]);
+            if (key) B.mark(options.map(sid).filter(id => key.includes(id) !== ids.includes(id)));
+            return false;
+          } });
+        const tt = $('.attr-title', B.el); if (tt) tt.classList.add('q');
+        openAnswer(B.el);
+        const guard = setInterval(() => { if (t !== run) { clearInterval(guard); closeAnswer(); reject(new Cancel()); } }, 300);
+      });
+      /* Affirmations longues : une pile de cartes à balayer, à droite pour les garder, à gauche pour les écarter */
+      if (J && options.some(o => String(o.t).length > 26)) return new Promise((resolve, reject) => {
+        const el = h(`<div>${J.tag('coaster')}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}</div>`);
+        const T = J.tri({ bare: true, mini: true, options: [['non', 'Écarter'], ['oui', 'Garder']], rows: options.map(o => ({ id: sid(o), t: o.t })), btn: btnLabel || 'Valider',
+          help: 'À droite pour garder, à gauche pour écarter.', onPick: () => {}, ...(opts.attr ? { attrKind: opts.attr } : {}),
+          /* Solution connue : chaque wagon est jugé tout de suite */
+          ...(key ? { key: Object.fromEntries(options.map(o => [sid(o), key.includes(sid(o)) ? 'oui' : 'non'])), probe: (sim, c) => explain(Object.keys(sim).filter(k => sim[k] === 'oui'), c && c.id) } : {}),
           check: vals => {
             if (t !== run) return;
-            const sel = options.filter(o => vals[String(o.v)] === 'oui').map(o => o.v);
+            const sel = options.filter(o => vals[sid(o)] === 'oui').map(o => o.v);
             const r = check(sel);
             if (r === true) { T.lock(); setTimeout(() => { if (t !== run) return; closeAnswer(); resolve(sel); }, window.PBQ_FAST ? 30 : 550); return true; }
             const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', bad[1]);
@@ -665,14 +704,14 @@ function makeCtx(m, t, exIndex, pbi) {
       });
       return new Promise((resolve, reject) => {
         const sel = new Set();
-        const el = h(`<div>${window.J ? window.J.tag('taupe') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="mchips moles"></div><button class="cta dark">${esc(btnLabel || 'Valider')}</button></div>`);
+        const el = h(`<div data-attr="${esc(opts.attr || 'taupe')}">${J ? J.tag('taupe') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="mchips moles"></div><button class="cta dark">${esc(btnLabel || 'Valider')}</button></div>`);
         options.forEach((o, i) => {
           const b = h(`<button class="mchip mole" style="--i:${i}" data-v="${esc(String(o.v))}" aria-pressed="false"><span>${esc(fr(o.t))}</span></button>`);
           b.addEventListener('click', () => {
             sel.has(o.v) ? sel.delete(o.v) : sel.add(o.v); const on = sel.has(o.v);
-            b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+            b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.classList.remove('bad');
             /* Coup de maillet : la taupe touchée s'enfonce dans son trou */
-            if (on && !reduced && !window.PBQ_FAST) { b.classList.remove('bonk'); void b.offsetWidth; b.classList.add('bonk'); if (window.J) window.J.fx.buzz('ok'); }
+            if (on && !reduced && !window.PBQ_FAST) { b.classList.remove('bonk'); void b.offsetWidth; b.classList.add('bonk'); if (J) J.fx.buzz('ok'); }
           });
           $('.mchips', el).appendChild(b);
         });
@@ -681,7 +720,17 @@ function makeCtx(m, t, exIndex, pbi) {
           const r = check([...sel]);
           if (r === true) { closeAnswer(); resolve([...sel]); return; }
           const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', bad[1]); shake($('.mchips', el));
+          /* Solution connue : les taupes en cause sont marquées */
+          if (key) $$('.mchip', el).forEach(b => { const o = options.find(x => sid(x) === b.dataset.v); b.classList.toggle('bad', key.includes(b.dataset.v) !== sel.has(o.v)); });
         });
+        /* Crochet de test commun (voir js/attr/README.md) */
+        const chip = id => $(`.mchip[data-v="${CSS.escape(String(id))}"]`, el), vOf = id => (options.find(o => sid(o) === String(id)) || {}).v;
+        el.__attr = { kind: opts.attr || 'taupe', family: 'multi', keyed: false, seq: false, legacy: true,
+          pending: () => options.map(sid), values: () => [...sel].map(String), options: () => options.map(sid),
+          busy: () => false, done: () => t !== run || !answer.contains(el),
+          target: id => chip(id), take: () => 'ignored',
+          answer: async (id, on) => { const b = chip(id); if (!b || sel.has(vOf(id)) === !!on) return 'ignored'; b.click(); return 'ok'; },
+          submit: () => { $('.cta', el).click(); return true; } };
         openAnswer(el);
         const guard = setInterval(() => { if (t !== run) { clearInterval(guard); closeAnswer(); reject(new Cancel()); } }, 300);
       });
@@ -690,7 +739,7 @@ function makeCtx(m, t, exIndex, pbi) {
     formula(src, label, btnLabel) {
       return new Promise((resolve, reject) => {
         const el = h(`<div><span class="lbl">${esc(fr(label || 'Formule M'))}</span><pre class="k2-code ans-code"></pre><button class="cta dark">${esc(btnLabel || 'Copier la formule')}</button></div>`);
-        $('pre', el).textContent = src;
+        $('pre', el).innerHTML = hlM(src);
         $('button', el).addEventListener('click', () => {
           if (t !== run) return;
           window.PBQ.clip = src; try { if (navigator.clipboard) navigator.clipboard.writeText(src).catch(() => {}); } catch (e) {}
@@ -719,7 +768,7 @@ function makeCtx(m, t, exIndex, pbi) {
     ask(q, options) {
       scr('question', { q: fr(q || ''), options: options.map(o => ({ t: fr(o.t), ok: !!o.ok, msg: o.msg ? fr(o.msg) : undefined })) });
       return new Promise((resolve, reject) => {
-        const el = h(`<div class="tir">${window.J ? window.J.tag('tir') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="choices"></div></div>`);
+        const el = h(`<div class="tir">${window.J ? window.J.tag('eclair') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="choices"></div></div>`);
         options.forEach(o => {
           const b = h(`<button class="choice">${esc(fr(o.t))}</button>`);
           b.addEventListener('click', () => {
@@ -868,12 +917,14 @@ $('#w-quit').addEventListener('click', () => {
 /* ───────── Rejouer une attraction rallumée (sans XP) ───────── */
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 async function playArcade(x, a) {
-  const J = window.J;
-  if (a.kind === 'train') {
+  /* Toutes les attractions passent par le registre (js/attr/) ; un kind non enregistré rejoue l'ancien moteur */
+  const J = window.J, mk = (spec) => J.make ? J.make(a.kind, spec) : (spec.items ? J.order(spec) : J.tri(spec));
+  const extra = { ...(a.scene ? { scene: a.scene } : {}), ...(a.rappel ? { rappel: a.rappel } : {}) };
+  if (a.items) {
     const name = id => fr((a.items.find(i => String(i[0]) === String(id)) || [])[1] || id);
     let start = shuffle(a.key); if (start.join() === a.key.join()) start = start.slice(1).concat(start[0]);
-    const B = J.order({ title: a.title, items: a.items, start, key: a.key });
-    x.app('arcade', B.el); x.todo('Pose les gares dans l’ordre du trajet.');
+    const B = mk({ family: 'ordre', title: a.title, intro: a.intro, items: a.items, start, key: a.key, why: a.why, ...extra });
+    x.app('arcade', B.el); x.todo(J.todo ? J.todo(a.kind, a) : 'Pose les gares dans l’ordre du trajet.');
     await x.wait({ 'order.change': () => {}, 'order.check': ({ order }) => {
       const k = order.findIndex((id, i) => id !== a.key[i]); if (k < 0) { B.lock(); return true; }
       return x.oops('', (a.why && a.why[k]) || `Gare ${k + 1} : « ${name(a.key[k])} ».`);
@@ -881,8 +932,8 @@ async function playArcade(x, a) {
     return;
   }
   const lab = v => fr((a.options.find(o => String(o[0]) === String(v)) || [])[1] || '');
-  const B = J.tri({ title: a.title, intro: a.intro, options: a.options, rows: shuffle(a.rows), key: a.key, ev: 'arc' });
-  x.app('arcade', B.el); x.todo(a.kind === 'coaster' ? 'Envoie chaque wagon sur la bonne voie.' : 'Fais monter chaque carte dans la bonne nacelle.');
+  const B = mk({ title: a.title, intro: a.intro, options: a.options, rows: shuffle(a.rows), key: a.key, why: a.why, ev: 'arc', ...extra });
+  x.app('arcade', B.el); x.todo(J.todo ? J.todo(a.kind, a) : (a.kind === 'coaster' ? 'Envoie chaque wagon sur la bonne voie.' : 'Fais monter chaque carte dans la bonne nacelle.'));
   await x.wait({ 'arc.pick': () => {}, 'arc.check': ({ values }) => {
     const bad = Object.keys(a.key).filter(k => String(values[k]) !== String(a.key[k]));
     if (!bad.length) { B.lock(); return true; }
@@ -963,7 +1014,7 @@ function showFiches(def, t) {
   def.fiches.forEach((f, i) => list.appendChild(ficheEl(def.id, i, f)));
   el.appendChild(list);
   const zone = h('<div class="cta-zone"></div>');
-  zone.appendChild(btn('Continuer', 'cta', () => showSuite(def, t)));
+  zone.appendChild(btn('Voir la suite', 'cta', () => showSuite(def, t)));
   el.appendChild(zone);
   el.scrollTop = 0;
 }
@@ -1007,6 +1058,14 @@ function controle() {
     if (ws.offsetHeight < 140) pb.push(`logiciel écrasé (${ws.offsetHeight} px)`);
   }
   $$('.vis').forEach(v => { const p = v.closest('.page'); if (!p) return; const a = v.getBoundingClientRect(), b = p.getBoundingClientRect(); if (a.width && (a.right > b.right + 1 || a.bottom > b.bottom + 1)) pb.push('visuel hors de la page'); });
+  /* Attractions du registre (js/attr/) : tout tient sans défiler, cibles de 44 pt au moins */
+  $$('.attr-root').forEach(r => {
+    if (hidden(r) || !r.offsetWidth) return;
+    const k = r.offsetWidth ? r.getBoundingClientRect().width / r.offsetWidth : 1;
+    if (r.scrollHeight > r.clientHeight + 1) pb.push(`attraction ${r.dataset.attr} : déborde de ${r.scrollHeight - r.clientHeight} px`);
+    $$('button:not([disabled]):not(.attr-rappel)', r).forEach(b => { const q = b.getBoundingClientRect(); if (q.width && (q.width / k < 43.5 || q.height / k < 43.5) && getComputedStyle(b).visibility !== 'hidden' && !b.closest('[hidden]')) pb.push(`attraction ${r.dataset.attr} : cible de ${Math.round(q.width / k)}×${Math.round(q.height / k)} pt (« ${b.textContent.trim().slice(0, 24)} »)`); });
+    $$('.attr-lab, .attr-title, .attr-card b', r).forEach(e => cut(e, 'attraction'));
+  });
   return pb;
 }
 
@@ -1017,7 +1076,7 @@ function start() {
 }
 
 window.PBQ = {
-  start, announce, scr, mission, M, S, D, fr, esc, h, eur, nfmt, dfr, norm, clone, $, $$, sleep: (ms) => sleep(ms, run), act, probe, avatar, person, clip: '', prevOf, nextOf, modOf, xpOf, renderPark,
+  start, announce, scr, mission, M, S, D, fr, esc, nw, h, eur, nfmt, dfr, norm, clone, $, $$, sleep: (ms) => sleep(ms, run), act, probe, avatar, person, clip: '', prevOf, nextOf, modOf, xpOf, renderPark,
   target, untarget, shake, hurry, toast, bubble, controle, projectBefore, project0, runMission, runArcade, closeMission, store,
   get run() { return run; }, get X() { return X; }, get active() { return active; },
   reset() { localStorage.removeItem(KEY); location.reload(); }

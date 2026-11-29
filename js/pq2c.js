@@ -403,6 +403,8 @@ P_.q2mergeDialog = function (asNew, step, edit) {
     const set = new Set(R.rows.filter(r => rk.every(k => r[k] !== null && r[k] !== undefined)).map(r => key(r, rk)));
     const n = L.rows.filter(r => lk.every(k => r[k] !== null && r[k] !== undefined) && set.has(key(r, lk))).length;
     ms.className = 'q2-ms ok'; ms.textContent = fr(`La sélection correspond à ${n} ligne${n > 1 ? 's' : ''} sur ${L.rows.length} de la première table.`);
+    /* F6 : le message reste en vue au-dessus de la barre OK / Annuler (le corps de la boîte défile) */
+    const bd = ms.closest('.dlg-b'); if (bd) requestAnimationFrame(() => { const d = ms.getBoundingClientRect().bottom - bd.getBoundingClientRect().bottom + 10; if (d > 0) bd.scrollTop += d; });
   };
   const draw = () => { prev(left, lk, 'l'); prev(right, rk, 'r'); status(); };
   /* État lisible de la boîte, pour guider pas à pas */

@@ -14,7 +14,7 @@ function EX7(P) { P.registre = K2.REG.map(r => ({ id: r.id, c: r.c, t: r.t, ids:
 function EX8(P) { P.name = 'Wonderland_Pilotage_M201'; P.saved = true; P.dirty = false; }
 
 /* Lignes du fichier reçu, telles qu'Excel les numérote */
-const XL = [[1, 'WONDERLAND — extrait maintenance mai 2026'], [2, 'Export manuel du 07/06/2026 — données fictives de formation'], [3, 'Note atelier : montants saisis depuis plusieurs postes…'], [4, 'Périmètre attendu : demandes et interventions de mai…'], [5, ''], [6, 'ID_Intervention · Attraction · Date_Demande · …'], [7, 'M0001 · Pirates · 02/05/2026 · …'], ['…', ''], [507, 'COMMENTAIRE ATELIER · Reprise de saisie…'], ['…', ''], [1108, 'TOTAL PROVISOIRE · 350 000 · 420 000'], [1109, 'FIN EXPORT']];
+const XL = [[1, 'WONDERLAND — extrait maintenance mai 2026'], [2, 'Export manuel du 07/06/2026 — poste atelier 2'], [3, 'Note atelier : montants saisis depuis plusieurs postes…'], [4, 'Périmètre attendu : demandes et interventions de mai…'], [5, ''], [6, 'ID_Intervention · Attraction · Date_Demande · …'], [7, 'M0001 · Pirates · 02/05/2026 · …'], ['…', ''], [507, 'COMMENTAIRE ATELIER · Reprise de saisie…'], ['…', ''], [1108, 'TOTAL PROVISOIRE · 350 000 · 420 000'], [1109, 'FIN EXPORT']];
 const xlRows = (hot) => XL.map(([n, t]) => `<span>${n}</span><span class="${hot && hot.includes(n) ? 'hot' : ''}" data-xl="${n}">${esc(fr(t)) || '&nbsp;'}</span>`).join('');
 
 const def = {
@@ -24,7 +24,7 @@ const def = {
     { bg: 'archives', n: 'Dimanche 7 juin, 10 h 20. Sous le bâtiment administratif, la porte métallique grince. Oscar allume les néons un par un.' },
     { p: 'oscar', t: 'Voici l’export de maintenance. Chaque technicien le complète à sa manière depuis des années.' },
     { p: 'oscar', t: 'Si nous comprenons ce fichier, nous comprendrons une bonne partie de nos pannes et de nos coûts.' },
-    { p: 'gabriel', t: 'J’ai une seule question : peut-on additionner ces coûts ? Mais je ne veux pas de réponse avant un vrai diagnostic.' },
+    { p: 'gabriel', t: 'Une seule question : peut-on additionner ces coûts ? Et je veux une vraie réponse, pas une intuition.' },
     { clear: 1, p: 'victoria', t: 'Une règle avant tout : le rapport présenté au conseil ne bouge pas. Ses trois tables et ses vingt-six objets restent intacts.' },
     { card: { k: FILE, h: 'Ta mission du jour', ul: ['Ouvrir le fichier dans une requête isolée', 'Mesurer sa qualité colonne par colonne', 'Recenser les anomalies sans les corriger', 'Préparer une stratégie de nettoyage reproductible'] } },
     { clear: 1, p: 'pixel', t: 'Aujourd’hui, on ne nettoie rien. On observe, on mesure et on note. Les corrections viendront ensuite, une par une.' },
@@ -46,13 +46,12 @@ const def = {
       </div>
       <div data-sec="3" style="display:none">
         <div class="lc-k" style="margin-top:16px">Deux sortes d’anomalies</div>
-        <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Anomalie certaine</b><small>Le fichier seul suffit à la prouver : une date qui n’existe pas, un total mêlé aux interventions, du texte dans une colonne de montants.</small></div><div class="flow-box on"><b>Cas à investiguer</b><small>La valeur peut être légitime ou fausse : un identifiant répété, un technicien absent, un coût négatif. Seule une source métier tranche.</small></div></div>
+        <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Anomalie certaine</b><small>Le fichier seul suffit à la prouver : une date qui n’existe pas, un total mêlé aux interventions, du texte dans une colonne de montants.</small></div><div class="flow-box on"><b>Cas à investiguer</b><small>La valeur peut être légitime ou fausse : un identifiant répété, un technicien absent, un coût négatif. Seul le service concerné peut trancher.</small></div></div>
       </div>`);
     x.app('lecon', card);
     const sc = card.firstElementChild;
     const show = k => { $(`[data-sec="${k}"]`, card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' })); };
-    await x.pixel('Power Query est l’atelier de préparation de Power BI. Il lit le fichier, puis applique des étapes, sans jamais le modifier.');
-    await x.pixel('Chaque transformation devient une étape. À chaque actualisation, toutes les étapes sont rejouées sur le nouveau fichier.');
+    await x.pixel('Power Query prépare les données sans jamais modifier le fichier. Chaque transformation devient une étape, rejouée à chaque actualisation.');
     await x.pixel('Et une requête n’entre dans le modèle que si son chargement est activé.');
     show(2);
     await x.pixel('Voici l’export d’Oscar, ligne par ligne. Les noms de colonnes ne sont pas en haut.');
@@ -63,9 +62,9 @@ const def = {
     show(3);
     await x.pixel('Notre travail du jour : tout recenser, et ranger chaque problème dans la bonne case.');
     await K.jeu(x, { app: 'jeu201', title: 'Certaine, ou à investiguer ?', btn: 'Vérifier', todo: 'Range chaque constat : anomalie certaine, ou cas à investiguer.',
-      options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
-      rows: [['a', 'Une date au 31 février 2026', 'cert', 'Le 31 février n’existe pas : le fichier seul suffit à le prouver.'], ['b', 'Un identifiant présent deux fois', 'inv', 'Deux lignes peuvent décrire deux événements, ou une copie : seule une source métier tranche.'], ['c', 'Du texte dans la colonne des coûts', 'cert', 'Un coût s’écrit en chiffres : du texte à cet endroit est une anomalie certaine.'], ['d', 'Un coût négatif', 'inv', 'Un avoir ou une erreur de saisie ? Il faut poser la question au service.']] });
-    await x.ok('Le fichier prouve les anomalies certaines. Les cas à investiguer attendent une réponse du métier.');
+      options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
+      rows: [['a', 'Une date au 31 février 2026', 'cert', 'Le 31 février n’existe pas : le fichier seul suffit à le prouver.'], ['b', 'Un identifiant présent deux fois', 'inv', 'Deux lignes peuvent décrire deux interventions, ou une copie : seul le bon d’intervention tranche.'], ['c', 'Du texte dans la colonne des coûts', 'cert', 'Un coût s’écrit en chiffres : du texte à cet endroit est une anomalie certaine.'], ['d', 'Un coût négatif', 'inv', 'Un avoir ou une erreur de saisie ? Il faut poser la question au service.']] });
+    await x.ok('Le fichier seul prouve une anomalie certaine. Pour les autres, il faudra demander aux équipes.');
   },
   exs: [
     /* 1 — Ouvrir sans rien charger */
@@ -73,11 +72,11 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       x.app('pbi'); pbi.render();
       await x.say('oscar', 'Le fichier est dans Documents › Wonderland › Maintenance. Je l’ai déposé ce matin.');
-      await x.pixel('Si on l’importe depuis le rapport, Power BI créerait une quatrième table. Passons par l’éditeur Power Query : une nouvelle source y reste à l’écart du modèle.');
+      await x.pixel('Avec Charger, Power BI crée tout de suite une quatrième table. Dans l’éditeur, la requête attend : on décochera son chargement avant de fermer.');
       await K2.work(x, {
         next: () => {
           if (imported(P())) return true;
-          if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil, Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
+          if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil › Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
           if (pbi.dlgKind === 'q2nav') return ['Coche Export_Maintenance, puis OK.', [`[data-chk="${SHEET}"]`, '[data-d="ok"]']];
           if (pbi.dlgKind === 'q2open') return [`Ouvre ${FILE}.`, [`[data-f="${FILE}"]`, '[data-d="open"]']];
           return ['Accueil › Nouvelle source › Classeur Excel.', ['[data-q="tab:Accueil"]', '[data-q="cmd:newsource"]', '.menu [data-k="excel"]']];
@@ -99,7 +98,7 @@ const def = {
         applyErr: 'Fermer et appliquer trop tôt', editor: false
       });
       await x.ok('La requête Export_Maintenance est créée. Rien n’est encore chargé dans le modèle.');
-      await x.pixel('En bas, Étapes appliquées : Source, Navigation, puis deux étapes que Power Query a ajoutées tout seul. Nous allons les examiner.');
+      await x.pixel('En bas, Étapes appliquées (à droite, sur ordinateur) : Source, Navigation, puis deux étapes que Power Query a ajoutées tout seul. On va les examiner.');
     }, avance: EX1 },
 
     /* 2 — Isoler la préparation */
@@ -113,7 +112,7 @@ const def = {
         next: () => {
           const q = Q();
           if (q.name !== NAME) return [`Renomme la requête ${NAME} : touche son nom en haut de l’éditeur, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]']];
-          if (q.load !== false) return ['Désactive son chargement : touche son nom, puis Activer le chargement pour le décocher.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (q.load !== false) return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (q.group !== 'Maintenance') return ['Touche son nom › Déplacer vers le groupe › Nouveau groupe : Maintenance.', ['.q2-qname', '.menu [data-k="grp"]', '.menu [data-k="g:+"]']];
           return true;
         },
@@ -142,7 +141,7 @@ const def = {
         cur: () => Q().id,
         next: () => {
           const q = Q(), i = q.steps.findIndex(s => s.op === 'promote');
-          if (!seen && i >= 0) return ['Ouvre Étapes appliquées et touche En-têtes promus pour voir ce que cette étape a fait.', ['[data-q="steps"]', `[data-q="st:${i}"]`]];
+          if (!seen && i >= 0) return ['Ouvre Étapes appliquées et touche En‑têtes promus pour voir ce que cette étape a fait.', ['[data-q="steps"]', `[data-q="st:${i}"]`]];
           return true;
         },
         on: { 'q2.step': p => { if (p.step && p.step.op === 'promote') seen = true; } }
@@ -183,7 +182,7 @@ const def = {
         cur: NAME,
         next: () => {
           const s = pbi.q2;
-          if (!s) return ['Ouvre l’éditeur Power Query : Accueil, Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
+          if (!s) return ['Ouvre l’éditeur Power Query : Accueil › Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
           if (!K2.shown(x, NAME)) return [`Affiche la requête ${NAME} : volet Requêtes.`, ['[data-q="qd"]', K2.qsel(x, K2.q(x, NAME))]];
           if (!s.quality) return ['Onglet Affichage : active Qualité de colonne.', ['[data-q="tab:Affichage"]', '[data-q="cmd:quality"]']];
           if (!s.dist) return ['Active aussi Distribution de colonne.', ['[data-q="tab:Affichage"]', '[data-q="cmd:dist"]']];
@@ -200,7 +199,7 @@ const def = {
         if (v.n === 1108 || v.n === 1104) return ['Ligne d’en-têtes oubliée'];
         return ['', 'Lis la ligne Nombre du profil de Column1.'];
       });
-      await x.ok('1 109 lignes, toutes lues. Le haut des colonnes montre Valide, Erreur et Vide, la distribution compte les valeurs distinctes et uniques.');
+      await x.ok('1 109 lignes, toutes lues. En haut des colonnes : Valide, Erreur, Vide. Dessous, Distinct = nombre de valeurs différentes, Unique = valeurs vues une seule fois.');
     } },
 
     /* 5 — Lire la structure du fichier */
@@ -226,7 +225,7 @@ const def = {
         tries: p => p.kind === 'add' ? x.oops(p.op === 'filter' ? 'Filtre appliqué' : '', 'Aujourd’hui, on observe : ferme le filtre sans le valider.') : undefined
       });
       await x.ok('Le bas du fichier apparaît : TOTAL PROVISOIRE et FIN EXPORT. Sans Charger plus, ils restaient invisibles.');
-      const B = K2.sorter({ key: () => SOL, title: 'Que contient chaque ligne ?', intro: 'Classe ces six lignes du fichier reçu.', btn: 'Vérifier mon classement',
+      const B = K2.sorter({ key: () => SOL, title: 'Que contient chaque ligne ?', intro: 'Parasite : une note ou un total glissé dans les données.', btn: 'Vérifier mon classement',
         options: [['ctx', 'Contexte'], ['hdr', 'En-têtes'], ['int', 'Donnée'], ['par', 'Parasite']],
         rows: [{ id: 'l1', t: 'WONDERLAND — extrait maintenance mai 2026', sub: 'Ligne 1' }, { id: 'l5', t: '(ligne vide)', sub: 'Ligne 5' }, { id: 'l6', t: 'ID_Intervention · Attraction · Date_Demande…', sub: 'Ligne 6' },
           { id: 'l7', t: 'M0001 · Pirates · 02/05/2026…', sub: 'Ligne 7' }, { id: 'l507', t: 'COMMENTAIRE ATELIER', sub: 'Ligne 507' }, { id: 'l1108', t: 'TOTAL PROVISOIRE', sub: 'Ligne 1108' }] });
@@ -241,7 +240,7 @@ const def = {
         if (bad.some(k => !values[k])) return x.oops('', 'Classe les six lignes avant de vérifier.');
         return x.oops(ERR[bad[0]]);
       } });
-      await x.ok('Quatre lignes de contexte au-dessus des en-têtes, puis deux lignes parasites au milieu et à la fin. Tout le reste : des interventions candidates.');
+      await x.ok('Quatre lignes de contexte en haut, deux lignes parasites au milieu et à la fin. Tout le reste : des interventions, encore à vérifier.');
       x.app('pbi');
     } },
 
@@ -249,13 +248,13 @@ const def = {
     { async run(x) {
       const pbi = x.pbi;
       K2.open(x, NAME);
-      await x.say('gabriel', 'Des identifiants en double ? Des coûts bizarres ? J’aimerais des faits, pas des impressions.');
+      await x.say('gabriel', 'Des identifiants en double ? Des coûts bizarres ? Je veux des chiffres.');
       await x.pixel('Trois enquêtes rapides, colonne par colonne. On note, on ne corrige pas.');
       const s = () => pbi.q2;
       await K2.work(x, {
         cur: NAME,
         next: () => {
-          if (!s()) return ['Ouvre l’éditeur Power Query : Accueil, Transformer les données.', ['[data-a="cmd:transform"]']];
+          if (!s()) return ['Ouvre l’éditeur Power Query : Accueil › Transformer les données.', ['[data-a="cmd:transform"]']];
           if (!s().dist) return ['Onglet Affichage : active Distribution de colonne.', ['[data-q="tab:Affichage"]', '[data-q="cmd:dist"]']];
           if (s().scope !== 'all') return ['Passe le profilage sur l’ensemble des données.', ['[data-q="scope"]', '.menu [data-k="all"]']];
           if (!(s().prof && s().sel[0] === 'Column1')) return ['Sélectionne Column1 et affiche son Profil de colonne.', ['[data-q="hd:Column1"]', '[data-q="tab:Affichage"]', '[data-q="cmd:prof"]']];
@@ -296,11 +295,11 @@ const def = {
       const pbi = x.pbi;
       await x.say('victoria', 'Je veux une liste claire : ce qui est faux à coup sûr, et ce qu’il faudra vérifier avec les équipes.');
       await x.pixel('Voici le registre des anomalies. Pour chacune : est-elle prouvée par le fichier seul, ou faut-il enquêter ?');
-      const B = K2.sorter({ key: () => Object.fromEntries(K2.REG.map(r => [r.id, r.cert ? 'cert' : 'inv'])), title: 'Registre des anomalies', intro: 'Douze constats relevés dans l’export. Classe chacun.', btn: 'Vérifier le registre',
-        options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
+      const B = K2.sorter({ key: () => Object.fromEntries(K2.REG.map(r => [r.id, r.cert ? 'cert' : 'inv'])), title: 'Registre des anomalies', intro: 'Douze constats relevés dans l’export.', btn: 'Vérifier le registre',
+        options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
         rows: K2.REG.map(r => ({ id: r.id, t: r.t, sub: r.ids.length ? r.ids.join(', ') : r.c })) });
       x.app('reg201', B.el);
-      x.todo('Classe les douze constats du registre.');
+      x.todo('Envoie chaque constat sur sa voie.');
       const why = r => r.c === 'Structure' ? 'Structure jugée incertaine' : r.c === 'Répétitions' ? 'Identifiant répété jugé certain' : r.c === 'Absences' ? 'Absence jugée certaine' : r.id === 'R08' ? 'Date impossible jugée incertaine' : r.c === 'Cohérence' ? 'Valeur incohérente jugée certaine' : 'Format jugé incertain';
       await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
         if (K2.REG.some(r => !values[r.id])) return x.oops('', 'Classe les douze constats avant de vérifier.');
@@ -310,12 +309,12 @@ const def = {
         return x.oops(why(bad[0]));
       } });
       EX7(pbi.P);
-      await x.ok('Sept anomalies certaines, cinq cas à investiguer. Le registre est enregistré dans le projet.');
-      await x.pixel('Dernière chose : dans quel ordre attaquer le nettoyage, pour qu’il soit reproductible ?');
-      const O = K.ordering({ key: ['iso', 'str', 'dia', 'cor'], title: 'Stratégie de nettoyage', intro: 'Pose les étapes dans l’ordre du trajet.', btn: 'Valider la stratégie', start: ['str', 'cor', 'iso', 'dia'],
+      await x.ok('Sept anomalies certaines, cinq cas à investiguer. Le registre est rangé dans Maintenance, à côté de l’export : Registre_Qualite_Maintenance.xlsx.');
+      await x.pixel('Aujourd’hui, on a fait l’inventaire. Pour nettoyer, dans quel ordre avancer, pour tout rejouer au prochain export ?');
+      const O = K.ordering({ key: ['iso', 'str', 'dia', 'cor'], title: 'Stratégie de nettoyage', intro: 'Du fichier reçu au fichier propre.', btn: 'Valider la stratégie', start: ['str', 'cor', 'iso', 'dia'],
         items: [['iso', 'Isoler la préparation, sans la charger'], ['str', 'Retrouver la structure : en-têtes et lignes parasites'], ['dia', 'Diagnostiquer chaque colonne, sans corriger'], ['cor', 'Corriger seulement avec une règle ou une preuve']] });
       x.app('ordre201', O.el);
-      x.todo('Ordonne les quatre étapes de la stratégie.');
+      x.todo('Pose les quatre gares dans l’ordre du trajet.');
       await x.wait({ 'order.change': () => {}, 'order.check': ({ order }) => {
         const want = ['iso', 'str', 'dia', 'cor'];
         if (order.length < 4) return x.oops('', 'Place les quatre étapes.');
@@ -334,7 +333,7 @@ const def = {
       if (!pbi.P.registre) EX7(pbi.P);
       K2.open(x, NAME);
       await x.say('victoria', 'Avant de partir, enregistre ce diagnostic dans une copie de travail. Le fichier du conseil ne doit pas changer.');
-      await x.pixel('Fermer et appliquer enregistre l’état des requêtes. Comme la préparation n’est pas chargée, le modèle ne reçoit rien.');
+      await x.pixel('Fermer et appliquer ferme l’éditeur et applique les requêtes au modèle. Comme la préparation n’est pas chargée, le modèle ne reçoit rien. Ensuite, on enregistre le fichier.');
       await K2.final(x, { name: 'Wonderland_Pilotage_M201', cur: NAME, work: { loadErr: 'Chargement actif', overErr: 'Checkpoint écrasé', nameErr: 'Mauvais nom', extErr: 'Mauvais format', fileErr: 'Rapport modifié' } });
       await K2.num(x, 'Combien de tables contient maintenant le modèle ?', [{ id: 'n', label: 'Tables' }], v => v.n === 3 ? true : v.n === 4 ? ['Tables comptées à quatre'] : ['', 'Regarde la vue Table : les trois tables du module 1 sont toujours là.']);
       const c = K2.check110(pbi.P);
@@ -354,13 +353,13 @@ const def = {
   ],
   recompense: { titre: 'Diagnostic posé !', sous: 'Tu as examiné le fichier catastrophe sans rien casser.', badge: 'b201', badgeNom: 'Explorateur des archives', objet: 'lampe-torche' },
   fiches: [
-    ['Une source à l’écart', 'Comment étudier un fichier sans l’ajouter au modèle ?', 'Dans l’éditeur Power Query, Nouvelle source crée une requête. Tant qu’elle n’est pas chargée, le modèle ne reçoit aucune table.'],
+    ['Une source à l’écart', 'Comment étudier un fichier sans l’ajouter au modèle ?', 'Dans l’éditeur Power Query, Nouvelle source crée une requête, chargée par défaut au prochain Fermer et appliquer. On décoche Activer le chargement : le modèle ne reçoit aucune table.'],
     ['Désactiver le chargement', 'À quoi reconnaît-on une requête non chargée ?', 'Son nom s’affiche en italique. Elle reste disponible pour d’autres requêtes, sans devenir une table du modèle.'],
     ['Les étapes automatiques', 'Pourquoi vérifier En-têtes promus et Type modifié après un import ?', 'Power Query devine les en-têtes et les types. Sur un fichier mal structuré, il peut prendre un titre pour un en-tête et forcer des types faux.'],
     ['Profilage', 'Que montrent Qualité, Distribution et Profil de colonne ?', 'Les parts de valeurs valides, en erreur et vides, le nombre de valeurs distinctes et uniques, puis le détail d’une colonne. Par défaut, seulement sur les 1 000 premières lignes.'],
     ['Liste de filtre', 'Pourquoi toucher Charger plus dans un menu de filtre ?', 'La liste des valeurs s’arrête aux 1 000 premières lignes. Les valeurs du bas du fichier peuvent manquer.'],
     ['Distinct et unique', 'Que signifient 1 107 distinctes et 1 105 uniques ?', 'Distinct compte chaque valeur une fois ; unique compte celles qui n’apparaissent qu’une fois. L’écart révèle des valeurs répétées.'],
-    ['Certain ou à investiguer', 'Comment classer une anomalie ?', 'Certaine si le fichier seul la prouve : date impossible, total mêlé aux données, texte dans un montant. À investiguer si la valeur peut être légitime : seule une source métier tranche.'],
+    ['Certain ou à investiguer', 'Comment classer une anomalie ?', 'Certaine si le fichier seul la prouve : date impossible, total mêlé aux données, texte dans un montant. À investiguer si la valeur peut être légitime : seul le service concerné peut trancher.'],
     ['Stratégie reproductible', 'Dans quel ordre préparer un fichier brut ?', 'Isoler la préparation, retrouver la structure, diagnostiquer les colonnes, puis corriger seulement avec une règle ou une preuve.']
   ],
   suiteTitre: 'Dimanche, 10 h 50',

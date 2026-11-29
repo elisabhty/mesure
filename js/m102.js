@@ -91,21 +91,18 @@ const def = {
       <p class="lc-note" style="margin-top:14px">Mode Importation : les données sont copiées dans le modèle. Si le fichier change, on actualise.</p>`);
     x.app('lecon', card);
     const light = k => { $$('.flow-box', card).forEach(b => b.classList.remove('hot')); const b = $(`[data-k="${k}"]`, card); b.classList.add('on', 'hot'); };
-    await x.pixel('Pour travailler avec les ventes, nous devons établir une connexion entre Power BI et le fichier Excel.');
-    light(0); await x.pixel('Au départ, il y a le fichier source : le classeur de Lola.');
-    light(1); await x.pixel('Le connecteur sait lire ce type de fichier. Chaque type de source possède le sien.');
-    light(2); await x.pixel('Les lignes arrivent dans Power BI et deviennent une table du modèle. Cette connexion est enregistrée dans notre projet.');
+    light(0); await x.pixel('Tout part du fichier de Lola : un classeur Excel.');
+    light(1); await x.pixel('Pour le lire, Power BI passe par un connecteur. Il y en a un par type de fichier.');
+    light(2); await x.pixel('Les lignes arrivent dans Power BI et deviennent une table.');
     $$('.flow-box', card).forEach(b => b.classList.remove('hot'));
-    await x.pixel('Nous allons utiliser le mode Importation : Power BI copie les données dans son modèle.');
-    await x.pixel('Si le fichier Excel change plus tard, il faudra actualiser pour récupérer les changements.');
+    await x.pixel('C’est le mode Importation : Power BI garde une copie. Si Lola change son fichier, il suffit d’actualiser.');
     x.app('pbi'); x.pbi.st.view = 'report'; x.pbi.st.tab = 'Accueil'; x.pbi.render();
-    await x.pixel('Dans le ruban Accueil, deux chemins mènent à un classeur Excel.');
     x.pbi.mark('[data-a="cmd:excel"]');
-    await x.pixel('Le premier : le bouton Classeur Excel, directement.');
+    await x.pixel('Dans le ruban Accueil, le bouton Classeur Excel ouvre ce connecteur.');
     x.pbi.mark('[data-a="cmd:get"]');
-    await x.pixel('Le second : Obtenir les données, qui présente tous les connecteurs, puis Classeur Excel.');
+    await x.pixel('Obtenir les données y mène aussi, avec la liste de tous les connecteurs.');
     x.pbi.mark();
-    await x.pixel('Ensuite, Power BI demande le fichier, puis ouvre le Navigateur pour choisir ce qu’on charge.');
+    await x.pixel('Ensuite, Power BI demande le fichier et ouvre le Navigateur, la fenêtre où l’on choisit quoi charger.');
     await K.jeu(x, { app: 'jeu102', title: 'Les étapes de la connexion', intro: 'Pose les gares dans l’ordre du trajet.', btn: 'Vérifier l’ordre', todo: 'Remets les quatre étapes de la connexion dans l’ordre.',
       items: [['conn', 'Choisir le connecteur Classeur Excel'], ['file', 'Sélectionner le fichier de Lola'], ['nav', 'Choisir le tableau dans le Navigateur'], ['load', 'Charger les lignes dans le modèle']],
       start: ['load', 'nav', 'conn', 'file'],
@@ -117,7 +114,7 @@ const def = {
     /* 1 — Trouver le bon connecteur */
     { async run(x) {
       x.app('pbi'); x.pbi.closeDialog(true); x.pbi.st.view = 'report'; x.pbi.render();
-      await x.pixel('Nous devons indiquer à Power BI le type de fichier auquel nous voulons nous connecter.');
+      await x.pixel('D’abord, on dit à Power BI quel type de fichier ouvrir.');
       await x.pixel('Le fichier de Lola s’appelle Billetterie_Wonderland.xlsx.');
       x.todo('Ouvre le connecteur qui correspond à ce fichier.');
       x.guide('[data-a="cmd:excel"]');
@@ -139,14 +136,14 @@ const def = {
         'dialog.cancel': () => { x.guide('[data-a="cmd:excel"]'); }
       });
       x.guide();
-      await x.ok('Connecteur Classeur Excel activé : la fenêtre de sélection des fichiers est ouverte.');
+      await x.ok('Bon connecteur ! Power BI te demande maintenant le fichier.');
     } },
 
     /* 2 — Retrouver le bon fichier */
     { async run(x) {
       ensurePicker(x);
       await x.pixel('Attention, plusieurs fichiers portent des noms proches. Vérifie que tu choisis bien celui envoyé ce matin par Lola.');
-      x.todo('Sélectionne le fichier de Lola, puis clique sur Ouvrir.');
+      x.todo('Sélectionne le fichier de Lola, puis touche Ouvrir.');
       x.guide([`[data-f="${SRC}"]`, '[data-d="open"]']);
       await x.wait({
         'file.pick': () => {},
@@ -200,7 +197,7 @@ B002      01/06/2026  …  28</div>`);
     { async run(x) {
       const st = ensureNav(x, { focus: 'tbl' });
       if (st.focus !== 'tbl') { st.focus = 'tbl'; x.pbi.navDraw(); }
-      await x.say('gabriel', 'Une vente a été effectuée le 3 juin pour des billets enfants. Son identifiant est B010.');
+      await x.say('gabriel', 'Une vente du 3 juin m’intrigue : la B010, des billets enfants.');
       await x.say('gabriel', 'Avant de charger le fichier, peux-tu me confirmer la quantité et le montant ?');
       await x.pixel('Le Navigateur affiche un aperçu des données : nous pouvons déjà vérifier.');
       x.todo('Retrouve la vente B010 dans l’aperçu et touche sa ligne.');
@@ -220,7 +217,7 @@ B002      01/06/2026  …  28</div>`);
       });
       x.guide();
       st.compact = true; x.pbi.navDraw();
-      x.todo('Relève la quantité et le montant TTC de la vente B010.');
+      x.todo('Relève la quantité et le Montant_TTC de B010 : fais glisser l’aperçu.');
       await x.inputs({
         lbl: 'Réponse pour Gabriel', q: 'Vente B010 : combien de billets, pour quel montant ?', btn: 'Envoyer à Gabriel',
         fields: [{ id: 'q', label: 'Quantité de billets' }, { id: 'm', label: 'Montant TTC', unit: '€' }],
@@ -237,7 +234,7 @@ B002      01/06/2026  …  28</div>`);
         }
       });
       st.compact = false; x.pbi.navDraw();
-      await x.say('gabriel', 'Excellent ! C’est rassurant de vérifier les données avant de commencer une analyse.');
+      await x.say('gabriel', 'Parfait, merci ! Je préfère qu’on vérifie avant de charger.');
     } },
 
     /* 5 — Ne garder que l'essentiel */
@@ -245,7 +242,7 @@ B002      01/06/2026  …  28</div>`);
       const st = ensureNav(x, { focus: 'tbl' });
       st.compact = false; x.pbi.navDraw();
       await x.pixel('Power BI permet de sélectionner plusieurs objets du même classeur.');
-      await x.pixel('Mais importer davantage de données ne veut pas dire mieux travailler : un modèle encombré de doublons et de documentation devient vite illisible.');
+      await x.pixel('Mais tout cocher remplirait le modèle de doublons et de documentation.');
       await x.pixel('Notre mission concerne uniquement les ventes de billets.');
       x.todo('Coche uniquement le ou les objets à importer.');
       x.guide('[data-chk="tbl"]');
@@ -280,9 +277,8 @@ B002      01/06/2026  …  28</div>`);
     /* 6 — Charger ou transformer ? */
     { async run(x) {
       ensureNav(x, { focus: 'tbl', checked: ['tbl'] });
-      await x.pixel('Deux boutons s’offrent à nous. Charger importe la sélection dans le modèle.');
-      await x.pixel('Transformer les données ouvre d’abord Power Query pour préparer la sélection.');
-      await x.pixel('Notre tableau a déjà des en-têtes et des valeurs bien organisées : chargeons-le directement.');
+      await x.pixel('Deux boutons : Charger envoie la sélection dans le modèle, Transformer les données passe d’abord par Power Query.');
+      await x.pixel('Notre tableau est déjà propre : on le charge directement.');
       x.todo('Importe la sélection dans le modèle.');
       x.guide('[data-d="load"]');
       await x.wait({
@@ -302,7 +298,8 @@ B002      01/06/2026  …  28</div>`);
       const P = x.pbi.P; importBilletterie(P); P.dirty = true; x.pbi.st.pane = 'Données'; x.pbi.render();
       x.pbi.mark('.panes');
       await x.ok('Bravo ! Tu viens d’alimenter ton premier modèle Power BI.');
-      await x.pixel('Même sans ouvrir Power Query, Power BI a créé une requête qui lit le fichier à chaque actualisation.');
+      await x.pixel('Au passage, Power BI a créé une requête : la recette pour relire ce fichier à chaque actualisation.');
+      await x.pixel('Il a aussi deviné le type de chaque colonne. On vérifiera ça bientôt.');
       x.pbi.mark();
     }, avance: P => { importBilletterie(P); P.dirty = true; } },
 
@@ -310,7 +307,7 @@ B002      01/06/2026  …  28</div>`);
     { async run(x) {
       const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true);
       await x.pixel('Le volet Données contient désormais la table tBilletterie.');
-      await x.pixel('Un chargement réussi ne dispense jamais d’une vérification. Assure-toi que toutes les données attendues sont présentes.');
+      await x.pixel('Avant de s’en servir, on vérifie qu’il ne manque rien.');
       x.todo('Ouvre la vue Table et sélectionne tBilletterie.');
       x.guide('[data-a="view:table"]');
       const inTable = () => pbi.st.view === 'table';
@@ -343,7 +340,7 @@ B002      01/06/2026  …  28</div>`);
       const pbi = x.pbi; x.app('pbi'); pbi.closeDialog(true);
       const P = () => pbi.P;
       await x.say('gabriel', 'Alors, nos données sont-elles enfin disponibles ?');
-      await x.pixel('Oui ! Mais il reste une étape essentielle : enregistrer notre travail pour ne pas perdre le modèle créé.');
+      await x.pixel('Oui ! Il reste juste à enregistrer, pour ne rien perdre.');
       const valid = () => pbi.st.view === 'report' && P().activePage === 'page_001' && !P().dirty && P().name === 'Wonderland_Pilotage' && P().tables.length === 1 && P().pages.length === 1 && !P().pages[0].visuals.length;
       const next = () => {
         if (pbi.st.view !== 'report') { x.todo('Reviens dans la vue Rapport, sur la page Vue générale.'); x.guide('[data-a="view:report"]'); }
@@ -371,13 +368,13 @@ B002      01/06/2026  …  28</div>`);
         cmd: c => c === 'refresh' ? x.oops('Actualiser') : c === 'publish' ? x.oops('Publier') : c === 'newvisual' ? x.oops('Créer un graphique') : undefined
       });
       x.guide();
-      await x.say('gabriel', 'Parfait. Pour la première fois, nous allons pouvoir exploiter les données de la billetterie dans notre système de pilotage.');
+      await x.say('gabriel', 'Parfait ! Pour la première fois, les ventes de la billetterie sont dans notre outil.');
     }, avance: P => { P.dirty = false; P.saved = true; } }
   ],
 
   outro: [
-    { bg: 'bureau', p: 'gabriel', t: 'C’est exactement ce dont nous avions besoin. Une source de données identifiable et disponible dans notre projet.' },
-    { p: 'pixel', t: 'Et ce n’est que le début ! Bientôt, nous pourrons calculer les ventes totales, comparer les catégories de billets et identifier les canaux les plus performants.' },
+    { bg: 'bureau', p: 'gabriel', t: 'C’est exactement ce qu’il nous fallait : les ventes, enfin au même endroit.' },
+    { p: 'pixel', t: 'Et ce n’est que le début ! Bientôt, on saura ce que rapporte chaque type de billet.' },
     { p: 'gabriel', t: 'Victoria sera ravie de l’apprendre. Continue comme ça !' },
     { clear: 1, bg: 'parc', n: 'Le bâtiment de la billetterie s’illumine. Une ligne lumineuse le relie au bureau administratif.' },
     { card: { k: 'Réseau de données du parc', h: '1 service sur 6 connecté', chips: ['Billetterie'] } },
@@ -395,14 +392,9 @@ B002      01/06/2026  …  28</div>`);
     ['Lignes et visiteurs', '20 lignes de vente, est-ce 20 visiteurs ?', 'Non. Une ligne peut contenir plusieurs billets, et un billet vendu ne prouve pas que la personne est entrée dans le parc.']
   ],
   suite: [
-    { bg: 'bureau', p: 'oscar', t: 'Bonjour ! J’ai entendu dire que les données de la billetterie étaient disponibles. Mais il y a quelque chose que tu dois savoir.' },
-    { p: 'oscar', t: 'Certains visiteurs achètent leurs billets plusieurs jours à l’avance. D’autres ne viennent finalement pas.' },
-    { p: 'oscar', t: 'Si nous voulons connaître la fréquentation réelle du parc, nous devons consulter les données des portiques d’entrée.' },
-    { p: 'pixel', t: 'C’est vrai ! Les ventes de billets ne représentent pas forcément les entrées effectives.' },
-    { mail: { de: 'oscar', heure: '08:40', objet: 'Export des portiques', corps: ['Notre système de contrôle des entrées ne génère pas de fichier Excel. Il nous fournit un fichier CSV. Tu sais comment l’importer ?'], pj: { nom: 'Frequentation_Wonderland.csv', type: 'csv', info: 'Export des portiques d’entrée' } } },
-    { p: 'pixel', t: 'Voilà une excellente occasion de découvrir un nouveau connecteur !' }
+    { bg: 'bureau', p: 'oscar', t: 'Bonjour ! Les ventes, c’est bien. Mais qui est vraiment entré dans le parc ?' }
   ],
-  accroche: 'Tu découvriras les connecteurs, l’importation d’un classeur Excel, le Navigateur et le chargement d’une table dans le modèle.',
+  accroche: 'Le fichier de la billetterie arrive. À toi de le faire entrer dans Power BI, sans rien mélanger.',
   fin(P) { importBilletterie(P); P.dirty = false; P.saved = true; }
 };
 const ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 2v10M3.5 8.5L7 12l3.5-3.5"/></svg>';

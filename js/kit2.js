@@ -71,7 +71,7 @@ C.a206cSteps = () => [st('Source', 'ref', { of: 'q_a206b' }),
   st('Personnalisée ajoutée6', 'custom', { col: 'A_Revoir', type: 'bool', src: F.rev })];
 C.a206c = () => ({ id: 'q_a206c', name: 'atelier_M206_Colonnes', m2: true, load: false, refresh: true, steps: C.a206cSteps() });
 /* 207 : libellés normalisés par une fonction à référentiels */
-Object.assign(F, {"norm1": "(Valeur as any, Champ as text) as nullable text =>\nlet\n    // Libellés officiels, par champ\n    Referentiels = [\n        Attraction = [\n            dragon = \"Dragon\",\n            pirates = \"Pirates\",\n            #\"wonder wheel\" = \"Wonder Wheel\",\n            #\"sky tower\" = \"Sky Tower\"\n        ],\n        Statut = [\n            terminee = \"Terminée\",\n            #\"terminée\" = \"Terminée\",\n            planifiee = \"Planifiée\",\n            #\"planifiée\" = \"Planifiée\"\n        ],\n        Type = [\n            preventive = \"Préventive\",\n            #\"préventive\" = \"Préventive\",\n            corrective = \"Corrective\",\n            inspection = \"Inspection\"\n        ]\n    ],\n\n    Referentiel = Record.Field(Referentiels, Champ),\n\n    // Clé de comparaison : nettoyée, sans espaces aux extrémités, en minuscules\n    Cle =\n        if Valeur = null then\n            null\n        else\n            Text.Lower(\n                Text.Trim(Text.Clean(Text.From(Valeur))),\n                \"fr-FR\"\n            )\nin\n    if Cle = null or Cle = \"\" then\n        null\n    else if Record.HasFields(Referentiel, Cle) then\n        Record.Field(Referentiel, Cle)\n    else\n        Text.From(Valeur)", "norm2": "(Valeur as any, Champ as text) as nullable text =>\nlet\n    // Libellés officiels, par champ\n    Referentiels = [\n        Attraction = [\n            dragon = \"Dragon\",\n            pirates = \"Pirates\",\n            #\"wonder wheel\" = \"Wonder Wheel\",\n            #\"sky tower\" = \"Sky Tower\"\n        ],\n        Statut = [\n            terminee = \"Terminée\",\n            #\"terminée\" = \"Terminée\",\n            planifiee = \"Planifiée\",\n            #\"planifiée\" = \"Planifiée\"\n        ],\n        Type = [\n            preventive = \"Préventive\",\n            #\"préventive\" = \"Préventive\",\n            corrective = \"Corrective\",\n            // NOM-M207-01, pièce pédagogique :\n            // dans cet export, Correctif = Corrective\n            correctif = \"Corrective\",\n            inspection = \"Inspection\"\n        ]\n    ],\n\n    Referentiel = Record.Field(Referentiels, Champ),\n\n    // Clé de comparaison : nettoyée, sans espaces aux extrémités, en minuscules\n    Cle =\n        if Valeur = null then\n            null\n        else\n            Text.Lower(\n                Text.Trim(Text.Clean(Text.From(Valeur))),\n                \"fr-FR\"\n            )\nin\n    if Cle = null or Cle = \"\" then\n        null\n    else if Record.HasFields(Referentiel, Cle) then\n        Record.Field(Referentiel, Cle)\n    else\n        Text.From(Valeur)", "ctlNorm": "let\n    Attractions = {\"Dragon\", \"Pirates\", \"Wonder Wheel\", \"Sky Tower\"},\n    Statuts = {\"Terminée\", \"Planifiée\"},\n    Types = {\"Préventive\", \"Corrective\", \"Inspection\"},\n\n    Absente =\n        [Attraction_Normalisee] = null\n        or [Statut_Normalise] = null\n        or [Type_Maintenance_Normalise] = null,\n\n    NonReconnue =\n        ([Attraction_Normalisee] <> null\n            and not List.Contains(Attractions, [Attraction_Normalisee]))\n        or ([Statut_Normalise] <> null\n            and not List.Contains(Statuts, [Statut_Normalise]))\n        or ([Type_Maintenance_Normalise] <> null\n            and not List.Contains(Types, [Type_Maintenance_Normalise])),\n\n    Modifiee =\n        [Attraction_Normalisee] <> [Attraction]\n        or [Statut_Normalise] <> [Statut]\n        or [Type_Maintenance_Normalise] <> [Type_Maintenance]\nin\n    if NonReconnue then\n        \"Valeur non reconnue\"\n    else if Absente then\n        \"Information absente\"\n    else if Modifiee then\n        \"Normalisation appliquée\"\n    else\n        \"Conforme sans changement\"", "test207": "let\n    Source = #table(\n        {\"Champ\", \"Valeur\"},\n        {\n            {\"Attraction\", \" DRAGON \"},\n            {\"Attraction\", \"Dragon Junior\"},\n            {\"Attraction\", null},\n            {\"Statut\", \"TERMINEE\"},\n            {\"Statut\", \"Non terminée\"},\n            {\"Type\", \"Correctif\"},\n            {\"Type\", \"Correctif urgent\"}\n        }\n    )\nin\n    Source", "cle": "if [Attraction] = null then\n    null\nelse\n    Text.Lower(\n        Text.Trim(\n            Text.Clean(\n                Text.From([Attraction])\n            )\n        ),\n        \"fr-FR\"\n    )"});
+Object.assign(F, {"norm1": "(Valeur as any, Champ as text) as nullable text =>\nlet\n    // Libellés officiels, par champ\n    Referentiels = [\n        Attraction = [\n            dragon = \"Dragon\",\n            pirates = \"Pirates\",\n            #\"wonder wheel\" = \"Wonder Wheel\",\n            #\"sky tower\" = \"Sky Tower\"\n        ],\n        Statut = [\n            terminee = \"Terminée\",\n            #\"terminée\" = \"Terminée\",\n            planifiee = \"Planifiée\",\n            #\"planifiée\" = \"Planifiée\"\n        ],\n        Type = [\n            preventive = \"Préventive\",\n            #\"préventive\" = \"Préventive\",\n            corrective = \"Corrective\",\n            inspection = \"Inspection\"\n        ]\n    ],\n\n    Referentiel = Record.Field(Referentiels, Champ),\n\n    // Clé de comparaison : nettoyée, sans espaces aux extrémités, en minuscules\n    Cle =\n        if Valeur = null then\n            null\n        else\n            Text.Lower(\n                Text.Trim(Text.Clean(Text.From(Valeur))),\n                \"fr-FR\"\n            )\nin\n    if Cle = null or Cle = \"\" then\n        null\n    else if Record.HasFields(Referentiel, Cle) then\n        Record.Field(Referentiel, Cle)\n    else\n        Text.From(Valeur)", "norm2": "(Valeur as any, Champ as text) as nullable text =>\nlet\n    // Libellés officiels, par champ\n    Referentiels = [\n        Attraction = [\n            dragon = \"Dragon\",\n            pirates = \"Pirates\",\n            #\"wonder wheel\" = \"Wonder Wheel\",\n            #\"sky tower\" = \"Sky Tower\"\n        ],\n        Statut = [\n            terminee = \"Terminée\",\n            #\"terminée\" = \"Terminée\",\n            planifiee = \"Planifiée\",\n            #\"planifiée\" = \"Planifiée\"\n        ],\n        Type = [\n            preventive = \"Préventive\",\n            #\"préventive\" = \"Préventive\",\n            corrective = \"Corrective\",\n            // NOM-M207-01, pièce reçue d’Oscar le 8 juin :\n            // dans cet export, Correctif = Corrective\n            correctif = \"Corrective\",\n            inspection = \"Inspection\"\n        ]\n    ],\n\n    Referentiel = Record.Field(Referentiels, Champ),\n\n    // Clé de comparaison : nettoyée, sans espaces aux extrémités, en minuscules\n    Cle =\n        if Valeur = null then\n            null\n        else\n            Text.Lower(\n                Text.Trim(Text.Clean(Text.From(Valeur))),\n                \"fr-FR\"\n            )\nin\n    if Cle = null or Cle = \"\" then\n        null\n    else if Record.HasFields(Referentiel, Cle) then\n        Record.Field(Referentiel, Cle)\n    else\n        Text.From(Valeur)", "ctlNorm": "let\n    Attractions = {\"Dragon\", \"Pirates\", \"Wonder Wheel\", \"Sky Tower\"},\n    Statuts = {\"Terminée\", \"Planifiée\"},\n    Types = {\"Préventive\", \"Corrective\", \"Inspection\"},\n\n    Absente =\n        [Attraction_Normalisee] = null\n        or [Statut_Normalise] = null\n        or [Type_Maintenance_Normalise] = null,\n\n    NonReconnue =\n        ([Attraction_Normalisee] <> null\n            and not List.Contains(Attractions, [Attraction_Normalisee]))\n        or ([Statut_Normalise] <> null\n            and not List.Contains(Statuts, [Statut_Normalise]))\n        or ([Type_Maintenance_Normalise] <> null\n            and not List.Contains(Types, [Type_Maintenance_Normalise])),\n\n    Modifiee =\n        [Attraction_Normalisee] <> [Attraction]\n        or [Statut_Normalise] <> [Statut]\n        or [Type_Maintenance_Normalise] <> [Type_Maintenance]\nin\n    if NonReconnue then\n        \"Valeur non reconnue\"\n    else if Absente then\n        \"Information absente\"\n    else if Modifiee then\n        \"Normalisation appliquée\"\n    else\n        \"Conforme sans changement\"", "test207": "let\n    Source = #table(\n        {\"Champ\", \"Valeur\"},\n        {\n            {\"Attraction\", \" DRAGON \"},\n            {\"Attraction\", \"Dragon Junior\"},\n            {\"Attraction\", null},\n            {\"Statut\", \"TERMINEE\"},\n            {\"Statut\", \"Non terminée\"},\n            {\"Type\", \"Correctif\"},\n            {\"Type\", \"Correctif urgent\"}\n        }\n    )\nin\n    Source", "cle": "if [Attraction] = null then\n    null\nelse\n    Text.Lower(\n        Text.Trim(\n            Text.Clean(\n                Text.From([Attraction])\n            )\n        ),\n        \"fr-FR\"\n    )"});
 C.fnNorm = v => ({ id: 'q_fn207', name: 'fn_Normaliser', m2: true, blank: true, load: false, refresh: true, steps: [st('Source', 'mstep', { src: v === 1 ? F.norm1 : F.norm2 })] });
 C.libSteps = () => [st('Source', 'ref', { of: 'q_dates' }),
   st('Personnalisée ajoutée', 'custom', { col: 'Attraction_Normalisee', type: 'text', src: 'fn_Normaliser([Attraction], "Attraction")' }),
@@ -141,9 +141,9 @@ K2.shown = (x, name) => { const pb = x.pbi; if (!pb.q2El) return false; const q 
 K2.n = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /* Consignes types */
-K2.stepTodo = (q, i, name) => [`Renomme l’étape « ${q.steps[i].name} » en ${name} : Étapes appliquées, touche ⋯ à droite de l’étape, puis Renommer.`, ['[data-q="steps"]', `[data-q="stm:${i}"]`, '.menu [data-k="rename"]', '.q2-rs']];
+K2.stepTodo = (q, i, name) => [`Renomme l’étape « ${q.steps[i].name} » en ${name} : touche ⋯ à sa droite, puis Renommer.`, ['[data-q="steps"]', `[data-q="stm:${i}"]`, '.menu [data-k="rename"]', '.q2-rs']];
 K2.colTodo = (col, to) => [`Renomme la colonne ${col} en ${to} : sélectionne-la, puis Transformer › Renommer.`, [`[data-q="hd:${col}"]`, '[data-q="tab:Transformer"]', '[data-q="cmd:rename"]', '.dlg input', '[data-d="ok"]']];
-K2.showTodo = (x, name) => [`Affiche la requête ${name} : touche Requêtes en haut à gauche, puis son nom.`, ['[data-q="qd"]', K2.q(x, name) ? `[data-q="qsel:${K2.q(x, name).id}"]` : null]];
+K2.showTodo = (x, name) => [`Affiche la requête ${name} : touche Requêtes, puis son nom.`, ['[data-q="qd"]', K2.q(x, name) ? `[data-q="qsel:${K2.q(x, name).id}"]` : null]];
 /* Sélecteur de fichiers : suit le dossier ouvert, puis donne les cibles pour atteindre un dossier et un fichier */
 K2.dirWatch = x => {
   const s = { dir: null };
@@ -234,7 +234,7 @@ K2.work = async function (x, o) {
   /* Power Query s'ouvre directement quand l'étape se fait dans l'éditeur */
   if ((o.open !== undefined ? o.open : o.editor !== false) && !pbi.q2El) K2.open(x, typeof o.cur === 'function' ? o.cur() : o.cur);
   const evalNow = () => {
-    if (o.editor !== false && !pbi.q2El) { x.todo('Rouvre l’éditeur Power Query : Accueil, Transformer les données.'); x.guide(['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']); return; }
+    if (o.editor !== false && !pbi.q2El) { x.todo('Rouvre l’éditeur Power Query : Accueil › Transformer les données.'); x.guide(['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']); return; }
     const r = o.next();
     if (r === true) return true;
     if (!r) return;
@@ -282,7 +282,7 @@ K2.work = async function (x, o) {
     saveas: ({ name, ext }) => {
       if (!o.saveAs) return x.oops('', 'Pas d’enregistrement pour l’instant.');
       if (ext !== 'pbix') return x.oops(o.extErr || '', 'Garde le format Fichiers Power BI (*.pbix).');
-      if (name === 'Wonderland_Pilotage') return x.oops(o.overErr || '', `Le checkpoint 110 doit rester séparé : enregistre la copie sous ${o.saveAs}.`);
+      if (name === 'Wonderland_Pilotage') return x.oops(o.overErr || '', `Le fichier du module 1 doit rester tel quel : enregistre la copie sous ${o.saveAs}.`);
       if (name !== o.saveAs) return x.oops(o.nameErr || '', `Écris exactement ${o.saveAs}.`);
       pbi.closeDialog(); P().name = name; P().saved = true; P().dirty = false; pbi.render();
       return evalNow();
@@ -322,10 +322,10 @@ K2.branch = async function (x, o) {
     cur: o.src, editor: false, open: true, wrongQuery: e.edit || '',
     next: () => {
       const s = S();
-      if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil, Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
+      if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil › Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
       if (!s) return [`Volet Requêtes : touche ⋯ à côté de ${o.src}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, src()), '.menu [data-k="ref"]']];
       if (s.name !== o.name) return [`Renomme la nouvelle requête ${o.name} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-      if (s.load !== false) return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+      if (s.load !== false) return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
       if (!deps && depsOpen) return ['Observe le schéma, puis ferme-le.', ['[data-d="close"]']];
       if (!deps) return ['Vérifie ses dépendances : Affichage › Dépendances de requête.', ['[data-q="tab:Affichage"]', '[data-q="cmd:deps"]']];
       return true;
@@ -348,7 +348,7 @@ K2.branch = async function (x, o) {
       if (p.kind === 'group' || p.kind === 'newGroup') return true;
       if (['add', 'edit', 'del', 'delEnd', 'moveStep', 'renameStep', 'code', 'type'].includes(p.kind)) {
         const q = p.target || p.q;
-        if (q && q.name === o.src) return x.oops(e.srcEdit || e.edit || '', `${o.src} reste le témoin de départ : ne la modifie pas.`);
+        if (q && q.name === o.src) return x.oops(e.srcEdit || e.edit || '', `${o.src} sert de point de comparaison : ne la modifie pas.`);
         if (q && q !== s) return x.oops(e.edit || '', 'Ne modifie pas les préparations précédentes.');
         return x.oops('', 'Aucune transformation pour l’instant : règle d’abord la nouvelle requête.');
       }
@@ -405,7 +405,7 @@ K2.prof = (x, qn, col, todo) => K2.work(x, {
     if (!K2.shown(x, qn)) return K2.showTodo(x, qn);
     if (s.qd) return ['Ferme le volet Requêtes pour retrouver l’aperçu.', ['[data-q="qdx"]']];
     if (s.scope !== 'all' && T && T.rows.length > 1000) return ['Barre d’état : profilage sur l’ensemble des données.', ['[data-q="scope"]', '.menu [data-k="all"]']];
-    if (!(s.prof && s.sel.length === 1 && s.sel[0] === col)) return [todo || `Affiche le profil de ${col} : sélectionne la colonne, puis Affichage › Profil de colonne.`, s.prof ? [`[data-q="hd:${col}"]`] : [`[data-q="hd:${col}"]`, '[data-q="tab:Affichage"]', '[data-q="cmd:prof"]']];
+    if (!(s.prof && s.sel.length === 1 && s.sel[0] === col)) return [todo || (s.prof ? `Touche l’en-tête de ${col} pour voir son profil.` : `Affiche le profil de ${col} : sélectionne la colonne, puis Affichage › Profil de colonne.`), s.prof ? [`[data-q="hd:${col}"]`] : [`[data-q="hd:${col}"]`, '[data-q="tab:Affichage"]', '[data-q="cmd:prof"]']];
     return true;
   },
   on: { 'q2.scope': p => { const T = K2.T(x, qn); if (p.scope === 'top' && T && T.rows.length > 1000) return x.oops('', 'Garde l’ensemble des données : les 1 000 premières lignes ne couvrent pas tout.'); } }
@@ -415,17 +415,20 @@ K2.prof = (x, qn, col, todo) => K2.work(x, {
 K2.types = (x, o) => {
   const pbi = x.pbi, LOC = PQE.LOCALES;
   const ty = c => { const T = K2.T(x, o.q); const z = T && T.cols.find(k => k.n === c); return z ? z.t : null; };
-  const hd = c => `[data-q="hd:${c}"]`, MULTI = ['[data-q="tab:Accueil"]', '[data-q="cmd:multi"]'];
+  /* Sélection multiple : pastille Ctrl en haut de l'éditeur (sur ordinateur, Ctrl+clic sur les en-têtes) */
+  const hd = c => `[data-q="hd:${c}"]`, MULTI = ['[data-q="cmd:multi"]'];
   const want = {}; o.groups.forEach(([cols, t, loc]) => cols.forEach(c => { want[c] = [t, loc || null]; }));
   const pick = (cols, multi, sel) => {
     if (cols.length === 1) {
       const c = cols[0];
       if (sel.length === 1 && sel[0] === c) return { say: `Touche l’en-tête de ${c}`, t: [] };
-      if (multi) return { say: `Désactive la sélection multiple (Accueil), puis touche ${c}`, t: MULTI.concat([hd(c)]) };
+      if (multi) return { say: `Touche Ctrl pour sortir de la sélection multiple, puis l’en-tête de ${c}`, t: MULTI.concat([hd(c)]) };
       return { say: `Touche l’en-tête de ${c}`, t: [hd(c)] };
     }
     const extra = sel.filter(c => !cols.includes(c)), miss = cols.filter(c => !(multi && sel.includes(c)));
-    return { say: `${multi ? 'En sélection multiple' : 'Active la sélection multiple (Accueil)'}, touche ${cols.join(', ')}${extra.length ? `, et retire ${extra.join(', ')} de la sélection` : ''}`, t: (multi ? [] : MULTI).concat(extra.map(hd), miss.map(hd)) };
+    if (!multi) return { say: `Touche Ctrl en haut (Ctrl+clic sur ordinateur), puis les en-têtes ${cols.join(', ')}`, t: MULTI.concat(miss.map(hd)) };
+    if (extra.length) return { say: `Retire ${extra.join(', ')} de la sélection : touche ${extra.length > 1 ? 'leurs en-têtes' : 'son en-tête'}`, t: extra.map(hd) };
+    return { say: `Touche les en-têtes ${cols.join(', ')}`, t: miss.map(hd) };
   };
   return K2.work(x, Object.assign({
     cur: o.q, edit: [o.q], ops: [],
@@ -444,7 +447,7 @@ K2.types = (x, o) => {
         }
         if (k.t.length) return [`${k.say}.`, k.t];
         if (!loc) return [`Transformer › Type de données › ${TYN[t]}.`, ribbon.concat([`.menu [data-k="${t}"]`])];
-        return ['Transformer › Type de données › Utiliser les paramètres régionaux…', ribbon.concat(['.menu [data-k="locale"]'])];
+        return ['Transformer › Type de données › Utilisation des paramètres régionaux…', ribbon.concat(['.menu [data-k="locale"]'])];
       }
       return true;
     },
@@ -455,7 +458,7 @@ K2.types = (x, o) => {
         const w = want[c];
         if (!w) return x.oops('', `${c} garde son type pour l’instant.`);
         if (w[0] !== p.type) return x.oops('', `${c} attend le type ${TYN[w[0]]}.`);
-        if (w[1] && !p.loc) return x.oops(o.implicitErr || '', `Précise la convention du fichier : Utiliser les paramètres régionaux…, ${LOC[w[1]]}.`);
+        if (w[1] && !p.loc) return x.oops(o.implicitErr || '', `Ce fichier écrit les nombres avec un point : passe par Utilisation des paramètres régionaux…, ${LOC[w[1]]}.`);
         if (w[1] && p.loc !== w[1]) return x.oops('', `Le fichier utilise le point décimal et les dates ISO : ${LOC[w[1]]}.`);
       }
       return true;
@@ -501,7 +504,7 @@ K2.blank = (x, o) => {
         return ['Ouvre l’éditeur avancé de la requête vide : Accueil › Éditeur avancé.', ['[data-q="tab:Accueil"]', '[data-q="cmd:adv"]']];
       }
       if (f.name !== o.name) { if (!K2.shown(x, f.name)) return K2.showTodo(x, f.name); return [`Renomme la requête ${o.name} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']]; }
-      if (!isFn(f) && f.load !== false) { if (!K2.shown(x, f.name)) return K2.showTodo(x, f.name); return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']]; }
+      if (!isFn(f) && f.load !== false) { if (!K2.shown(x, f.name)) return K2.showTodo(x, f.name); return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']]; }
       return true;
     },
     tries: p => {
@@ -549,14 +552,14 @@ K2.final = async function (x, o) {
     const bad = K2.loaded(P());
     if (bad.length) {
       if (!pbi.q2El) return ['Ouvre Transformer les données pour vérifier les préparations.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
-      return [`Désactive le chargement de ${bad[0].name} : menu de la requête, Activer le chargement.`, ['[data-q="qd"]', K2.qmenu(x, bad[0]), '.menu [data-k="load"]']];
+      return [`Désactive le chargement de ${bad[0].name} : menu de la requête, décoche Activer le chargement.`, ['[data-q="qd"]', K2.qmenu(x, bad[0]), '.menu [data-k="load"]']];
     }
     if (!w.applied) {
       if (!pbi.q2El) return ['Ouvre Transformer les données, puis valide avec Fermer et appliquer.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
       if (pbi.q2.qd) return ['Ferme le volet Requêtes, puis valide avec Fermer et appliquer.', ['[data-q="qdx"]', '[data-q="tab:Accueil"]', '[data-q="cmd:apply"]', '.menu [data-k="apply"]']];
       return ['Valide la préparation avec Fermer et appliquer.', ['[data-q="tab:Accueil"]', '[data-q="cmd:apply"]', '.menu [data-k="apply"]']];
     }
-    if (P().name !== o.name) return [`Enregistre une copie de travail sous ${o.name}.pbix : Fichier, Enregistrer sous.`, ['[data-a="file"]', '[data-b="saveas"]']];
+    if (P().name !== o.name) return [`Enregistre une copie de travail sous ${o.name}.pbix : Fichier › Enregistrer sous.`, ['[data-a="file"]', '[data-b="saveas"]']];
     return true;
   };
   await K2.work(x, w);
@@ -567,7 +570,7 @@ K2.REG = [
   { id: 'R01', c: 'Structure', t: 'Titre, notes et ligne vide au-dessus des en-têtes', ids: [], m: 202, cert: true },
   { id: 'R02', c: 'Structure', t: 'Ligne COMMENTAIRE ATELIER au milieu des interventions', ids: [], m: 202, cert: true },
   { id: 'R03', c: 'Structure', t: 'Lignes TOTAL PROVISOIRE et FIN EXPORT en bas du fichier', ids: [], m: 202, cert: true },
-  { id: 'R04', c: 'Absences', t: 'Technicien absent ou fait d’espaces', ids: ['M0012', 'M0400', 'M1090'], m: 203, cert: false },
+  { id: 'R04', c: 'Absences', t: 'Technicien manquant (vide ou fait d’espaces)', ids: ['M0012', 'M0400', 'M1090'], m: 203, cert: false },
   { id: 'R05', c: 'Absences', t: 'Attraction absente', ids: ['M0350'], m: 203, cert: false },
   { id: 'R06', c: 'Absences', t: 'Coût HT absent, N/A ou à confirmer', ids: ['M0025', 'M0450', 'M1050'], m: 203, cert: false },
   { id: 'R07', c: 'Répétitions', t: 'Identifiants présents deux fois', ids: ['M0899', 'M0949'], m: 204, cert: false },
@@ -575,7 +578,7 @@ K2.REG = [
   { id: 'R09', c: 'Dates', t: 'Formats de date mélangés', ids: ['M0055', 'M0550'], m: 205, cert: true },
   { id: 'R10', c: 'Libellés', t: 'Écritures différentes d’un même libellé', ids: ['M0150', 'M0180', 'M0700'], m: 207, cert: true },
   { id: 'R11', c: 'Montants', t: 'Montants saisis en texte', ids: ['M0070', 'M0085'], m: 210, cert: true },
-  { id: 'R12', c: 'Cohérence', t: 'Valeurs incohérentes à justifier : coût négatif, taux 20, TTC 9 999, durée négative ou nulle, statut Planifiée', ids: ['M0220', 'M0260', 'M0300', 'M0100', 'M0600', 'M0500'], m: 210, cert: false }
+  { id: 'R12', c: 'Cohérence', t: 'Valeurs étranges : coût négatif, TVA à 20 au lieu de 0,2, TTC à 9 999, durée négative ou nulle, statut Planifiée', ids: ['M0220', 'M0260', 'M0300', 'M0100', 'M0600', 'M0500'], m: 210, cert: false }
 ];
 
 /* ───────── Petits composants ───────── */
@@ -584,7 +587,9 @@ K2.facts = (items) => `<div class="k2-facts">${items.map(i => `<div><b>${esc(fr(
 /* Planche de classement à deux choix par ligne, validée globalement. Émet k2.pick puis k2.check {values} */
 /* Tri : une pile de cartes à ranger dans deux à quatre cases. Émet k2.pick et k2.check {values} */
 K2.sorter = (spec) => {
-  const B = window.J.tri({ ...spec, rows: spec.rows.map(r => ({ id: r.id, t: r.t, sub: r.sub })), ev: 'k2' });
+  /* Avec `attr` : attraction du registre (js/attr/), repli sur la roue ou les montagnes russes tant qu'elle n'existe pas */
+  const s = { ...spec, rows: spec.rows.map(r => ({ id: r.id, t: r.t, sub: r.sub })), ev: 'k2' };
+  const B = spec.attr ? window.J.make(spec.attr, s) : window.J.tri(s);
   const mark = B.mark; B.mark = bad => mark(bad || []);
   return B;
 };

@@ -111,30 +111,54 @@ function buzz(kind) {
 }
 const hostOf = el => (el && el.closest('.layer')) || document.body;
 function at(el, host) { const k = scaleOf(host) || 1, hr = host.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left + r.width / 2 - hr.left) / k, y: (r.top + r.height / 2 - hr.top) / k, w: host.offsetWidth }; }
-/* Gerbe d'étincelles dorées autour d'un élément */
+/* Gerbe d'étincelles dorées autour d'un élément : elles partent du bord de la boîte, jamais du libellé */
 function sparks(el, n = 14, spread = 1) {
   if (quick() || !el || !el.isConnected || !el.offsetWidth) return;
-  const host = hostOf(el), p = at(el, host);
+  const host = hostOf(el), p = at(el, host), k = scaleOf(host) || 1, r0 = el.getBoundingClientRect();
+  const rx = Math.min(70, r0.width / k / 2), ry = Math.min(40, r0.height / k / 2);
   const fx = h('<div class="fx" aria-hidden="true"></div>'); fx.style.left = p.x + 'px'; fx.style.top = p.y + 'px';
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i'), a = Math.PI * 2 * (i / n) + Math.random() * .6, d = (28 + Math.random() * 38) * spread, z = 4 + Math.random() * 5;
     if (i % 3 === 0) s.className = 'st';
     s.style.width = s.style.height = z.toFixed(1) + 'px';
     fx.appendChild(s);
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 8;
-    s.animate([{ transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${(dx * 1.2).toFixed(1)}px), calc(-50% + ${(dy * 1.2 + 26).toFixed(1)}px)) scale(.2)`, opacity: 0 }],
+    const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry, dx = ex + Math.cos(a) * d, dy = ey + Math.sin(a) * d - 8;
+    s.animate([{ transform: `translate(calc(-50% + ${ex.toFixed(1)}px), calc(-50% + ${ey.toFixed(1)}px)) scale(.3)`, opacity: 1 }, { transform: `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${(dx * 1.15).toFixed(1)}px), calc(-50% + ${(dy * 1.15 + 26).toFixed(1)}px)) scale(.2)`, opacity: 0 }],
       { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   }
   host.appendChild(fx); setTimeout(() => fx.remove(), 1100);
 }
 const BOLT = '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M7.2 1L1.5 9.2h4L4.6 15l5.9-8.4h-4z" fill="currentColor"/></svg>';
+/* Pastille « Combo ×N » : jamais sur un texte. Elle se pose sur la rangée d'ampoules de l'en-tête de l'attraction
+   (ou à droite de l'étiquette d'une question du panneau du bas) ; à défaut, à droite de l'élément touché. */
+function comboAnchor(el) {
+  const box = el.closest('.attr-root, .j-tri, .j-order, #answer, .tir');
+  if (!box) return null;
+  const prog = box.querySelector('.attr-prog, .j-prog');
+  if (prog && prog.offsetWidth) return { el: prog, side: 'over' };
+  const lbl = (el.closest('#answer') || box).querySelector('.j-lbl');
+  if (lbl && lbl.offsetWidth) return { el: lbl, side: 'right' };
+  return null;
+}
 function comboPill(el, n) {
   if (quick() || !el || !el.isConnected || !el.offsetWidth) return;
-  const host = hostOf(el), p = at(el, host);
+  const host = hostOf(el), k = scaleOf(host) || 1, hr = host.getBoundingClientRect();
   host.querySelectorAll(':scope > .fx-combo').forEach(x => x.remove());
   const c = h(`<div class="fx-combo" aria-hidden="true">${BOLT}<span>Combo ×${n}</span></div>`);
-  c.style.left = Math.max(70, Math.min(p.w - 70, p.x)) + 'px'; c.style.top = Math.max(60, p.y - 34) + 'px';
-  host.appendChild(c); setTimeout(() => c.remove(), 1350);
+  c.style.visibility = 'hidden'; host.appendChild(c);
+  const w = c.offsetWidth, hh = c.offsetHeight, W = host.offsetWidth, an = comboAnchor(el);
+  let x, y;
+  if (an) {
+    const r = an.el.getBoundingClientRect(), rt = (r.right - hr.left) / k, cy = (r.top + r.height / 2 - hr.top) / k;
+    x = an.side === 'over' ? rt - w / 2 : rt + 8 + w / 2; y = cy;
+  } else {
+    const r = el.getBoundingClientRect();
+    x = (r.right - hr.left) / k + 8 + w / 2; y = (r.top + r.height / 2 - hr.top) / k;
+    if (x + w / 2 > W - 6) { x = W - 6 - w / 2; y = (r.top - hr.top) / k - hh / 2 - 6; }
+  }
+  c.style.left = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x)) + 'px'; c.style.top = Math.max(hh / 2 + 4, y) + 'px';
+  c.style.visibility = '';
+  setTimeout(() => c.remove(), 1350);
 }
 /* Bonne réponse : la série continue (combo dès la deuxième d'affilée) et l'élément s'illumine */
 function win(el) {
@@ -158,7 +182,9 @@ const ICON = {
 };
 ICON.tir = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>';
 ICON.taupe = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5c0-5 3.1-9 7-9s7 4 7 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14" r="1.1" fill="currentColor"/><circle cx="14" cy="14" r="1.1" fill="currentColor"/><path d="M2.5 20h19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 3.5l4 4M17.5 5.5L13 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const NAME = { coaster: 'Montagnes russes', wheel: 'Grande roue', train: 'Petit train', tir: 'Stand de tir', taupe: 'Tape-taupe' };
+/* Questions éclair (x.ask) : le stand de tir devient l'attraction de la mission 107 */
+ICON.eclair = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 2.5L5 13.6h6l-1.4 7.9 8.9-11.6h-6.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const NAME = { coaster: 'Montagnes russes', wheel: 'Grande roue', train: 'Petit train', tir: 'Stand de tir', taupe: 'Tape-taupe', eclair: 'Question éclair' };
 /* Étiquette d'attraction pour les questions du panneau du bas */
 const tag = kind => `<span class="lbl j-lbl">${ICON[kind]}${NAME[kind]}</span>`;
 const head = (kind, n) => `<div class="j-head"><span class="j-attr">${ICON[kind]}${NAME[kind]}</span><span class="j-prog" role="img" aria-label="0 sur ${n}">${'<i></i>'.repeat(Math.min(n, 12))}</span></div>`;
@@ -187,6 +213,19 @@ const rowIcon = lab => {
   const k = /\.xlsx?$/.test(t) ? 'excel' : /\.csv$/.test(t) ? 'csv' : /\.pdf$/.test(t) ? 'pdf' : /_db$/.test(t) ? 'sql' : /^[a-z0-9-]+(\.[a-z0-9-]+)+\.(fr|com|org|net)$/.test(t) ? 'web' : null;
   return k ? optIcon(k === 'excel' ? 'Excel' : k === 'csv' ? 'CSV' : k === 'pdf' ? 'PDF' : k === 'sql' ? 'SQL' : 'Web') : '';
 };
+/* Libellé court : un mot d'une ou deux lettres reste attaché au suivant (jamais « À » seul en fin de ligne) */
+const glue = s => { const w = String(s).split(/ +/); let o = ''; for (let i = 0; i < w.length; i++) { o += w[i]; if (i < w.length - 1) o += w[i].length <= 2 && /\S/.test(w[i]) ? ' ' : ' '; } return o; };
+/* Aucun mot coupé au milieu : si le mot le plus long ne tient pas dans sa case, le libellé se resserre (jusqu'à 10,5 px).
+   Dernier recours (libellé trop long, à raccourcir) : la coupure est permise plutôt que le débordement, et la console le signale. */
+function fitWords(els, min = 10.5) {
+  for (const e of els) {
+    if (!e || !e.isConnected || !e.clientWidth) continue;
+    e.style.fontSize = ''; e.classList.remove('j-wrap');
+    let fs = parseFloat(getComputedStyle(e).fontSize) || 13, guard = 16;
+    while (e.scrollWidth > e.clientWidth + .5 && fs > min && guard--) { fs = Math.max(min, fs - .5); e.style.fontSize = fs + 'px'; }
+    if (e.scrollWidth > e.clientWidth + .5) { e.classList.add('j-wrap'); if (!fast()) console.warn('PBQ libellé trop long pour sa case :', e.textContent); }
+  }
+}
 const ARROW_L = '<svg class="j-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARROW_R = '<svg class="j-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TEINTES = ['#F2C811', '#4C9BE8', '#3FB592', '#7B5CF0', '#F07A5C', '#E0679B', '#0E8A9A', '#B08A00'];
@@ -197,13 +236,15 @@ const TEINTES = ['#F2C811', '#4C9BE8', '#3FB592', '#7B5CF0', '#F07A5C', '#E0679B
 function tri(spec) {
   const n = spec.options.length, two = n === 2, ev = spec.ev || 'k2';
   const kind = two ? 'coaster' : 'wheel', keyed = !!spec.key;
+  /* Appelé par J.make en repli : l'attraction prévue (attrKind) est inscrite au registre du parc, le moteur actuel joue */
+  const akind = spec.attrKind || kind;
   const keyOf = () => { const k = typeof spec.key === 'function' ? spec.key() : spec.key, o = {}; for (const i in k || {}) o[String(i)] = String(k[i]); return o; };
   const rows = spec.rows.map(r => ({ id: String(r.id), t: r.t, sub: r.sub }));
   const row = id => rows.find(r => r.id === id);
-  if (P.scr) P.scr('jeu', { type: two ? 'montagnes russes' : 'grande roue', title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => o[1]), rows: rows.map(r => r.t + (r.sub ? ' — ' + r.sub : '')) });
+  if (P.scr) P.scr('jeu', { type: two ? 'montagnes russes' : 'grande roue', attr: akind, title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => o[1]), rows: rows.map(r => r.t + (r.sub ? ' — ' + r.sub : '')) });
   const help = spec.help || (two ? 'Glisse le wagon vers la bonne voie, ou touche la voie.' : 'Glisse la carte sur la bonne nacelle, ou touche la nacelle.');
   const doneTxt = spec.doneText || (keyed ? (two ? 'Tous les wagons sont arrivés.' : 'Tout le monde est à bord.') : 'Toutes les cartes sont rangées.');
-  const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-tri ${two ? 'j-rc' : 'j-fw'} n${n}${keyed ? ' keyed' : ''}${spec.mini ? ' mini' : ''}">${spec.mini ? '' : head(kind, rows.length)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
+  const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-tri ${two ? 'j-rc' : 'j-fw'} n${n}${keyed ? ' keyed' : ''}${spec.mini ? ' mini' : ''}" data-attr="${esc(akind)}">${spec.mini ? '' : head(kind, rows.length)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
     <div class="j-scene"></div><p class="j-help">${esc(fr(help))}</p></div></div>`);
   const root = el.firstElementChild, scene = $('.j-scene', root);
   const stageHtml = `<div class="j-stage"><div class="j-pile"></div><div class="j-done"><p>${esc(fr(doneTxt))}</p>${keyed ? '' : `<button class="cta dark j-go" type="button">${esc(fr(spec.btn || 'Vérifier'))}</button>`}</div></div>`;
@@ -214,15 +255,15 @@ function tri(spec) {
   const zonesEl = two ? $('.j-zones', scene) : $('.fw-wheel', scene), fork = $('.rc-fork', scene);
   const vals = {}; const left = rows.map(r => r.id);
   let locked = false, busy = false, lifted = null, probing = false, A = 0;
-  const pickZone = v => { if (!busy && !locked && left.length) send(left[0], v); };
+  const pickZone = v => (!busy && !locked && left.length) ? send(left[0], v) : Promise.resolve(busy ? 'busy' : 'ignored');
   spec.options.forEach(([v, lab], i) => {
     v = String(v);
     if (two) {
-      const z = h(`<div class="j-zone rc-gate" data-z="${esc(v)}"><button class="j-zt" type="button" data-v="${esc(v)}">${i === 0 ? ARROW_L : ''}<span class="j-zl">${esc(fr(lab))}</span><i>0</i>${i === 1 ? ARROW_R : ''}</button><div class="j-in"></div></div>`);
+      const z = h(`<div class="j-zone rc-gate" data-z="${esc(v)}"><button class="j-zt" type="button" data-v="${esc(v)}">${i === 0 ? ARROW_L : ''}<span class="j-zl">${esc(glue(fr(lab)))}</span><i>0</i>${i === 1 ? ARROW_R : ''}</button><div class="j-in"></div></div>`);
       $('.j-zt', z).addEventListener('click', () => pickZone(v));
       zonesEl.appendChild(z);
     } else {
-      const z = h(`<button class="j-zone fw-cab" type="button" data-z="${esc(v)}" style="--t:${(360 * i / n).toFixed(3)}deg; --c:${TEINTES[i % TEINTES.length]}"><span class="fw-box">${optIcon(lab)}<span class="j-zl">${esc(fr(lab))}</span><span class="fw-pax"></span></span></button>`);
+      const z = h(`<button class="j-zone fw-cab" type="button" data-z="${esc(v)}" style="--t:${(360 * i / n).toFixed(3)}deg; --c:${TEINTES[i % TEINTES.length]}"><span class="fw-box">${optIcon(lab)}<span class="j-zl">${esc(glue(fr(lab)))}</span><span class="fw-pax"></span></span></button>`);
       z.addEventListener('click', () => pickZone(v));
       zonesEl.appendChild(z);
     }
@@ -267,6 +308,7 @@ function tri(spec) {
     if (Rcap < Infinity) cw = Math.round(Math.max(64, Math.min(cw, 2 * R * Math.sin(Math.PI / n) * .9)));
     root.classList.toggle('tight', Rcap < Infinity);
     st.style.setProperty('--cw', cw + 'px');
+    fitWords($$('.j-zl', zonesEl));
     let ch = 0; zones.forEach(z => { ch = Math.max(ch, $('.fw-box', z).offsetHeight); });
     const H = 8 + 2 * R + 10 + ch + 6;
     st.style.setProperty('--R', R + 'px'); st.style.height = H + 'px';
@@ -313,7 +355,7 @@ function tri(spec) {
   });
   let lastW = 0;
   /* Nouvelle largeur (rotation, redimensionnement) : la roue repart de sa taille normale, puis se resserre si besoin */
-  const relayout = () => { const w = scene.offsetWidth; if (!w || w === lastW) return; lastW = w; measure(); if (two) requestAnimationFrame(drawRails); else { Rcap = Infinity; drawWheel(); requestAnimationFrame(fitWheel); } };
+  const relayout = () => { const w = scene.offsetWidth; if (!w || w === lastW) return; lastW = w; measure(); if (two) { fitWords($$('.j-zl', zonesEl)); requestAnimationFrame(drawRails); } else { Rcap = Infinity; drawWheel(); requestAnimationFrame(fitWheel); } };
   if (window.ResizeObserver) { new ResizeObserver(relayout).observe(scene); if (!two) new ResizeObserver(() => requestAnimationFrame(fitWheel)).observe(root); }
   /* Carte soulevée : pendant le geste, un double flotte au-dessus de tout l'écran. Aucun cadre (plateau, dock) ne la coupe. */
   function lift(c, e) {
@@ -450,15 +492,15 @@ function tri(spec) {
   }
   /* Le choix d'une carte : jugé tout de suite si la solution est connue */
   async function send(id, v, dragged) {
-    if (locked || busy || left[0] !== id) return;
-    const z = zoneOf(v); if (!z) return;
+    if (locked || busy || left[0] !== id) return busy ? 'busy' : 'ignored';
+    const z = zoneOf(v); if (!z) return 'ignored';
     let ok = true;
     if (keyed) {
       ok = keyOf()[id] === v;
       if (!ok) {
         /* La mission explique l'erreur comme si toutes les autres cartes étaient bien rangées */
         const sim = { ...keyOf(), [id]: v }; let r;
-        probing = true; try { r = spec.probe ? spec.probe(sim) : probe(ev + '.check', { values: sim }); } finally { probing = false; }
+        probing = true; try { r = spec.probe ? spec.probe(sim, { id, v }) : probe(ev + '.check', { values: sim }); } finally { probing = false; }
         if (r === true) ok = true;
       }
     }
@@ -473,7 +515,7 @@ function tri(spec) {
       busy = false; drop(); lean(null);
       place(id, v);
       if (keyed) win(anchor(z));
-      return;
+      return 'ok';
     }
     z.classList.add('no'); if (two) shake(z);
     announce(`Pas dans « ${labOf(v)} ».`);
@@ -481,6 +523,7 @@ function tri(spec) {
     z.classList.remove('no'); lean(null);
     busy = false; drop();
     const t = top(); if (t) t.classList.remove('nope');
+    return 'no';
   }
   function place(id, v) {
     const i = left.indexOf(id); if (i < 0) return;
@@ -505,7 +548,7 @@ function tri(spec) {
   function finish() {
     if (!quick()) requestAnimationFrame(() => { const sc = root.closest('.board, .lesson-card, .ans-card') || root; if (sc.scrollHeight > sc.clientHeight) { const r1 = scene.getBoundingClientRect(), r0 = sc.getBoundingClientRect(); if (r1.top < r0.top) sc.scrollBy({ top: r1.top - r0.top - 12, behavior: 'smooth' }); } });
     if (!keyed) return;
-    harvest(two ? 'coaster' : 'wheel', { title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => [String(o[0]), o[1]]), rows, key: keyOf(), why: spec.why || null });
+    harvest(akind, { title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => [String(o[0]), o[1]]), rows, key: keyOf(), why: spec.why || null, ...(spec.scene ? { scene: spec.scene } : {}) });
     busy = true;
     root.classList.add('fete'); bulbs();
     const end = () => { busy = false; check(); };
@@ -520,12 +563,13 @@ function tri(spec) {
   }
   /* Toucher une carte rangée (sans solution) la remet sur la pile */
   function unplace(id, silent) {
-    if (locked || busy || vals[id] === undefined) return;
+    if (locked || busy || vals[id] === undefined) return 'ignored';
     const v = vals[id]; delete vals[id];
     const chip = $(`.j-chip[data-r="${CSS.escape(id)}"]`, zonesEl); if (chip) shrink(chip);
     left.unshift(id); count(v); draw('back'); progress(root, rows.length - left.length, rows.length); bulbs();
-    if (silent) return;
+    if (silent) return 'ok';
     if (spec.onPick) spec.onPick({ row: id, value: null }); else act(ev + '.pick', { row: id, value: null });
+    return 'ok';
   }
   if (go) go.addEventListener('click', () => {
     if (locked) return;
@@ -548,7 +592,7 @@ function tri(spec) {
   };
   B.lock = () => {
     if (probing) return;
-    if (!keyed && !locked && !left.length) harvest(two ? 'coaster' : 'wheel', { title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => [String(o[0]), o[1]]), rows, key: { ...vals }, why: spec.why || null });
+    if (!keyed && !locked && !left.length) harvest(akind, { title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => [String(o[0]), o[1]]), rows, key: { ...vals }, why: spec.why || null, ...(spec.scene ? { scene: spec.scene } : {}) });
     locked = true; drop(); root.classList.add('j-locked', 'fete'); bulbs();
     $$('button', root).forEach(b => b.disabled = true);
     $$('.j-chip', zonesEl).forEach((c, i) => { if (!c.classList.contains('bad')) { c.style.setProperty('--i', i); c.classList.add('ok'); } });
@@ -558,6 +602,19 @@ function tri(spec) {
   spec.options.forEach(o => count(String(o[0])));
   draw();
   requestAnimationFrame(relayout);
+  /* Crochet de test commun (voir js/attr/README.md) : mêmes chemins de code qu'un toucher */
+  root.__attr = {
+    kind: akind, family: 'tri', keyed, seq: true, legacy: true,
+    pending: () => left.slice(),
+    values: () => ({ ...vals }),
+    options: () => spec.options.map(o => String(o[0])),
+    busy: () => busy, done: () => locked || root.classList.contains('fete'),
+    /* Une carte rangée (sans solution) se reprend d'un toucher ; sinon, toucher la voie ou la nacelle envoie la carte du dessus */
+    target: (id, v) => { id = String(id); if (v == null) return $(`.j-chip[data-r="${CSS.escape(id)}"]`, zonesEl); if (left[0] !== id) return null; const z = zoneOf(String(v)); return z ? (two ? $('.j-zt', z) : z) : null; },
+    answer: async (id, v) => { id = String(id); if (v == null) return unplace(id); if (vals[id] !== undefined) { if (vals[id] === String(v)) return 'ignored'; unplace(id); } if (left[0] !== id) return 'ignored'; return pickZone(String(v)); },
+    take: id => unplace(String(id)),
+    submit: () => { if (!go || !stage.classList.contains('fini')) return false; go.click(); return true; }
+  };
   /* Démonstration : la carte esquisse le geste vers la voie de droite (ou la nacelle du bas), puis revient */
   demo(two ? 'tri2' : 'roue', root, D => {
     const c = top(), z = two ? zones[1] : zones[0]; if (!c) return;
@@ -588,8 +645,9 @@ function order(spec) {
   const keyed = !!spec.key;
   const keyOf = () => (typeof spec.key === 'function' ? spec.key() : spec.key).map(String);
   const n = items.length, placed = [], tray = (spec.start || items.map(i => i[0])).map(String);
-  if (P.scr) P.scr('jeu', { type: 'petit train', title: spec.title || '', intro: spec.intro || '', items: items.map(i => i[1]) });
-  const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-order j-train${keyed ? ' keyed' : ''}">${head('train', n)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
+  const akind = spec.attrKind || 'train';
+  if (P.scr) P.scr('jeu', { type: 'petit train', attr: akind, title: spec.title || '', intro: spec.intro || '', items: items.map(i => i[1]) });
+  const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-order j-train${keyed ? ' keyed' : ''}" data-attr="${esc(akind)}">${head('train', n)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
     <div class="tr-line"><span class="tr-rail" aria-hidden="true"></span>
       <div class="tr-st tr-end tr-dep"><i></i><span>Départ</span></div>
       <ol class="tr-placed"></ol>
@@ -638,7 +696,7 @@ function order(spec) {
   tray.forEach(id => tix.appendChild(ticket(id)));
   /* La gare choisie : jugée tout de suite si l'ordre est connu */
   function choose(id) {
-    if (locked || busy || !tray.includes(id)) return;
+    if (locked || busy || !tray.includes(id)) return busy ? 'busy' : 'ignored';
     let ok = true;
     if (keyed) {
       const want = keyOf(); ok = want[placed.length] === id;
@@ -655,7 +713,7 @@ function order(spec) {
       loco.classList.remove('brake'); void loco.offsetWidth; loco.classList.add('brake');
       later(700, () => b.classList.remove('no'));
       announce(`${fr(label(id))} : pas encore.`);
-      return;
+      return 'no';
     }
     busy = true;
     tray.splice(tray.indexOf(id), 1); placed.push(id);
@@ -674,19 +732,21 @@ function order(spec) {
     announce(`Gare ${placed.length} : ${fr(label(id))}.`);
     act('order.change', { order: placed.slice() });
     later(quick() ? 0 : 440, () => { busy = false; reveal(tray.length ? slot : $('.tr-arr', line)); if (!tray.length) finish(); });
+    return 'ok';
   }
   /* Sans solution : toucher une gare posée la renvoie dans les billets */
   function back(id) {
-    if (locked || busy || !placed.includes(id)) return;
+    if (locked || busy || !placed.includes(id)) return 'ignored';
     placed.splice(placed.indexOf(id), 1); tray.push(id);
     const li = $(`.tr-placed > li[data-id="${CSS.escape(id)}"]`, list);
     flip([...$$('.tr-placed > li', list), slot, $('.tr-arr', line), ...$$('.tr-tk', tix)], () => { li.remove(); tix.appendChild(ticket(id)); renum(); refresh(); });
     B.flag(); progress(root, placed.length, n); placeLoco(null);
     act('order.change', { order: placed.slice() });
+    return 'ok';
   }
   function finish() {
     if (!keyed) return;
-    harvest('train', { title: spec.title || '', intro: spec.intro || '', items, key: keyOf(), why: spec.why || null });
+    harvest(akind, { family: 'ordre', title: spec.title || '', intro: spec.intro || '', items, key: keyOf(), why: spec.why || null, ...(spec.scene ? { scene: spec.scene } : {}) });
     busy = true; root.classList.add('arrive');
     placeLoco($('.tr-arr', line), quick() ? 0 : 900);
     const end = () => { busy = false; if (!locked && act('order.check', { order: placed.slice() }) === 'no' && go) shake(go); };
@@ -700,6 +760,17 @@ function order(spec) {
   B.lock = () => { if (probing) return; locked = true; root.classList.add('j-locked', 'arrive'); $$('.tr-placed > li', list).forEach((b, k) => b.style.setProperty('--i', k)); $$('button', root).forEach(b => b.disabled = true); if (go) go.textContent = fr('C’est juste'); placeLoco($('.tr-arr', line), 0); };
   B.draw = () => {};
   requestAnimationFrame(refresh);
+  /* Crochet de test commun (voir js/attr/README.md) */
+  const wait = () => new Promise(r => { const t0 = performance.now(), f = () => (!busy || performance.now() - t0 > 3000) ? r() : setTimeout(f, 20); f(); });
+  root.__attr = {
+    kind: akind, family: 'ordre', keyed, seq: false, legacy: true,
+    pending: () => tray.slice(), values: () => placed.slice(), options: () => items.map(i => i[0]),
+    busy: () => busy, done: () => locked || root.classList.contains('arrive'),
+    target: id => tk(String(id)) || (!keyed ? $(`.tr-placed > li[data-id="${CSS.escape(String(id))}"]`, list) : null),
+    answer: async id => { id = String(id); const r = tray.includes(id) ? choose(id) : !keyed ? back(id) : 'ignored'; await wait(); return r; },
+    take: id => back(String(id)),
+    submit: () => { if (!go || tray.length) return false; go.click(); return true; }
+  };
   /* Démonstration : le premier billet esquisse le trajet vers la voie */
   demo('train', root, D => {
     const b = $('.tr-tk', tix); if (!b) return;
@@ -709,5 +780,7 @@ function order(spec) {
   return B;
 }
 
-window.J = { tri, order, pairs, draggable, flip, tag, icon: k => ICON[k] || '', name: k => NAME[k] || '', fx: { buzz, sparks, combo: comboPill, win } };
+window.J = { tri, order, pairs, draggable, flip, tag, ICON, NAME, icon: k => ICON[k] || '', name: k => NAME[k] || '', fx: { buzz, sparks, combo: comboPill, win },
+  /* Outils partagés avec le socle des attractions (js/attr/_socle.js) */
+  demo, harvest, progress, glue, fitWords, inside, scaleOf, optIcon, rowIcon, BOLT };
 })();

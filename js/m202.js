@@ -21,12 +21,9 @@ const def = {
   id: 202,
   objectifs: ['Créer une requête de référence non chargée', 'Ajouter une colonne de traçabilité avant tout retrait', 'Retirer le contexte, promouvoir les en-têtes et écarter les lignes parasites', 'Prouver que les anomalies de contenu sont conservées'],
   intro: [
-    { bg: 'tri', n: 'Dimanche 7 juin, 10 h 50. La lumière des archives techniques clignote. Sur l’écran d’Oscar, l’export ressemble davantage à une note d’atelier qu’à une base de données.' },
-    { n: 'En haut, un titre occupe toute la largeur. Plus bas apparaissent des notes, une ligne vide, puis enfin les noms des colonnes.' },
-    { p: 'oscar', t: 'Nous comprenons maintenant les problèmes du fichier. Mais si chaque personne doit retrouver les bonnes lignes à la main, nous recommencerons à chaque nouvel export.' },
-    { p: 'pixel', t: 'Aujourd’hui, nous construisons une suite d’étapes reproductibles. Le fichier original restera intact.' },
-    { clear: 1, p: 'victoria', t: 'Le rapport présenté au conseil doit conserver exactement les mêmes résultats. Cette préparation appartient encore à l’atelier.' },
-    { card: { k: 'Le contrat de la mission', h: '1 100 interventions candidates, 13 colonnes', ul: ['prep_Maintenance_Brut reste inchangée', 'Nouvelle requête prep_Maintenance_Structure, non chargée', 'Une colonne de traçabilité : Ligne_Source', 'Les dates impossibles, montants textuels et valeurs nulles restent visibles'] } },
+    { bg: 'tri', n: 'Dimanche 7 juin, 10 h 50. En haut de l’export : un titre, des notes, une ligne vide. Les vrais noms de colonnes arrivent seulement à la ligne 6.' },
+    { p: 'victoria', t: 'Le rapport présenté au conseil doit conserver exactement les mêmes résultats. Cette préparation appartient encore à l’atelier.' },
+    { card: { k: 'Ta mission du jour', h: '1 100 interventions, 13 colonnes', ul: ['prep_Maintenance_Brut reste inchangée', 'Nouvelle requête prep_Maintenance_Structure, non chargée', 'Une colonne de traçabilité : Ligne_Source', 'Les dates impossibles, montants textuels et valeurs nulles restent visibles'] } },
     { btn: 'Comprendre la structure' }
   ],
   leconTitre: 'Une structure, pas une correction',
@@ -45,19 +42,19 @@ const def = {
     const draw = m => {
       $$('[data-g="d"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === m));
       $('[data-o="d"]', card).innerHTML = m === 'dup'
-        ? `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>${BRUT}</b><small>Excel › Navigation</small></div><div class="flow-box on"><b>Copie</b><small>Excel › Navigation, une seconde lecture du fichier, indépendante.</small></div></div><p class="lc-note">${esc(fr('Deux lectures du même fichier : si l’une évolue, l’autre l’ignore.'))}</p>`
-        : `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>${BRUT}</b><small>Excel › Navigation</small></div><div class="flow-box on hot"><b>${NAME}</b><small>Source = ${BRUT}, puis ses propres étapes.</small></div></div><p class="lc-note">${esc(fr('Une seule lecture du fichier. La nouvelle requête prolonge le résultat de la première.'))}</p>`;
+        ? `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>${BRUT}</b><small>Excel › Navigation</small></div><div class="flow-box on"><b>Copie</b><small>Excel › Navigation, recopiés : une seconde source à entretenir.</small></div></div><p class="lc-note">${esc(fr('Deux définitions du même fichier : si Oscar le déplace, il faut corriger les deux.'))}</p>`
+        : `<div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>${BRUT}</b><small>Excel › Navigation</small></div><div class="flow-box on hot"><b>${NAME}</b><small>Source = ${BRUT}, puis ses propres étapes.</small></div></div><p class="lc-note">${esc(fr('Une seule source à entretenir. La nouvelle requête part du résultat de la première.'))}</p>`;
     };
     $$('[data-g="d"] button', card).forEach(b => b.addEventListener('click', () => PBQ.act('lab.d', b.dataset.v)));
     draw('dup');
     await x.pixel('Pour travailler sans toucher à la préparation brute, deux options : la dupliquer, ou la référencer.');
-    x.todo('Compare les deux : touche Référence.');
+    x.todo('Touche Référence pour voir la différence.');
     x.target($('[data-g="d"] [data-v="ref"]', card));
     await x.wait({ 'lab.d': m => { draw(m); if (m === 'ref') return true; } });
     x.untarget();
-    await x.ok('La référence prolonge la requête brute : une seule lecture du fichier, une dépendance visible.');
+    await x.ok('La référence part du résultat de la requête brute : une seule source à entretenir, et un lien visible entre les deux.');
     $('[data-sec="2"]', card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }));
-    await x.pixel('Dans la référence, nous allons retrouver la structure. Et seulement la structure : les valeurs douteuses restent visibles.');
+    await x.pixel('Dans la référence, on va retrouver la structure. Et seulement la structure : les valeurs douteuses restent visibles.');
     await K2.ask(x, 'Quand ajouter la colonne Ligne_Source ?', [{ t: 'Avant de retirer la moindre ligne', ok: true }, { t: 'À la fin, une fois les lignes nettoyées', msg: 'Après les retraits, M0001 porterait le numéro 1 au lieu de 7 : l’adresse Excel serait perdue.' }]);
     await x.ok('Avant tout retrait : chaque intervention gardera son numéro de ligne dans le fichier reçu.');
   },
@@ -68,16 +65,16 @@ const def = {
       const S = () => P().queries.find(q => q.m2 && q !== brut() && K2.isRef(q, brut().id));
       x.app('pbi'); pbi.render();
       await x.say('victoria', 'Je veux pouvoir comparer la préparation avec ce que nous avons reçu. Conserve une version brute clairement identifiable.');
-      await x.pixel('Crée une référence de la requête brute, puis règle-la comme une préparation d’atelier.');
+      await x.pixel('Crée une référence de la requête brute : nom clair, pas de chargement.');
       let deps = false, depsOpen = false;
       await K2.work(x, {
         cur: BRUT, editor: false, open: true,
         next: () => {
           const s = S();
-          if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil, Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
+          if (!pbi.q2El) return ['Ouvre l’éditeur Power Query : Accueil › Transformer les données.', ['[data-a="tab:Accueil"]', '[data-a="cmd:transform"]']];
           if (!s) return [`Volet Requêtes : touche ⋯ à côté de ${BRUT}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, brut()), '.menu [data-k="ref"]']];
           if (s.name !== NAME) return [`Renomme la nouvelle requête ${NAME} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-          if (s.load !== false) return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (s.load !== false) return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (!deps && depsOpen) return ['Regarde d’où part la nouvelle requête, puis ferme le schéma.', ['[data-d="close"]']];
           if (!deps) return ['Vérifie le lien entre les deux requêtes : Affichage › Dépendances de requête.', ['[data-q="tab:Affichage"]', '[data-q="cmd:deps"]']];
           return true;
@@ -104,7 +101,7 @@ const def = {
         on: { 'q2.deps': () => { depsOpen = true; }, 'q2.depsClose': () => { if (depsOpen) deps = true; } }
       });
       await K2.ask(x, `Que contient la première étape de ${NAME} ?`, [{ t: `Source = ${BRUT}`, ok: true }, { t: 'Source = Excel.Workbook(File.Contents(…))', err: 'Dépendance non vérifiée' }]);
-      await x.ok('Une seule lecture du fichier : la structure se construit sur la requête brute, qui reste intacte. Les deux sont en italique, donc non chargées.');
+      await x.ok('La structure part de la requête brute, qui reste intacte. Si le fichier change de place, on ne corrige qu’elle. Les deux sont en italique, donc non chargées.');
     }, avance: EX1 },
 
     /* 2 — Conserver l'adresse de chaque ligne */
@@ -169,7 +166,7 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, Q = () => K2.q(x, NAME);
       K2.open(x, NAME);
-      await x.pixel('Ces cellules décrivent les champs. Elles doivent devenir les noms des colonnes.');
+      await x.pixel('Ces cellules décrivent les champs : elles vont devenir les noms des colonnes. Notre index aussi : la promotion lui donnera le nom 6, sa valeur sur cette ligne.');
       await K2.work(x, {
         cur: NAME, edit: [NAME], ops: ['promote', 'rename'],
         next: () => {
@@ -186,7 +183,7 @@ const def = {
           if (p.kind === 'add') {
             if (p.op === 'promote') return stepIdx(q, s => s.op === 'promote') >= 0 ? x.oops('Promotion exécutée deux fois') : true;
             if (p.op === 'rename') { const pr = (p.step.pairs || []).slice(-1)[0] || []; return pr[0] === '6' && pr[1] === 'Ligne_Source' ? true : x.oops(pr[0] === '6' ? 'Colonne technique laissée sous le nom 6' : 'Nom source modifié arbitrairement'); }
-            if (p.op === 'removeCols' || p.op === 'selectCols') return x.oops('Colonne Commentaire supprimée', 'Garde toutes les colonnes : elles contiennent des informations métier.');
+            if (p.op === 'removeCols' || p.op === 'selectCols') return x.oops('Colonne Commentaire supprimée', 'Garde toutes les colonnes : Commentaire porte le numéro de bon de chaque intervention.');
             if (p.op === 'type') return x.oops('Type modifié automatique conservé');
             if (p.op === 'enter') return x.oops('En-têtes saisis manuellement sans promotion');
           }
@@ -273,7 +270,7 @@ const def = {
       });
       await K2.num(x, 'M1100 est la dernière intervention. Quelle est sa Ligne_Source ?', [{ id: 'n', label: 'Ligne_Source' }], v => v.n === 1107 ? true : ['Suppression de M1100', 'Fais défiler jusqu’à la dernière ligne de l’aperçu.']);
       await K2.ask(x, 'Le total provisoire indiquait 420 000 € TTC. Que faire de ce montant ?', [{ t: 'Rien : recopié et non certifié, ce n’est pas une référence', ok: true }, { t: 'Ajuster les montants pour l’atteindre', err: 'Somme ajustée pour atteindre 420000' }]);
-      await x.ok('1 100 candidats. M1100 garde sa Ligne_Source 1 107, et aucun total de maintenance n’est déclaré fiable.');
+      await x.ok('1 100 interventions. M1100, la dernière, garde sa Ligne_Source 1 107. Et aucun total n’est déclaré fiable.');
     }, avance: EX6 },
 
     /* 7 — Prouver que la structure conserve les anomalies */
@@ -281,7 +278,7 @@ const def = {
       const pbi = x.pbi;
       K2.open(x, NAME);
       await x.say('oscar', 'Le fichier paraît plus propre. Comment savoir que nous n’avons pas aussi fait disparaître les problèmes à traiter ?');
-      await x.pixel('Mesurons ce que la structure a conservé. Profil sur l’ensemble des données, colonne ID_Intervention.');
+      await x.pixel('Vérifions qu’on n’a rien perdu : profil de ID_Intervention, sur toutes les lignes.');
       const s = () => pbi.q2;
       await K2.work(x, {
         cur: NAME,
@@ -302,7 +299,7 @@ const def = {
         return ['', 'Lis Nombre, Distinct et Unique dans les statistiques du profil.'];
       });
       await x.pixel('1 100 lignes, mais 1 098 identifiants : M0899 et M0949 apparaissent toujours deux fois. Vérifions deux valeurs douteuses dans l’aperçu.');
-      await K2.ask(x, 'Quelle est la Date_Demande de M0040, 40e ligne de l’aperçu ?', [{ t: '31/02/2026, toujours là', ok: true }, { t: '28/02/2026', err: 'Dates impossibles remplacées' }, { t: 'null', err: 'Dates impossibles remplacées' }]);
+      await K2.ask(x, 'Quelle est la Date_Demande de M0040, 40ᵉ ligne de l’aperçu ?', [{ t: '31/02/2026, toujours là', ok: true }, { t: '28/02/2026', err: 'Dates impossibles remplacées' }, { t: 'null', err: 'Dates impossibles remplacées' }]);
       await x.ok('La structure est propre, et toutes les anomalies de contenu sont encore là : dates impossibles, montants textuels, null, répétitions. Elles seront traitées une par une.');
     } },
 
@@ -311,7 +308,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P;
       K2.open(x, NAME);
       await x.say('victoria', 'Nous avons une structure exploitable. Je veux maintenant la preuve que le rapport du conseil n’a pas changé.');
-      await x.pixel('Les deux préparations restent non chargées. Fermer et appliquer, contrôle du modèle, puis copie de travail M202.');
+      await x.pixel('Rien n’est chargé. On valide avec Fermer et appliquer, puis on enregistre la copie M202.');
       await K2.final(x, {
         name: 'Wonderland_Pilotage_M202', cur: NAME,
         work: { loadErr: 'Table maintenance visible dans le modèle', overErr: 'Checkpoint 110 écrasé', nameErr: '', fileErr: 'Objets du rapport modifiés',
@@ -323,7 +320,7 @@ const def = {
         }
       });
       const c = K2.check110(P());
-      x.app('ctl202', K.lesson('Contrôle de persistance', 'Le checkpoint 110 est intact', `${K2.card110(P())}${K2.facts([[3, 'tables métier'], ['20', 'ventes · 40 billets'], ['1 310 €', 'chiffre d’affaires TTC'], [27, 'entrées historiques'], [50, 'passages']])}<p class="lc-note">${esc(fr(`${BRUT} et ${NAME} existent dans Power Query, sans table dans le modèle.`))}</p>`));
+      x.app('ctl202', K.lesson('Contrôle', 'Le rapport du module 1 n’a pas bougé', `${K2.card110(P())}${K2.facts([[3, 'tables du rapport'], ['20', 'ventes · 40 billets'], ['1 310 €', 'chiffre d’affaires TTC'], [27, 'entrées historiques'], [50, 'passages']])}<p class="lc-note">${esc(fr(`${BRUT} et ${NAME} existent dans Power Query, sans table dans le modèle.`))}</p>`));
       await K2.ask(x, 'Le total des ventes est toujours de 1 310 €. Cela suffit-il à prouver que rien n’a changé ?', [{ t: 'Non : il faut aussi vérifier tables, pages, objets, relations et mesures', ok: true }, { t: 'Oui, un total identique prouve tout', err: 'Réussite déclarée sans contrôle' }]);
       await x.ok(c.ok ? 'Trois tables, trois pages, vingt-six objets, aucune relation, aucune mesure DAX. La structure est enregistrée dans la copie M202.' : 'Copie M202 enregistrée.');
       x.app('pbi');
@@ -335,19 +332,19 @@ const def = {
     { p: 'oscar', t: 'Nous savons désormais où commence chaque information. Les problèmes ne sont plus noyés dans la mise en page.' },
     { p: 'gabriel', t: 'Et nous n’avons toujours pas transformé un montant inconnu en zéro. C’est essentiel.' },
     { p: 'pixel', t: 'La structure est prête. Maintenant, il faut comprendre ce que les valeurs veulent dire.' },
-    { card: { k: NAME, h: '1 100 candidats · 13 colonnes', chips: ['Contexte retiré', 'En-têtes promus', 'Note écartée', 'Pied écarté', 'Ligne_Source conservée'] } },
+    { card: { k: NAME, h: '1 100 interventions · 13 colonnes', chips: ['Contexte retiré', 'En-têtes promus', 'Note écartée', 'Pied écarté', 'Ligne_Source conservée'] } },
     { wait: 600 }
   ],
   recompense: { titre: 'Les en-têtes sont retrouvés !', sous: 'Une structure reproductible, sans toucher aux valeurs.', badge: 'b202', badgeNom: 'Architecte des colonnes', objet: 'etiqueteuse' },
   fiches: [
-    ['Référence', 'Pourquoi référencer une requête plutôt que la dupliquer ?', 'Une référence prolonge le résultat d’une autre requête : une seule lecture du fichier et une dépendance visible. Une copie relit la source de façon indépendante.'],
+    ['Référence', 'Pourquoi référencer une requête plutôt que la dupliquer ?', 'Une référence part du résultat d’une autre requête : une seule définition de la source et une dépendance visible. Une copie recopie toutes les étapes : deux sources à entretenir.'],
     ['Traçabilité', 'Quand ajouter une colonne d’index de traçabilité ?', 'Avant toute opération qui retire ou déplace des lignes. Elle garde l’adresse d’origine de chaque enregistrement.'],
     ['Supprimer les premières lignes', 'Quand utiliser Supprimer les premières lignes ?', 'Pour un export dont la partie supérieure est connue : ici 4 lignes de contexte et 1 ligne vide. Si cette structure change, le contrôle des en-têtes doit le révéler.'],
     ['Promouvoir les en-têtes', 'Que vérifier après Utiliser la première ligne pour les en-têtes ?', 'Les noms obtenus, l’index devenu « 6 » à renommer, et l’étape Type modifié ajoutée automatiquement, à retirer si les valeurs restent à diagnostiquer.'],
     ['Note ou commentaire', 'Comment retirer une note structurelle sans perdre les commentaires ?', 'En excluant la valeur exacte du marqueur dans la colonne d’identifiant. La colonne Commentaire des interventions reste intacte.'],
     ['Lignes de total', 'Que faire d’une ligne de total dans un export ?', 'L’écarter du détail. Un total recopié n’est ni une intervention, ni une référence fiable de réconciliation.'],
     ['Ce que l’on conserve', 'Comment prouver qu’une transformation n’a rien effacé de trop ?', 'En comparant les volumes et les valeurs connues : 1 100 lignes, 1 098 identifiants distincts, dates impossibles, null et montants textuels toujours présents.'],
-    ['Contrôle de persistance', 'Que vérifier après Fermer et appliquer ?', 'Le modèle, les pages, les objets, les relations, les mesures et les indicateurs historiques. Un total identique ne suffit pas.']
+    ['Contrôle final', 'Que vérifier après Fermer et appliquer ?', 'Le modèle, les pages, les objets, les relations, les mesures et les indicateurs historiques. Un total identique ne suffit pas.']
   ],
   suiteTitre: 'Dimanche, 11 h 20',
   suite: [

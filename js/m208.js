@@ -36,18 +36,12 @@ const def = {
   id: 208,
   objectifs: ['Prouver la couverture des douze mois, pas seulement leur nombre', 'Harmoniser les schémas avant l’ajout', 'Conserver la provenance de chaque ligne', 'Réconcilier volumes, identifiants et montants par mois'],
   intro: [
-    { bg: 'classeurs', n: 'Lundi 8 juin, 10 h 30. Bureau Data. Oscar dépose douze dossiers sur la table.' },
+    { bg: 'classeurs', n: 'Lundi 8 juin, 10 h 30. Bureau Data. Les douze dossiers sont ouverts sur la table.' },
     { p: 'oscar', t: 'Voici les exports de maintenance de l’année 2025. Un fichier par mois.' },
     { p: 'gabriel', t: 'J’ai retrouvé l’ancienne synthèse annuelle. Elle ne contient que onze mois.' },
-    { p: 'oscar', t: 'Novembre a peut-être été oublié. Ou enregistré ailleurs.' },
     { clear: 1, card: { k: 'Deux risques', h: 'Un fichier absent · Un fichier ajouté deux fois' } },
-    { p: 'pixel', t: 'Une consolidation peut produire un tableau apparemment correct tout en oubliant un mois ou en répétant ses données. Nous allons contrôler les fichiers et leurs contributions.' },
-    { clear: 1, card: { k: 'Septembre', h: 'CoutHT', p: 'Dans les autres fichiers : Cout_HT' } },
-    { p: 'gabriel', t: 'En septembre, la colonne s’appelle CoutHT. Et en octobre, les colonnes ne sont pas dans le même ordre.' },
-    { p: 'pixel', t: 'L’ajout de requêtes aligne les colonnes par leur nom. L’ordre peut varier, mais un nom différent crée un champ différent.' },
-    { clear: 1, p: 'victoria', t: 'Je veux une préparation annuelle dont nous pouvons expliquer chaque ligne et chaque total.' },
-    { p: 'oscar', t: 'Et nous conservons ces archives séparément du registre de mai 2026 ?' },
-    { p: 'victoria', t: 'Oui. Ce sont deux périmètres différents.' },
+    { p: 'pixel', t: 'Un tableau annuel peut avoir l’air juste avec un mois oublié et un autre en double. On va vérifier chaque fichier.' },
+    { clear: 1, p: 'victoria', t: 'Je veux une préparation annuelle dont nous pouvons expliquer chaque ligne et chaque total. Et elle reste à part du registre de mai 2026.' },
     { btn: 'Ajouter n’est pas fusionner' }
   ],
   leconTitre: 'Ajouter n’est pas fusionner',
@@ -57,10 +51,10 @@ const def = {
       <div data-sec="2" style="display:none; margin-top:14px"></div>`);
     x.app('lecon', card);
     const sc = card.firstElementChild;
-    await x.pixel('Aujourd’hui, nous empilons les événements mensuels. Nous ne cherchons pas de correspondance entre deux tables.');
+    await x.pixel('Aujourd’hui, on empile les interventions mois par mois. On ne cherche pas de correspondance entre deux tables.');
     await x.say('gabriel', 'Les colonnes doivent donc décrire les mêmes informations.');
     await x.pixel('Oui. Et les noms doivent être harmonisés avant l’ajout. À toi : que produit chaque situation ?');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Après l’ajout de janvier et février…', btn: 'Vérifier', options: [['ok', 'Aligné'], ['split', 'Deux colonnes'], ['null', 'Nulls ailleurs']],
+    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Après l’ajout de janvier et février…', btn: 'Vérifier', options: [['ok', 'Aligné'], ['split', 'Deux colonnes'], ['null', 'Complété par null']],
       rows: [['a', 'Février a les mêmes colonnes, dans un autre ordre', 'Mêmes noms'], ['b', 'Février nomme son coût CoutHT', 'Janvier : Cout_HT'], ['c', 'Février a une colonne Note_Export en plus', 'Janvier n’en a pas']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
     const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
     requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
@@ -108,7 +102,7 @@ const def = {
           }
           if (!K2.shown(x, n.name)) return K2.showTodo(x, n.name);
           if (n.name !== 'm208_11') return ['Renomme la requête m208_11 : touche son nom en haut, puis Renommer.', ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-          if (n.load !== false) return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (n.load !== false) return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           return true;
         },
         tries: p => {
@@ -152,15 +146,15 @@ const def = {
       };
       const look = m => K2.work(x, { cur: m, next: () => K2.shown(x, m) ? true : K2.showTodo(x, m), tries: still, on: only });
       await x.say('gabriel', 'Les montants semblent présents en janvier comme en septembre. Pourtant, les noms diffèrent.');
-      await x.pixel('Si nous ajoutons les tables ainsi, Cout_HT et CoutHT deviendront deux colonnes. Janvier sert de contrat : compare-lui chaque mois particulier.');
+      await x.pixel('Quand on empile, Power Query aligne les colonnes par leur nom, majuscules comprises. Tel quel, Cout_HT et CoutHT feraient deux colonnes. Janvier sert de modèle : compare chaque mois à janvier.');
       await look('m208_01');
       await x.pixel('Les huit champs de janvier : ID_Intervention, Date_Intervention, Attraction, Type_Maintenance, Duree_Heures, Cout_HT, TVA_Taux, Cout_TTC. Fais défiler les en-têtes vers la droite pour voir ceux de chaque mois.');
       await look('m208_09');
       await K2.ask(x, 'Septembre, comparé à janvier ?', [{ t: 'Huit colonnes aussi, mais le coût hors taxe s’appelle CoutHT', ok: true }, { t: 'Huit colonnes aussi : il est compatible', err: 'Comparaison limitée au nombre de colonnes' }, { t: 'CoutHT et Cout_HT, c’est déjà la même colonne', err: 'CoutHT considéré déjà identique à Cout_HT' }]);
       await look('m208_10');
-      await K2.ask(x, 'Et octobre ?', [{ t: 'Les huit mêmes noms, dans un autre ordre', ok: true }, { t: 'Rien de particulier', err: 'Différence de schéma ignorée' }, { t: 'Ses colonnes sont mélangées : il est inexploitable', err: 'Octobre déclaré inexploitable' }]);
+      await K2.ask(x, 'Et octobre ?', [{ t: 'Les huit mêmes noms, dans un autre ordre', ok: true }, { t: 'Rien de particulier', err: 'Différence de schéma ignorée', msg: 'Regarde l’ordre des en-têtes : octobre a les mêmes noms, mais pas dans le même ordre.' }, { t: 'Ses colonnes sont mélangées : il est inexploitable', err: 'Octobre déclaré inexploitable' }]);
       await look('m208_11');
-      await K2.ask(x, 'Et novembre ?', [{ t: 'Les huit champs, plus une colonne Note_Export', ok: true }, { t: 'Rien de particulier', err: 'Différence de schéma ignorée' }]);
+      await K2.ask(x, 'Et novembre ?', [{ t: 'Les huit champs, plus une colonne Note_Export', ok: true }, { t: 'Rien de particulier', err: 'Différence de schéma ignorée', msg: 'Note_Export n’existe qu’en novembre : après l’ajout, les autres mois auront null dans cette colonne.' }]);
       await K2.ask(x, 'Que faut-il faire pour octobre avant l’ajout ?', [{ t: 'Rien : l’ajout aligne les colonnes par leur nom', ok: true }, { t: 'Remettre ses valeurs dans l’ordre de janvier', err: 'Réorganisation manuelle des valeurs' }, { t: 'Renommer ses colonnes selon leur position', err: 'Tous les champs renommés selon leur position' }]);
       await x.ok('Septembre : un nom à harmoniser. Octobre : rien à faire, les noms suffisent. Novembre : une colonne optionnelle à préserver.');
     } },
@@ -168,7 +162,7 @@ const def = {
     /* 3 — Harmoniser sans perdre la note */
     { async run(x) {
       await x.say('oscar', 'CoutHT contient bien le coût hors taxe dans l’export de septembre. C’est l’ancien nom du même champ.');
-      await x.pixel('Cette équivalence est définie par le contrat du fichier : renomme la colonne dans m208_09.');
+      await x.pixel('Oscar confirme que c’est la même colonne : renomme-la dans m208_09.');
       await K2.work(x, {
         cur: 'm208_09', edit: ['m208_09'], ops: ['rename'],
         next: () => {
@@ -187,7 +181,7 @@ const def = {
           if (p.op === 'filter' || p.op === 'skip' || p.op === 'removeBottom' || p.op === 'distinct') return x.oops('Nombre de lignes modifié');
           if (p.op === 'dup' || (p.op === 'custom' && p.step.col === 'Cout_HT')) return x.oops('Deux colonnes de coût conservées sans contrôle');
           if (p.op === 'custom') return x.oops('Champs obligatoires manquants remplacés silencieusement par null');
-          if (p.op === 'rename') { const [from, to] = p.merge ? [p.col, p.name] : p.step.pairs[p.step.pairs.length - 1]; return from === 'CoutHT' && to === 'Cout_HT' ? true : x.oops('', 'Renomme seulement CoutHT, en Cout_HT : les sept autres champs portent déjà le nom du contrat.'); }
+          if (p.op === 'rename') { const [from, to] = p.merge ? [p.col, p.name] : p.step.pairs[p.step.pairs.length - 1]; return from === 'CoutHT' && to === 'Cout_HT' ? true : x.oops('', 'Renomme seulement CoutHT, en Cout_HT : les sept autres champs portent déjà le nom de janvier.'); }
         }
       });
       await K2.ask(x, 'Que faire pour Note_Export dans les onze autres mois ?', [{ t: 'Rien : l’ajout la complétera par null', ok: true }, { t: 'Y recopier la note de novembre', err: 'Note de novembre propagée à tous les mois' }]);
@@ -246,7 +240,7 @@ const def = {
           }
           if (!K2.shown(x, a.name)) return K2.showTodo(x, a.name);
           if (a.name !== ANN) return [`Renomme la requête ${ANN} : touche son nom en haut, puis Renommer.`, ['.q2-qname', '.menu [data-k="ren"]', '.dlg input', '[data-d="ok"]']];
-          if (a.load !== false) return ['Désactive son chargement : touche son nom, puis Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (a.load !== false) return ['Désactive son chargement : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           return true;
         },
         tries: p => {
@@ -269,32 +263,34 @@ const def = {
         }
       });
       await K2.num(x, `État de ${ANN}.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 96 && v.c === 11 ? true : ['', 'Lis la barre d’état de la nouvelle requête.']);
-      await K2.ask(x, '96 lignes : la consolidation est-elle validée ?', [{ t: 'Pas encore : un mois oublié et un mois répété pourraient se compenser', ok: true }, { t: 'Oui, 12 × 8 = 96', err: 'Total de 96 accepté sans contrôle des mois' }]);
-      await x.ok('96 lignes, 11 colonnes : huit champs métier, la note de novembre et la provenance. Les douze sources restent intactes.');
+      await K2.ask(x, '96 lignes : le tableau annuel est-il validé ?', [{ t: 'Pas encore : un mois oublié et un mois répété pourraient se compenser', ok: true }, { t: 'Oui, 12 × 8 = 96', err: 'Total de 96 accepté sans contrôle des mois' }]);
+      await x.ok('96 lignes, 11 colonnes : les huit champs de l’export, la note de novembre et la provenance. Les douze sources restent intactes.');
     }, avance: EX5 },
 
-    /* 6 — Définir les types selon le contrat */
+    /* 6 — Lire les nombres et les dates */
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('gabriel', 'Je vois 117.00. Notre poste affiche habituellement des virgules : ce fichier utilise-t-il une autre convention ?');
-      await x.pixel('Oui : le point décimal. On le précise lors de la conversion, avec les paramètres régionaux Anglais (États-Unis). D’abord les six colonnes de texte.');
+      await x.pixel('Oui : le point décimal. On le dira à Power Query avec les paramètres régionaux Anglais (États-Unis). D’abord les quatre colonnes de texte : la provenance est déjà en Texte.');
       const TEXT = ['ID_Intervention', 'Attraction', 'Type_Maintenance', 'Note_Export', 'Fichier_Source', 'Mois_Source'];
       const WANT = { Duree_Heures: 'dec', TVA_Taux: 'dec', Cout_HT: 'fixed', Cout_TTC: 'fixed', Date_Intervention: 'date' };
       TEXT.forEach(c => WANT[c] = 'text');
       const NOM = { text: 'Texte', dec: 'Nombre décimal', fixed: 'Nombre décimal fixe', date: 'Date' };
       const T = () => { const a = annQ(P()); return a ? K2.T(x, a.name) : null; };
       const ty = c => { const t = T(); const z = t && t.cols.find(k => k.n === c); return z ? z.t : null; };
-      const hd = c => `[data-q="hd:${c}"]`, MULTI = ['[data-q="tab:Accueil"]', '[data-q="cmd:multi"]'];
+      /* Sélection multiple : pastille Ctrl en haut de l'éditeur (sur ordinateur, Ctrl+clic sur les en-têtes) */
+      const hd = c => `[data-q="hd:${c}"]`, MULTI = ['[data-q="cmd:multi"]'];
       /* Sélection à obtenir : texte de consigne et cibles, selon l'état réel de la grille */
       const pick = (cols, multi, sel) => {
         if (cols.length === 1) {
           const c = cols[0];
-          if (multi) return { say: `Désactive la sélection multiple (Accueil), puis touche ${c}`, t: MULTI.concat([hd(c)]) };
+          if (multi) return { say: `Touche Ctrl pour sortir de la sélection multiple, puis l’en-tête de ${c}`, t: MULTI.concat([hd(c)]) };
           return { say: `Touche l’en-tête de ${c}`, t: sel.length === 1 && sel[0] === c ? [] : [hd(c)] };
         }
         const extra = sel.filter(c => !cols.includes(c)), miss = cols.filter(c => !(multi && sel.includes(c)));
-        const say = `${multi ? 'En sélection multiple' : 'Active la sélection multiple (Accueil)'}, touche ${cols.join(', ')}${extra.length ? `, et retire ${extra.join(', ')} de la sélection` : ''}`;
-        return { say, t: (multi ? [] : MULTI).concat(extra.map(hd), miss.map(hd)) };
+        if (multi && extra.length) return { say: `Retire d’abord ${extra.join(', ')} de la sélection : touche ${extra.length > 1 ? 'leurs en-têtes' : 'son en-tête'}`, t: extra.map(hd), only: true };
+        const say = multi ? `Touche les en-têtes ${cols.join(', ')}` : `Touche Ctrl en haut (Ctrl+clic sur ordinateur), puis les en-têtes ${cols.join(', ')}`;
+        return { say, t: (multi ? [] : MULTI).concat(miss.map(hd)) };
       };
       await K2.work(x, {
         cur: ANN, edit: [ANN], ops: [],
@@ -304,13 +300,15 @@ const def = {
           const txt = TEXT.filter(c => ty(c) !== 'text');
           if (txt.length) {
             const k = pick(txt, multi, sel);
+            if (k.only) return [`${k.say}.`, k.t];
             return [`${k.say}, puis Transformer › Type de données › Texte.`, k.t.concat(['[data-q="tab:Transformer"]', '[data-q="cmd:type"]', '.menu [data-k="text"]'])];
           }
           for (const [cols, kk] of [[['Duree_Heures', 'TVA_Taux'], 'dec'], [['Cout_HT', 'Cout_TTC'], 'fixed'], [['Date_Intervention'], 'date']]) {
             const left = cols.filter(c => ty(c) !== kk);
             if (!left.length) continue;
             const k = pick(left, multi, sel);
-            return [`${k.say}, puis Transformer › Type de données › Utiliser les paramètres régionaux… : ${NOM[kk]}, Anglais (États-Unis).`, k.t.concat(['[data-q="tab:Transformer"]', '[data-q="cmd:type"]', '.menu [data-k="locale"]', '[data-x="t"]', `.menu [data-k="${kk}"]`, '[data-x="l"]', '.menu [data-k="en-US"]', '[data-d="ok"]'])];
+            if (k.only) return [`${k.say}.`, k.t];
+            return [`${k.say}, puis Transformer › Type de données › Utilisation des paramètres régionaux… : ${NOM[kk]}, Anglais (États-Unis).`, k.t.concat(['[data-q="tab:Transformer"]', '[data-q="cmd:type"]', '.menu [data-k="locale"]', '[data-x="t"]', `.menu [data-k="${kk}"]`, '[data-x="l"]', '.menu [data-k="en-US"]', '[data-d="ok"]'])];
           }
           return true;
         },
@@ -322,7 +320,7 @@ const def = {
             if (c === 'ID_Intervention' && p.type !== 'text') return x.oops('ID convertis en nombres');
             if (c === 'Mois_Source' && p.type !== 'text') return x.oops('Mois_Source converti en date sans besoin');
             if (c === 'TVA_Taux' && p.type === 'int') return x.oops('TVA convertie en entier');
-            if (c === 'TVA_Taux' && p.type === 'pct') return x.oops('0,20 interprété comme 0,20 %');
+            if (c === 'TVA_Taux' && p.type === 'pct') return x.oops('', 'Pourcentage marcherait aussi : 0,2 s’afficherait 20 %. Mais on garde Nombre décimal, comme le fichier.');
             if (['Cout_HT', 'Cout_TTC'].includes(c) && p.type === 'text') return x.oops('Montants laissés en texte');
             if (w !== p.type) return x.oops('', `${c} attend le type ${NOM[w]}.`);
             if (w !== 'text' && !p.loc) return x.oops('Conversion selon une culture implicite');
@@ -334,20 +332,20 @@ const def = {
         done: p => { if (p.kind === 'type' && pbi.q2) { pbi.q2.sel = []; pbi.q2.multi = false; if (pbi.q2El) pbi.q2render(); } }
       });
       await K2.ask(x, 'TVA_Taux vaut 0,2. Que signifie ce taux ?', [{ t: '20 %', ok: true }, { t: '0,2 %', err: '0,20 interprété comme 0,20 %' }]);
-      await x.ok('Aucune erreur de conversion : des montants lus avec le point décimal, des dates ISO, une TVA de 20 %, et la provenance gardée en texte.');
+      await x.ok('Aucune erreur de conversion : des montants lus avec le point décimal, des dates ISO (elles se lisent avec tous les paramètres régionaux), une TVA de 20 %, et la provenance gardée en texte.');
     }, avance: EX6 },
 
     /* 7 — Réconcilier chaque mois */
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('victoria', 'Le total annuel est utile, mais je veux aussi voir la contribution de chaque mois.');
-      await x.say('gabriel', 'Nous pourrons ainsi détecter une absence ou une répétition.');
+      await x.say('oscar', 'Le logiciel tient un journal d’export : pour chaque fichier, le nombre de lignes et les totaux. Je vous l’ai imprimé.');
       await x.pixel('Commençons par les identifiants.');
       await K2.prof(x, ANN, 'ID_Intervention');
       await K2.num(x, 'Profil de ID_Intervention.', [{ id: 'd', label: 'Distinct' }, { id: 'v', label: 'Vide' }], v => v.d === 96 && v.v === 0 ? true : ['', 'Lis Distinct et Vide dans le profil.']);
       await K2.prof(x, ANN, 'Note_Export');
       await K2.num(x, 'Combien de lignes portent une note Note_Export ?', [{ id: 'n', label: 'Notes renseignées' }], v => v.n === 8 ? true : v.n === 0 ? ['Note de novembre perdue'] : v.n === 88 ? ['', '88 lignes sont vides : compte celles qui portent une note.'] : ['', 'Lis le profil : nombre de lignes moins lignes vides.']);
-      await x.pixel('Dans une vue temporaire, contrôlons chaque ligne : le TTC doit valoir HT × (1 + TVA) à un centime près, et la date doit tomber dans le mois déclaré.');
+      await x.pixel('Dans une vue temporaire, contrôlons chaque ligne : le TTC doit valoir HT × (1 + TVA) à un centime près, et la date doit tomber dans le mois déclaré. Une mauvaise étiquette de mois se verrait tout de suite.');
       await x.formula(K2.F.ctlLigne, 'Formule · Controle_Ligne');
       const V = () => tmps(P()).find(q => q.tmp208 === 'ctl');
       await K2.tmp(x, { src: ANN, flag: 'tmp208', kind: 'ctl', ops: ['custom'],
@@ -387,26 +385,28 @@ const def = {
         }
       });
       await K2.num(x, 'Relève dans le regroupement la contribution de septembre.', [{ id: 'l', label: 'Lignes · 2025-09' }, { id: 'ht', label: 'Cout_HT_Total · 2025-09' }], v => v.l === 8 && v.ht === 1700 ? true : !v.ht ? ['Septembre sans coût accepté'] : ['', 'Lis la ligne 2025-09 du regroupement.']);
-      /* Référentiel du jeu fourni, à côté des contributions calculées par le joueur */
+      /* Journal d’export imprimé par Oscar, à côté des contributions calculées par le joueur */
       const G = K2.T(x, V().name), by = {};
       (G ? G.rows : []).forEach(r => { by[r.Mois_Source] = r; });
-      const cell = (v, ref) => `<td style="text-align:right">${v === undefined || v === null ? '—' : esc(euros(v))}<small style="display:block;color:var(--gris)">réf. ${esc(K2.n(ref))}</small></td>`;
+      const cell = (v, ref) => `<td style="text-align:right">${v === undefined || v === null ? '—' : esc(euros(v))}<small style="display:block;color:var(--gris)">journal ${esc(K2.n(ref))}</small></td>`;
       const tot = k => Object.values(by).reduce((a, r) => a + (Number(r[k]) || 0), 0);
-      x.app('ref208', K.lesson('Réconciliation', 'Tes contributions, face au référentiel du jeu 2025', `<table class="tbl" style="width:100%"><thead><tr><th><span class="thc">Mois</span></th><th style="text-align:right"><span class="thc">Lignes</span></th><th style="text-align:right"><span class="thc">HT (€)</span></th><th style="text-align:right"><span class="thc">TTC (€)</span></th></tr></thead><tbody>${REF.map((r, i) => { const g = by['2025-' + MM(i + 1)] || {}; return `<tr><td>${esc(MOIS[i])}</td>${cell(g.Lignes, 8)}${cell(g.Cout_HT_Total, r[0])}${cell(g.Cout_TTC_Total, r[1])}</tr>`; }).join('')}<tr><td><b>Année</b></td>${cell(tot('Lignes'), 96)}${cell(tot('Cout_HT_Total'), 18000)}${cell(tot('Cout_TTC_Total'), 21600)}</tr></tbody></table>`));
-      await K2.ask(x, 'Les douze contributions concordent-elles avec le référentiel ?', [{ t: 'Oui : huit lignes et les mêmes montants pour chaque mois', ok: true }, { t: 'Le total annuel concorde, cela suffit', err: 'Total annuel seul vérifié' }]);
+      x.app('ref208', K.lesson('Réconciliation', 'Tes contributions, face au journal d’export', `<table class="tbl" style="width:100%"><thead><tr><th><span class="thc">Mois</span></th><th style="text-align:right"><span class="thc">Lignes</span></th><th style="text-align:right"><span class="thc">HT (€)</span></th><th style="text-align:right"><span class="thc">TTC (€)</span></th></tr></thead><tbody>${REF.map((r, i) => { const g = by['2025-' + MM(i + 1)] || {}; return `<tr><td>${esc(MOIS[i])}</td>${cell(g.Lignes, 8)}${cell(g.Cout_HT_Total, r[0])}${cell(g.Cout_TTC_Total, r[1])}</tr>`; }).join('')}<tr><td><b>Année</b></td>${cell(tot('Lignes'), 96)}${cell(tot('Cout_HT_Total'), 18000)}${cell(tot('Cout_TTC_Total'), 21600)}</tr></tbody></table>`));
+      await K2.ask(x, 'Les douze contributions concordent-elles avec le journal d’export ?', [{ t: 'Oui : huit lignes et les mêmes montants pour chaque mois', ok: true }, { t: 'Le total annuel concorde, cela suffit', err: 'Total annuel seul vérifié' }]);
       await K2.ask(x, 'Un analyste obtient 96 lignes, mais a ajouté janvier deux fois et oublié février. Que montrerait ce regroupement ?', [{ t: 'Seize lignes pour janvier, aucune pour février, et des identifiants répétés', ok: true }, { t: 'Rien : 96 lignes, c’est le bon total', err: 'Total annuel seul vérifié' }]);
+      await x.say('gabriel', 'Notre vieille synthèse annonçait 16 140 € HT. Il manquait novembre : 1 860 €.');
       x.app('pbi');
-      await x.ok('Douze contributions conformes, 96 identifiants distincts, chaque TTC cohérent et chaque date dans son mois. Ces totaux contrôlent le jeu 2025, pas les coûts de mai 2026.');
+      await x.ok('Douze mois conformes, 96 identifiants différents, des TTC justes et des dates dans le bon mois. Attention : ces chiffres valent pour les archives 2025, pas pour mai 2026.');
     }, avance: EX6 },
 
-    /* 8 — Sauvegarder sans mélanger les périmètres */
+    /* 8 — Ranger et sauvegarder */
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       await x.say('oscar', 'Nous avons maintenant une préparation annuelle. Peut-on la laisser dans le projet pour les prochaines missions ?');
-      await x.say('victoria', 'Oui, avec ses sources et ses contrôles. Mais le rapport historique reste inchangé.');
+      await x.say('victoria', 'Oui, avec ses sources et ses contrôles. Mais le rapport du conseil reste inchangé.');
+      await x.pixel('Pour douze fichiers rangés au même endroit, Power BI a aussi un connecteur Dossier : il empile tout et note le nom de chaque fichier. Mais il applique les mêmes étapes à tous : CoutHT en septembre, il ne l’aurait pas vu.');
       await K2.work(x, { cur: LIB, next: () => K2.shown(x, LIB) ? true : K2.showTodo(x, LIB) });
       await K2.num(x, `État de ${LIB}, le registre de mai 2026.`, [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1099 && v.c === 29 ? true : v.l === 1195 ? ['Registre principal remplacé par l’annuel'] : ['', 'Le registre n’a pas bougé depuis la mission 207 : lis sa barre d’état.']);
-      await K2.ask(x, 'Victoria : « Qu’est-ce qui prouve que la consolidation est juste ? »', [{ t: 'Les contrôles recalculés : douze contributions de huit lignes, 96 identifiants, des totaux conformes', ok: true }, { t: 'Power Query n’affiche aucune erreur', err: 'Validation annoncée sans contrôle' }]);
+      await K2.ask(x, 'Victoria : « Qu’est-ce qui prouve que le tableau annuel est juste ? »', [{ t: 'Les contrôles recalculés : douze contributions de huit lignes, 96 identifiants, des totaux conformes', ok: true }, { t: 'Power Query n’affiche aucune erreur', err: 'Validation annoncée sans contrôle' }]);
       await K2.final(x, {
         name: 'Wonderland_Pilotage_M208', cur: ANN,
         work: { loadErr: 'Consolidation chargée', overErr: 'Checkpoint écrasé', fileErr: 'Indicateurs historiques modifiés', delErr: 'Sources mensuelles supprimées sans réorganisation maîtrisée',
@@ -427,26 +427,24 @@ const def = {
     { bg: 'classeurs', n: 'Lundi 8 juin, 12 h 05. Les douze contributions apparaissent dans la préparation annuelle. Chaque mois possède huit lignes. Les totaux concordent. La provenance reste visible.' },
     { card: { k: ANN, h: '96 lignes · 12 mois', chips: ['18 000 € HT', '21 600 € TTC', 'Provenance sur chaque ligne'] } },
     { p: 'gabriel', t: 'Un total correct peut masquer deux erreurs qui se compensent.' },
-    { p: 'pixel', t: 'C’est pourquoi nous contrôlons les contributions, pas uniquement le résultat final.' },
+    { p: 'pixel', t: 'C’est pour ça qu’on contrôle chaque mois, pas seulement le total.' },
     { wait: 600 }
   ],
   recompense: { titre: 'Année reconstituée !', sous: 'Douze mois, chacun une fois, chaque ligne avec sa provenance.', badge: 'b208', badgeNom: 'Assembleur des archives', objet: 'bibliotheque' },
   fiches: [
-    ['Inventaire', 'Que vérifie un inventaire de consolidation ?', 'Les sources attendues, leur unicité et leur couverture temporelle : douze requêtes ne prouvent pas douze mois.'],
+    ['Inventaire', 'Que vérifie l’inventaire d’un tableau annuel ?', 'Les sources attendues, leur unicité et leur couverture temporelle : douze requêtes ne prouvent pas douze mois.'],
     ['Schéma', 'Sur quoi repose la compatibilité de deux tables à empiler ?', 'Sur les noms et la signification des champs. L’ordre visuel des colonnes est un contrôle distinct.'],
     ['Harmoniser', 'Faut-il traiter une colonne optionnelle comme une colonne obligatoire ?', 'Non : on renomme ce qui est validé, on préserve l’optionnel, et une colonne obligatoire manquante doit être signalée.'],
     ['Provenance', 'Pourquoi ajouter le fichier et le mois avant l’empilement ?', 'Pour relier chaque ligne à sa source et contrôler la contribution de chaque fichier.'],
     ['Ajouter', 'Que vérifier après un ajout de requêtes ?', 'Le résultat par source, même quand le total général paraît correct.'],
-    ['Types et culture', 'Comment lire 117.00 sur un poste français ?', 'En précisant la convention du fichier lors de la conversion : paramètres régionaux Anglais (États-Unis), point décimal.'],
+    ['Types et paramètres régionaux', 'Comment lire 117.00 sur un poste français ?', 'En précisant la convention du fichier lors de la conversion : Utilisation des paramètres régionaux…, Anglais (États-Unis), point décimal.'],
     ['Réconciliation', 'Que combine une réconciliation annuelle ?', 'Volumes, provenance, unicité des identifiants et contrôles numériques, mois par mois.'],
-    ['Périmètres', 'Une consolidation peut-elle rester dans Power Query sans alimenter le modèle ?', 'Oui. La séparation des périmètres protège les analyses existantes.']
+    ['Rester à part', 'Un tableau annuel peut-il rester dans Power Query sans alimenter le modèle ?', 'Oui. Le garder à part protège les analyses existantes.']
   ],
   suiteTitre: 'Lundi, 13 h 30',
   suite: [
     { bg: 'connexions', n: 'Oscar ouvre un autre dossier. Une table contient des codes d’équipements ; une seconde, leurs zones et leurs responsables.' },
-    { p: 'oscar', t: 'Dans cet export, les interventions ne portent que le code de l’équipement. Les informations descriptives se trouvent dans un référentiel séparé.' },
-    { p: 'gabriel', t: 'Si un code apparaît deux fois dans le référentiel, que deviendra une intervention après rapprochement ?' },
-    { p: 'pixel', t: 'Nous allons devoir contrôler les clés avant de développer les résultats. Une fusion mal préparée peut multiplier les lignes.' }
+    { p: 'gabriel', t: 'Si un code apparaît deux fois dans le référentiel, que deviendra une intervention après rapprochement ?' }
   ],
   accroche: 'Douze exports, un mois répété, un nom de colonne qui change : empiler une année et prouver chaque contribution.',
   fin(P) { EX6(P); EX8(P); }

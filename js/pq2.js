@@ -144,13 +144,14 @@ P_.q2top = function (q) {
   return h(`<div class="q2-top">
     <button class="q2-qbtn" data-q="qd" aria-label="Volet Requêtes">${QI.list}<span>Requêtes</span><b>${n}</b></button>
     <button class="q2-qname ${q && !loadOf(q) ? 'nl' : ''}" data-q="qmenu:${q ? esc(q.id) : ''}">${q ? esc(q.name).replace(/_/g, '_<wbr>') : 'Aucune requête'}</button>
+    ${q ? `<button class="q2-qbtn" data-q="cmd:multi" aria-pressed="${this.q2.multi ? 'true' : 'false'}" aria-label="Sélection multiple des colonnes : sur ordinateur, Ctrl+clic sur les en-têtes">${QI.multi}<span>Ctrl</span></button>` : ''}
     <button class="q2-x" data-q="x" aria-label="Fermer Power Query">${I.close}</button></div>`);
 };
 const RB = {
   'Accueil': [['apply', 'Fermer et appliquer', 'apply', 1], ['newsource', 'Nouvelle source', 'get', 1], ['enter', 'Entrer des données', 'enter'], '|', ['refresh', 'Actualiser l’aperçu', 'refresh', 1], ['props', 'Propriétés', 'props'], ['adv', 'Éditeur avancé', 'code'], ['manage', 'Gérer', 'manage', 1], '|',
     ['choose', 'Choisir des colonnes', 'choose'], ['rmcols', 'Supprimer les colonnes', 'cols', 1], ['keeprows', 'Conserver les lignes', 'keep', 1], ['rmrows', 'Supprimer les lignes', 'rmrows', 1], '|', ['sortasc', 'Trier croissant', 'sortA'], ['sortdesc', 'Trier décroissant', 'sortZ'], '|',
     ['split', 'Fractionner la colonne', 'split', 1], ['group', 'Regrouper par', 'group'], ['type', 'Type de données', 'type', 1], ['promote', 'Utiliser la première ligne pour les en-têtes', 'promote', 1], ['replace', 'Remplacer les valeurs', 'replace'], '|',
-    ['merge', 'Fusionner des requêtes', 'merge', 1], ['append', 'Ajouter des requêtes', 'append', 1], '|', ['multi', 'Sélection multiple', 'multi']],
+    ['merge', 'Fusionner des requêtes', 'merge', 1], ['append', 'Ajouter des requêtes', 'append', 1]],
   'Transformer': [['group', 'Regrouper par', 'group'], ['promote', 'Utiliser la première ligne pour les en-têtes', 'promote', 1], ['count', 'Compter les lignes', 'count'], '|', ['type', 'Type de données', 'type', 1], ['rename', 'Renommer', 'rename'], ['replace', 'Remplacer les valeurs', 'replace'], ['fill', 'Remplir', 'fill', 1], '|',
     ['split', 'Fractionner la colonne', 'split', 1], ['format', 'Format', 'format', 1], ['extract', 'Extraire', 'extract', 1]],
   'Ajouter une colonne': [['custom', 'Colonne personnalisée', 'custom'], ['invoke', 'Appeler une fonction personnalisée', 'invoke'], ['cond', 'Colonne conditionnelle', 'cond'], ['index', 'Colonne d’index', 'index', 1], ['dupcol', 'Dupliquer la colonne', 'dupcol'], '|', ['aformat', 'Format', 'format', 1], ['aextract', 'Extraire', 'extract', 1]],

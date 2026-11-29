@@ -37,7 +37,7 @@ function EX7r(P) { putReg(P, DOSSIERS.map(d => d.id)); }
 function EX8(P) { P.queries = P.queries.filter(q => !q.tmp205); P.name = 'Wonderland_Pilotage_M205'; P.saved = true; P.dirty = false; }
 
 const norm = s => String(s || '').replace(/\s+/g, '');
-const regCard = rows => `<table class="tbl wrap" style="width:100%"><thead><tr><th><span class="thc">Dossier</span></th><th><span class="thc">Constat</span></th><th><span class="thc">Pièce attendue</span></th></tr></thead><tbody>${rows.map(d => `<tr><td><b>${esc(d.id)}</b><br><small>Ligne ${d.src}</small></td><td>${esc(fr(d.cause))}<br><small>${esc(fr(d.brut))}</small></td><td>${esc(fr(d.preuve))}</td></tr>`).join('')}</tbody></table>`;
+const regCard = rows => `<table class="tbl wrap" style="width:100%"><thead><tr><th><span class="thc">Dossier</span></th><th><span class="thc">Constat</span></th><th><span class="thc">Pièce attendue</span></th></tr></thead><tbody>${rows.map(d => `<tr><td><b>${esc(d.id)}</b><br><small>Ligne ${d.src}</small></td><td>${PBQ.nw(esc(fr(d.cause)))}<br><small>${PBQ.nw(esc(fr(d.brut)))}</small></td><td>${PBQ.nw(esc(fr(d.preuve)))}</td></tr>`).join('')}</tbody></table>`;
 
 /* Profil d'une colonne sur l'ensemble des données */
 const seeProfile = (x, col, todo) => K2.work(x, {
@@ -123,18 +123,13 @@ const def = {
     { card: { k: 'Date_Demande', h: '31/02/2026' } },
     { p: 'gabriel', t: 'Je peux comprendre un montant mal saisi. Mais une intervention au 31 février…' },
     { p: 'oscar', t: 'Le fichier a été repris manuellement. Il peut y avoir une erreur de jour, de mois ou de transcription.' },
-    { clear: 1, card: { k: 'Trois corrections imaginables', h: '28 février · 3 mars · 31 mars', p: 'Puis les trois propositions disparaissent.' } },
-    { p: 'pixel', t: 'Plusieurs corrections sont imaginables. Aucune n’est démontrée. Nous devons signaler l’erreur avant de demander la date correcte.' },
+    { p: 'pixel', t: 'Trois corrections sont imaginables : 28 février, 3 mars, 31 mars. Aucune n’est prouvée. On signale l’erreur, puis on demande la vraie date.' },
     { clear: 1, card: { k: 'Une autre cellule', h: '12/31/2026' } },
-    { p: 'gabriel', t: 'Celle-ci ne fonctionne pas non plus. Il n’existe pas de trente et unième mois.' },
-    { p: 'pixel', t: 'Selon une convention américaine, elle pourrait désigner le 31 décembre. Mais notre export couvre mai 2026 : trouver une façon de la lire ne prouve pas qu’elle appartient au bon périmètre.' },
-    { clear: 1, card: { k: 'Une troisième intervention', h: 'Demande 28/05/2026 · Intervention 2026-05-14' } },
-    { p: 'oscar', t: 'Cette date est écrite autrement, mais elle existe.' },
-    { p: 'pixel', t: 'Oui. Pourtant, elle place l’intervention quatorze jours avant la demande. Le format et la chronologie sont deux contrôles différents.' },
+    { p: 'pixel', t: 'À l’américaine, ce serait le 31 décembre. Mais l’export couvre mai 2026 : arriver à la lire ne veut pas dire qu’elle est juste.' },
     { clear: 1, p: 'victoria', t: 'Je veux des dates exploitables, mais aussi des explications sur ce qui reste incertain.' },
-    { btn: 'Quatre questions pour une date' }
+    { btn: 'Quatre portes pour une date' }
   ],
-  leconTitre: 'Quatre questions pour une date',
+  leconTitre: 'Quatre portes pour une date',
   async lecon(x) {
     const DOORS = [['pres', 'Présence'], ['lect', 'Lecture'], ['peri', 'Période'], ['chrono', 'Chronologie']];
     const card = K.lesson('Leçon', 'Quatre portes pour une date', `
@@ -146,7 +141,7 @@ const def = {
     await x.say('gabriel', 'Une date peut donc être correctement convertie, tout en restant inutilisable pour notre analyse de mai.');
     await x.pixel('Exactement. Et une date techniquement invalide ne doit pas disparaître de notre registre. À toi : à quelle porte chaque cas s’arrête-t-il ?');
     const B = K2.sorter({ key: () => SOL, bare: true, title: 'Où le contrôle échoue-t-il ?', btn: 'Vérifier', options: DOORS,
-      rows: [['a', 'Date_Demande vide', 'null'], ['b', '31/02/2026', 'Contrat : jj/MM/aaaa'], ['c', '03/04/2026', 'Lue selon le contrat : 3 avril 2026'], ['d', 'Intervention 14/05, demande 28/05', 'Deux dates lisibles, en mai']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
+      rows: [['a', 'Date_Demande vide', 'null'], ['b', '31/02/2026', 'Format attendu : JJ/MM/AAAA'], ['c', '03/04/2026', 'Lue à la française : 3 avril 2026'], ['d', 'Intervention 14/05, demande 28/05', 'Deux dates lisibles, en mai']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
     const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
     requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
     const SOL = { a: 'pres', b: 'lect', c: 'peri', d: 'chrono' };
@@ -155,13 +150,13 @@ const def = {
       if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis une porte pour les quatre cas.');
       const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
       if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('c')) return x.oops('', '03/04/2026 se lit très bien selon le contrat : c’est le mois d’avril qui pose problème.');
+      if (bad.includes('c')) return x.oops('', '03/04/2026 se lit très bien à la française : c’est le mois d’avril qui pose problème.');
       if (bad.includes('d')) return x.oops('', 'Les deux dates existent et tombent en mai : regarde leur ordre.');
       if (bad.includes('b')) return x.oops('', 'Février 2026 n’a pas de 31 : la lecture échoue.');
       return x.oops('', 'Sans valeur, aucune autre porte ne peut s’ouvrir.');
     } });
     await x.say('oscar', 'Dans le registre de la mission 201, M0055 était rangé parmi les formats mélangés.');
-    await x.ok('Une fois sa date ISO lue, M0055 révèle autre chose : une intervention le 14 mai pour une demande du 28 mai. Normaliser le format ne suffira pas à résoudre cette ligne.');
+    await x.ok('2026-05-14, c’est le format ISO : l’année d’abord. Lue correctement, la date montre autre chose : une intervention le 14 mai pour une demande du 28.');
   },
   exs: [
     /* 1 — Préparer une zone de conversion */
@@ -169,7 +164,7 @@ const def = {
       const pbi = x.pbi;
       x.app('pbi'); pbi.render();
       await x.say('victoria', 'Je veux pouvoir retrouver le texte reçu, même lorsqu’une conversion échoue.');
-      await x.pixel('Nouvelle branche : une référence de la préparation de la mission 204, consacrée aux dates.');
+      await x.pixel('On repart de la préparation de la mission 204, avec une nouvelle référence pour les dates.');
       await K2.branch(x, { src: DBL, name: NAME, deps: false, errs: {
         wrongSrc: q => q.name === NULLS ? 'Référence à la préparation Nulls' : q.name === 'prep_Maintenance_Brut' ? 'Conversion dans le brut' : '',
         imp: 'Volume revenu à 1100', edit: 'Conversion dans le brut', srcEdit: 'Dates sources écrasées', name: 'Nom de requête ambigu', load: 'Chargement activé',
@@ -178,7 +173,7 @@ const def = {
       await x.pixel('Vérifions le volume exact. Le profil d’une colonne compte toutes les lignes, à condition de profiler l’ensemble des données.');
       await seeProfile(x, 'Date_Demande', 'Affiche le profil de Date_Demande : sélectionne la colonne, puis Affichage › Profil de colonne.');
       await K2.num(x, 'Lis le profil et la barre d’état.', [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1099 && v.c === 19 ? true : v.l === 1100 ? ['Volume revenu à 1100'] : ['', 'Le nombre de lignes est la ligne Nombre du profil ; les colonnes sont dans la barre d’état.']);
-      await x.pixel('Regarde l’icône de type de Date_Demande : ABC123. Les valeurs sont encore les textes reçus, rien n’a été converti.');
+      await x.pixel('Regarde l’icône de type de Date_Demande : ABC123. Le logiciel d’Oscar écrit les dates comme du texte : rien n’a encore été converti.');
       await K2.ask(x, 'Où ranger les dates converties ?', [{ t: 'Dans de nouvelles colonnes, à côté de Date_Demande et Date_Intervention', ok: true }, { t: 'En changeant directement le type des deux colonnes', err: 'Dates sources écrasées' }, { t: 'Après avoir retiré les dates difficiles', err: 'Suppression des dates difficiles' }]);
       await x.ok('1 099 lignes, 19 colonnes : l’état exact de la mission 204. Les textes reçus restent intacts ; les conversions viendront à côté.');
     }, avance: EX1 },
@@ -189,14 +184,14 @@ const def = {
       K2.open(x, NAME);
       await x.pixel('Trois écritures relevées dans le fichier : 14/05/2026, 2026-05-14 et 12/31/2026.');
       await x.say('oscar', 'Les deux premières désignent le même jour. La troisième utilise peut-être une autre convention.');
-      await x.pixel('Nous acceptons les formats prévus par notre contrat et nous isolons les autres. Examinons M0055, M0550 et M0650 dans une vue temporaire.');
+      await x.pixel('Notre contrat de lecture accepte deux formats : JJ/MM/AAAA (14/05/2026) et AAAA-MM-JJ, le format ISO (2026-05-14). Le reste est mis de côté. Regardons M0055, M0550 et M0650 dans une vue temporaire.');
       const T1 = () => tmps(P()).find(q => q.kind205 === 'fmt'), IDS = ['M0055', 'M0550', 'M0650'];
       await K2.work(x, {
         cur: NAME, edit: [], editNew: true, ops: ['filter'],
         next: () => {
           const t = T1();
           if (!t) return [`Volet Requêtes : ⋯ à côté de ${NAME}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, D()), '.menu [data-k="ref"]']];
-          if (t.load !== false) return ['Désactive le chargement de cette vue temporaire.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (t.load !== false) return ['Désactive le chargement de cette vue temporaire : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (!K2.shown(x, t.name)) return K2.showTodo(x, t.name);
           if (!t.steps.some(s => s.op === 'filter')) return ['Filtre ID_Intervention : garde seulement M0055, M0550 et M0650.', ['[data-q="flt:ID_Intervention"]', '[data-all]', '.q2-search', '[data-d="ok"]']];
           return true;
@@ -214,7 +209,7 @@ const def = {
           }
         }
       });
-      await x.pixel('Trois lignes. Lis leurs dates, puis applique le contrat : jj/MM/aaaa se lit en français, aaaa-MM-jj en ISO, tout le reste est signalé.');
+      await x.pixel('Trois lignes. Pour chaque date : format français, format ISO, ou ni l’un ni l’autre ?');
       const B = K2.sorter({ key: () => SOL, title: 'Lecture selon le contrat', intro: 'Valeurs relevées dans la vue temporaire.', btn: 'Vérifier', options: [['fr', 'Français'], ['iso', 'ISO'], ['non', 'Non accepté']],
         rows: [['a', '28/05/2026', 'M0055 · Date_Demande'], ['b', '2026-05-14', 'M0055 · Date_Intervention'], ['c', '12/31/2026', 'M0550 · Date_Intervention'], ['d', '03/04/2026', 'M0650 · Date_Demande']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
       x.app('fmt205', B.el);
@@ -224,15 +219,15 @@ const def = {
         if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Classe les quatre valeurs.');
         const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
         if (!bad.length) { B.lock(); return true; }
-        if (bad.includes('b')) return x.oops(values.b === 'non' ? 'ISO rejeté comme date impossible' : '', 'L’année en premier, des tirets : c’est la forme ISO aaaa-MM-jj.');
+        if (bad.includes('b')) return x.oops(values.b === 'non' ? 'ISO rejeté comme date impossible' : '', 'L’année en premier, des tirets : c’est le format ISO, AAAA-MM-JJ.');
         if (bad.includes('c')) return x.oops(values.c === 'fr' ? '' : 'Format américain accepté sans justification', values.c === 'fr' ? 'En lecture française, 31 serait le mois : la valeur ne suit pas le contrat.' : '');
-        if (bad.includes('d')) return x.oops(values.d === 'non' ? 'Format et période confondus' : '', '03/04/2026 a exactement la forme jj/MM/aaaa : le contrat la lit en français.');
-        return x.oops('', '28/05/2026 suit la forme jj/MM/aaaa.');
+        if (bad.includes('d')) return x.oops(values.d === 'non' ? 'Format et période confondus' : '', '03/04/2026 a exactement la forme JJ/MM/AAAA : le contrat la lit à la française.');
+        return x.oops('', '28/05/2026 suit la forme JJ/MM/AAAA.');
       } });
       x.app('pbi');
-      await K2.ask(x, 'Selon le contrat, que désigne 03/04/2026 pour M0650 ?', [{ t: 'Le 3 avril 2026', ok: true }, { t: 'Le 4 mars 2026', err: 'M0650 déclaré certain au 4 mars' }, { t: 'Le 3 mai 2026, puisque l’export couvre mai', err: 'Correction de l’année pour entrer dans la période', msg: 'Ne fabrique pas une date pour satisfaire le périmètre.' }]);
+      await K2.ask(x, 'Selon le contrat, que désigne 03/04/2026 pour M0650 ?', [{ t: 'Le 3 avril 2026', ok: true }, { t: 'Le 4 mars 2026', err: 'M0650 déclaré certain au 4 mars' }, { t: 'Le 3 mai 2026, puisque l’export couvre mai', err: 'Correction de l’année pour entrer dans la période', msg: 'Ne fabrique pas une date pour la faire entrer en mai.' }]);
       await K2.ask(x, 'Et 12/31/2026 pour M0550 ?', [{ t: 'Un format non accepté, à faire confirmer', ok: true }, { t: 'Le 31 décembre : lisons tout le fichier en américain', err: 'Toutes les dates lues en américain' }, { t: 'Essayer en-US pour cette ligne, puisque ça marche', err: 'Plusieurs cultures essayées sans règle' }]);
-      await x.ok('Le contrat décide : 03/04/2026 est le 3 avril, même si la période posera problème. 12/31/2026 reste une valeur à confirmer, sans conversion de complaisance.');
+      await x.ok('Le contrat tranche : 03/04/2026 est le 3 avril, même hors période. 12/31/2026 reste à confirmer : on ne force pas la lecture.');
     }, avance: EX2 },
 
     /* 3 — Tester les conversions sans perdre les erreurs */
@@ -259,11 +254,10 @@ const def = {
         },
         on: { 'q2.cell': p => { if (p.v instanceof PQE.MErr) seen = true; } }
       });
-      await K2.ask(x, 'Cette erreur bloque-t-elle la préparation ?', [{ t: 'Non : seule la cellule est en erreur, mais sa cause et le texte reçu disparaissent', ok: true }, { t: 'Oui : il faut supprimer la ligne', err: 'Suppression des lignes en erreur' }, { t: 'Il suffit de remplacer l’erreur par null', err: 'Remplacement silencieux des erreurs par null' }]);
-      await x.pixel('La bonne approche : tenter la conversion, garder le texte reçu et noter le résultat de la tentative. En M, c’est try.');
-      await x.code('try Date.FromText(\n    [Date_Demande],\n    [Format = "dd/MM/yyyy", Culture = "fr-FR"]\n)', 'Une tentative contrôlée');
-      await x.pixel('try renvoie un enregistrement, une petite fiche à champs nommés : HasError dit si la tentative a échoué, Value contient la date sinon. Rien ne plante, et l’échec reste visible.');
-      await x.pixel('fn_LireDate applique toute la règle du contrat : français ou ISO, tentative contrôlée, puis un état de lecture. On l’écrit une fois, on l’appelle pour chaque colonne.');
+      await K2.ask(x, 'Cette erreur bloque-t-elle la préparation ?', [{ t: 'Non : seule la cellule est en erreur. Mais le texte reçu n’est plus dans la colonne', ok: true }, { t: 'Oui : il faut supprimer la ligne', err: 'Suppression des lignes en erreur' }, { t: 'Il suffit de remplacer l’erreur par null', err: 'Remplacement silencieux des erreurs par null' }]);
+      await x.pixel('Mieux : on tente la conversion avec try. Si elle échoue, rien ne plante et on sait pourquoi.');
+      await x.code('try Date.FromText(\n    [Date_Demande],\n    [Format = "dd/MM/yyyy", Culture = "fr-FR"]\n)', 'Une tentative contrôlée · MM = mois, mm = minutes');
+      await x.pixel('Pourquoi pas Utilisation des paramètres régionaux, vu en mission 104 ? Il lit toute une colonne avec une seule convention. Ici, deux écritures se mélangent : fn_LireDate décide valeur par valeur.');
       await x.formula(K2.F.lireDate, 'Fonction · fn_LireDate', 'Copier la fonction');
       const FQ = () => P().queries.find(q => q.m2 && q.blank && (q.fn205 || q.id === 'q_fn'));
       await K2.work(x, {
@@ -292,10 +286,17 @@ const def = {
         }
       });
       await x.ok('fn_LireDate est une fonction : elle ne se charge pas, elle s’appelle depuis une autre requête.');
-      await x.pixel('Appelons-la sur Date_Demande. Chaque ligne recevra un enregistrement à deux champs, Date et Controle, que tu développeras en deux colonnes.');
+      await x.pixel('Appelons-la sur Date_Demande. Chaque ligne recevra deux champs, Date et Controle, que tu développeras en deux colonnes. Parsee veut dire : lue et convertie en vraie date.');
       await lireColonne(x, 'Demande');
-      await x.pixel('Même méthode pour Date_Intervention.');
-      await lireColonne(x, 'Intervention');
+      /* Date_Intervention : Pixel rejoue les quatre mêmes étapes, l'apprenant contrôle le résultat (comme les dix mois de la mission 208) */
+      await x.pixel('Même méthode pour Date_Intervention : je reproduis tes quatre étapes. À toi de contrôler le résultat.');
+      { const q = K2.q(x, NAME);
+        if (!K2.cols(K2.T(x, NAME)).includes('Date_Intervention_Parsee')) {
+          const used = new Set(q.steps.map(z => z.name));
+          const free = n => { const b = n.replace(/\d+$/, ''); if (!used.has(b)) { used.add(b); return b; } for (let k = 1; ; k++) if (!used.has(b + k)) { used.add(b + k); return b + k; } };
+          q.steps = q.steps.concat(K2.C.datesSteps().slice(5, 9).map(z => Object.assign(z, { name: free(z.name) })));
+          pbi.engine().touch(); if (pbi.q2) pbi.q2.dirty = true; if (pbi.q2El) pbi.q2render();
+        } }
       await seeProfile(x, 'Controle_Date_Demande');
       await K2.num(x, 'Combien de demandes sont classées Date invalide ?', [{ id: 'n', label: 'Date invalide' }], v => v.n === 2 ? true : ['', 'Le profil liste chaque état avec son nombre de lignes : lis la ligne Date invalide.']);
       await K2.ask(x, 'Que signifie le null de Date_Demande_Parsee pour ces deux demandes ?', [{ t: 'Une conversion non disponible, expliquée par Controle_Date_Demande', ok: true }, { t: 'Aucune demande ce jour-là', err: 'Null technique assimilé à coût ou événement nul' }, { t: 'Une date à remplacer par la plus proche', err: 'Date impossible déplacée automatiquement' }]);
@@ -308,7 +309,7 @@ const def = {
       const fi = () => Q().steps.findIndex(s => s.op === 'filter');
       K2.open(x, NAME);
       await x.say('oscar', 'Pour M0040, il faudra retrouver la demande originale. Pour M1005, la saisie indique un 29 février en 2026.');
-      await x.pixel('Cette année ne possède pas de 29 février. Nous savons que la date est impossible, mais pas quelle date était voulue.');
+      await x.pixel('Cette année n’a pas de 29 février. On sait que la date est impossible, mais pas quelle date était voulue.');
       await x.pixel('Retrouve-les avec un filtre sur Controle_Date_Demande. Ce filtre sert de loupe : tu le retireras ensuite.');
       await K2.work(x, {
         cur: NAME, edit: [NAME], ops: ['filter'],
@@ -369,7 +370,7 @@ const def = {
     /* 6 — Reconstituer l'ordre des événements */
     { async run(x) {
       K2.open(x, NAME);
-      await x.say('oscar', 'Pour M0120, l’intervention apparaît avant la demande. Nous avions déjà repéré ce cas.');
+      await x.say('oscar', 'Pour M0120, l’intervention apparaît avant la demande. Je l’ai vu tout à l’heure en ouvrant le fichier.');
       await x.pixel('M0055 présente le même problème une fois sa date ISO lue. Une différence de format pouvait le rendre moins visible.');
       await x.pixel('La règle : comparer seulement quand les deux dates converties sont disponibles. Sinon, l’ordre est non évaluable.');
       await K2.custom(x, { q: NAME, col: 'Controle_Chronologie', type: 'text', src: K2.F.chrono, typeErr: '',
@@ -407,22 +408,22 @@ const def = {
         next: () => {
           const t = T2();
           if (!t) return [`Volet Requêtes : ⋯ à côté de ${NAME}, puis Référence.`, ['[data-q="qd"]', K2.qmenu(x, Q()), '.menu [data-k="ref"]']];
-          if (t.load !== false) return ['Désactive le chargement de cette liste temporaire.', ['.q2-qname', '.menu [data-k="load"]']];
+          if (t.load !== false) return ['Désactive le chargement de cette vue temporaire : touche son nom, puis décoche Activer le chargement.', ['.q2-qname', '.menu [data-k="load"]']];
           if (!K2.shown(x, t.name)) return K2.showTodo(x, t.name);
           if (!t.steps.some(s => s.op === 'filter')) return ['Filtre A_Investiguer_Dates : décoche FALSE, puis OK.', ['[data-q="flt:A_Investiguer_Dates"]', '.q2-chk', '[data-d="ok"]']];
           return true;
         },
         tries: p => {
           const t = T2();
-          if (p.kind === 'newQuery') { if (t) return x.oops('', 'La liste temporaire existe déjà.'); if (p.how !== 'ref' || p.src !== Q()) return x.oops('', `Crée une référence de ${NAME}.`); p.query.tmp205 = true; p.query.kind205 = 'inv'; return true; }
-          if (p.kind === 'load') { if (p.on) return x.oops('Liste chargée dans le modèle'); return p.target === t ? true : x.oops('', 'Règle seulement la liste temporaire.'); }
+          if (p.kind === 'newQuery') { if (t) return x.oops('', 'La vue temporaire existe déjà.'); if (p.how !== 'ref' || p.src !== Q()) return x.oops('', `Crée une référence de ${NAME}.`); p.query.tmp205 = true; p.query.kind205 = 'inv'; return true; }
+          if (p.kind === 'load') { if (p.on) return x.oops('Liste chargée dans le modèle'); return p.target === t ? true : x.oops('', 'Règle seulement la vue temporaire.'); }
           if (p.kind === 'renameQuery') return p.target === t ? true : x.oops('', 'Garde le nom de cette requête.');
           if (p.kind === 'add' && p.q === Q()) return x.oops('Préparation principale réduite à six lignes');
           if (p.kind === 'add' && p.op === 'filter') { const R = K2.simulate(x, t, p.step); return R.table && R.table.rows.length === 6 && R.table.rows.every(r => r.A_Investiguer_Dates === true) ? true : x.oops('', 'Garde seulement les lignes où A_Investiguer_Dates vaut TRUE.'); }
         }
       });
-      await K2.num(x, 'Combien de dossiers dans la liste ?', [{ id: 'n', label: 'Dossiers à investiguer' }], v => v.n === 6 ? true : ['', 'Lis la barre d’état de la liste temporaire.']);
-      await x.multi('Coche les dossiers dont toutes les dates se lisent, mais qui restent à investiguer.', ['M0040', 'M0055', 'M0120', 'M0550', 'M0650', 'M1005'].map(v => ({ t: v, v })), sel => {
+      await K2.num(x, 'Combien de dossiers dans la liste ?', [{ id: 'n', label: 'Dossiers à investiguer' }], v => v.n === 6 ? true : ['', 'Lis la barre d’état de la vue temporaire.']);
+      await x.multi('Quels dossiers ont des dates lisibles, mais restent à vérifier ?', ['M0040', 'M0055', 'M0120', 'M0550', 'M0650', 'M1005'].map(v => ({ t: v, v })), sel => {
         const want = ['M0055', 'M0120', 'M0650'];
         if (want.every(v => sel.includes(v)) && sel.length === 3) return true;
         if (!sel.includes('M0055')) return ['M0055 oublié'];
@@ -442,9 +443,9 @@ const def = {
       K2.open(x, NAME);
       await x.say('gabriel', 'Nous avons des dates utilisables pour beaucoup de lignes, mais certains dossiers restent bloqués.');
       await x.say('victoria', 'C’est précisément ce que le registre doit montrer.');
-      await x.pixel('Nous conservons cet état, sans publier d’analyse temporelle prématurée. Contrôle d’abord la préparation.');
+      await x.pixel('On enregistre cet état, sans calculer de délais pour l’instant. Vérifie d’abord la préparation.');
       await K2.num(x, 'État de prep_Maintenance_Dates.', [{ id: 'l', label: 'Lignes' }, { id: 'c', label: 'Colonnes' }], v => v.l === 1099 && v.c === 25 ? true : v.l < 1099 ? ['Volume réduit après suppression des erreurs'] : ['', '19 colonnes héritées et 6 ajoutées ; les lignes restent celles de la mission 204.']);
-      x.app('reg205b', K.lesson('Registre d’investigation', 'Six dossiers temporels ouverts', `${regCard(P().regDates)}<p class="lc-note">${esc(fr('Le registre est enregistré dans le projet. Les vues temporaires peuvent disparaître.'))}</p>`));
+      x.app('reg205b', K.lesson('Registre d’investigation', 'Six dossiers temporels ouverts', `${regCard(P().regDates)}<p class="lc-note">${esc(fr('Le registre est rangé dans Maintenance, à côté de l’export : Registre_Qualite_Maintenance.xlsx. Les vues temporaires peuvent disparaître.'))}</p>`));
       await K2.ask(x, 'Victoria : « Pouvons-nous maintenant calculer les délais moyens d’intervention de mai ? »', [{ t: 'Pas encore un délai global : il faut définir quelles lignes y contribuent et expliquer les exclusions', ok: true }, { t: 'Oui, toutes les dates sont prêtes', err: 'Dates incertaines présentées comme certifiées' }]);
       x.app('pbi'); K2.open(x, NAME);
       await K2.final(x, {
@@ -458,7 +459,7 @@ const def = {
         }
       });
       x.app('ctl205', K.lesson('Contrôle final', 'Des dates lisibles, des doutes visibles', `${K2.facts([['1 099', 'lignes, aucune retirée'], [25, 'colonnes, dont 6 ajoutées'], [6, 'dossiers temporels ouverts'], [0, 'date corrigée par supposition']])}${K2.card110(P())}`));
-      await x.ok('Copie M205 enregistrée. Les textes reçus, leurs lectures et les contrôles métier restent séparés ; le rapport du conseil est intact.');
+      await x.ok('Copie M205 enregistrée. Dates reçues et dates lues sont côte à côte, et le rapport du conseil n’a pas bougé.');
       x.app('pbi');
     }, avance: EX8 }
   ],
@@ -471,23 +472,21 @@ const def = {
   ],
   recompense: { titre: 'Calendrier tenu !', sous: 'Six dossiers temporels signalés, aucune date inventée.', badge: 'b205', badgeNom: 'Gardien du calendrier', objet: 'horloge' },
   fiches: [
-    ['Garder le témoin', 'Pourquoi convertir une date dans une nouvelle colonne ?', 'Conserver la valeur brute à côté de la valeur convertie permet de contrôler la transformation et d’expliquer ses échecs.'],
+    ['Garder la valeur reçue', 'Pourquoi convertir une date dans une nouvelle colonne ?', 'Conserver la valeur brute à côté de la valeur convertie permet de contrôler la transformation et d’expliquer ses échecs.'],
     ['Contrat de lecture', 'À quoi sert un paramètre régional ?', 'À traduire une convention de source connue. Il ne doit pas servir à rendre arbitrairement toutes les valeurs lisibles.'],
-    ['Erreur utile', 'Que conserve une bonne gestion d’erreur ?', 'La valeur reçue, le résultat de la tentative et la cause de l’échec : try, puis un état de lecture.'],
+    ['Erreur utile', 'Que conserve une bonne gestion d’erreur ?', 'La valeur reçue, le résultat de la tentative et la cause de l’échec. try renvoie une petite fiche : HasError dit si la tentative a échoué, Value contient la date sinon.'],
     ['Date impossible', 'Un 31 février est identifié : peut-on le corriger ?', 'Le diagnostic est certain. Retrouver la date voulue exige une preuve supplémentaire, la pièce d’origine.'],
-    ['Période', 'Que vérifie le contrôle de période ?', 'L’appartenance au périmètre attendu, sur les dates converties. Il ne dit pas, à lui seul, si l’événement existe réellement.'],
+    ['Période', 'Que vérifie le contrôle de période ?', 'Que la date convertie tombe dans la période attendue, ici mai 2026. Il ne dit pas, à lui seul, si l’événement existe réellement.'],
     ['Chronologie', 'Une intervention précède sa demande : que faire ?', 'Ouvrir une enquête. Le contrôle compare deux événements définis ; il ne fournit pas de correction automatique.'],
     ['Indicateur de revue', 'Pourquoi un indicateur Vrai/Faux plutôt qu’une somme d’erreurs ?', 'Il rassemble les causes sans confondre le nombre de problèmes avec le nombre de dossiers concernés.'],
-    ['Incertitude visible', 'Que montre une préparation fiable ?', 'Elle rend l’incertitude visible : valeur source, interprétation technique et contrôles métier restent séparés.']
+    ['Incertitude visible', 'Que montre une préparation fiable ?', 'Elle rend l’incertitude visible : la valeur reçue, sa lecture et les contrôles restent côte à côte.']
   ],
   suiteTitre: 'Dimanche, 17 h 15',
   suite: [
-    { bg: 'compartiments', n: 'Oscar ouvre un bon d’intervention plus ancien. Une seule cellule contient plusieurs informations : Dragon / Zone Nord / Corrective.' },
-    { p: 'oscar', t: 'Nous avons aussi récupéré un ancien export. Le logiciel mettait parfois plusieurs informations dans la même colonne.' },
-    { p: 'gabriel', t: 'Et si nous coupons au mauvais endroit, nous risquons de mélanger les noms ou les équipements.' },
-    { p: 'pixel', t: 'Prochaine enquête : retrouver la structure à l’intérieur des cellules. Il faudra choisir les séparateurs, et conserver les informations d’origine.' }
+    { bg: 'compartiments', n: 'Oscar ouvre un bon d’intervention plus ancien. Une seule cellule contient plusieurs informations : Dragon | Zone Nord | Corrective.' },
+    { p: 'pixel', t: 'Prochaine enquête : retrouver la structure à l’intérieur des cellules.' }
   ],
-  accroche: 'Un 31 février, un 12/31 et une intervention avant sa demande : lire les dates selon un contrat, sans rien deviner.',
+  accroche: 'Un 31 février, un 12/31, une intervention avant sa demande : lire les dates sans rien deviner.',
   fin(P) { EX7(P); EX7r(P); EX8(P); }
 };
 window.PBQ.mission(def);

@@ -83,7 +83,6 @@ const def = {
     { btn: 'Découvrir les filtres' }
   ],
   leconTitre: 'Les filtres dans Power BI',
-  debut(P) { extendCanvas(P); },
   async lecon(x) {
     const V = D.ventes;
     const card = K.lesson('Leçon', 'Choisir les données à analyser', `
@@ -121,7 +120,7 @@ const def = {
       const keep = V.filter(r => !m || r.Canal === m);
       $('[data-k="n"]', card).textContent = `${keep.length}/20`; $('[data-k="q"]', card).textContent = keep.reduce((a, r) => a + r.Quantite, 0);
     };
-    const TREE = [['Vue générale', [['Carte billets', 'p'], ['Carte TTC', 'p'], ['Carte entrées', ''], ['Carte moyenne', 'p'], ['Tableau catégories', 'v'], ['Tableau canaux', 'p']]], ['Détail des ventes', [['Tableau détaillé', 'r']]], ['Attractions', [['Barres', ''], ['Colonnes', ''], ['Colonnes empilées', '']]]];
+    const TREE = [['Vue générale', [['Carte billets', 'p'], ['Carte TTC', 'p'], ['Carte entrées', ''], ['Carte moyenne', 'p'], ['Tableau catégories', 'v'], ['Tableau canaux', 'p']]], ['Détail des ventes', [['Tableau détaillé', 'r']]], ['Attractions', [['Barres', ''], ['Histogramme', ''], ['Histogramme empilé', '']]]];
     const LEVEL = { v: ['v'], p: ['v', 'p'], r: ['v', 'p', 'r'] };
     const drawS = m => {
       toggle('s', m);
@@ -144,7 +143,7 @@ const def = {
     await x.wait({ ...quiet, 'lab.c': m => { drawC(m); if (m === 'Web') return true; } });
     x.untarget();
     await x.ok('9 lignes sur 20, et 20 billets. Les 11 autres ventes sont toujours là, grisées.');
-    await x.pixel('Attention : un filtre dans Power Query change les lignes chargées dans le modèle. Un filtre de rapport change seulement le contexte d’analyse.');
+    await x.pixel('Attention : un filtre dans Power Query retire des lignes du modèle. Un filtre de rapport, lui, les met juste de côté le temps de l’analyse.');
     show(2); drawS('');
     await x.pixel('Dans le volet Filtres, un filtre peut viser un seul visuel, une page, ou toutes les pages du rapport.');
     x.todo('Compare les trois portées, jusqu’au niveau Rapport.');
@@ -162,15 +161,15 @@ const def = {
     x.untarget();
     await x.ok('7 billets seniors, 224 € TTC.');
     await x.pixel('Senior et Étudiant dans un même segment : on garde les ventes de l’une OU l’autre catégorie.');
-    await x.pixel('Ajoute une période dans un autre segment : chaque vente doit alors respecter les deux critères, ET.');
-    await K.jeu(x, { app: 'jeu108', title: 'OU, ou bien ET ?', btn: 'Vérifier', todo: 'Pour chaque sélection, choisis : OU ou ET.',
+    await x.pixel('Avec une période dans un deuxième segment, chaque vente doit respecter les deux : c’est ET.');
+    await K.jeu(x, { app: 'jeu108', title: 'OU ou ET ?', btn: 'Vérifier', todo: 'Envoie chaque sélection vers OU ou vers ET.',
       options: [['ou', 'OU : l’une ou l’autre'], ['et', 'ET : les deux à la fois']],
       rows: [['a', 'Senior et Étudiant cochés dans le même segment', 'ou', 'Dans un même segment, chaque valeur cochée s’ajoute : OU.'], ['b', 'Web dans le segment Canal, Senior dans le segment Type_Billet', 'et', 'Deux segments différents : chaque vente doit respecter les deux, ET.'], ['c', 'Adulte et Enfant cochés dans le segment Type_Billet', 'ou', 'Deux valeurs d’un même segment : l’une OU l’autre.'], ['d', 'Étudiant dans un segment, une période dans un autre', 'et', 'Un critère par segment : les ventes doivent respecter les deux, ET.']] });
     await x.ok('Même segment : OU. Segments différents : ET.');
     x.app('lecon');
     show(5);
     await x.pixel('Dernier point : nos trois tables ne sont pas reliées. Un filtre sur la billetterie ne se transmet ni aux entrées ni aux passages.');
-    await x.pixel('Les relations entre tables viendront plus tard, au module 3.');
+    await x.pixel('Les relier, ce sera pour plus tard.');
   },
 
   exs: [
@@ -178,7 +177,7 @@ const def = {
     { async run(x) {
       const pbi = x.pbi, P = () => pbi.P;
       K.ready(x, 'page_001'); pbi.st.selVis = null; pbi.st.xsel = null; pbi.render();
-      await x.say('lola', 'Je prépare une communication pour les familles. J’aimerais afficher uniquement les ventes de billets adultes dans le tableau par catégorie.');
+      await x.say('lola', 'Je prépare une offre pour les adultes. Dans le tableau par catégorie, j’aimerais ne voir que les billets adultes.');
       await x.say('lola', 'Mais je veux garder les indicateurs globaux à l’écran.');
       await x.pixel('Utilisons un filtre au niveau du visuel : les autres visualisations garderont leur périmètre.');
       const v = K.visOf(x, 'vis_106_categories');
@@ -217,7 +216,7 @@ const def = {
           if (p.c !== 'Type_Billet') return x.oops('', 'Lola s’intéresse à la catégorie de billet.');
           if (stage === 2) return p.restrictive ? x.oops('Filtre conservé après l’expérience') : undefined;
           if (p.values && p.values.length > 1) return x.oops('Sélection de plusieurs catégories');
-          if (p.values && p.values.length === 1 && p.values[0] !== 'Adulte') return x.oops(p.values[0] === 'Senior' ? 'Sélection de Senior' : '', 'Le périmètre demandé concerne les adultes.');
+          if (p.values && p.values.length === 1 && p.values[0] !== 'Adulte') return K.err(x, p.values[0] === 'Senior' ? 'Sélection de Senior' : '', 'Le périmètre demandé concerne les adultes.');
         },
         'filter.type': () => x.oops('', 'Le filtrage de base suffit : coche simplement la catégorie.'),
         'filter.remove': () => {},
@@ -365,6 +364,8 @@ const def = {
       await x.say('victoria', 'Ces expériences sont intéressantes, mais je ne veux pas manipuler moi-même le volet Filtres.');
       await x.say('victoria', 'Je voudrais un calendrier directement sur le rapport.');
       await x.pixel('Créons un segment de dates. On pourra choisir une période en quelques secondes.');
+      /* La page s'agrandit sous les yeux de la personne : la mission 109 la remettra au format 16:9 */
+      if (!pg1(x).size) { extendCanvas(P()); P().dirty = true; pbi.render(); await x.pixel('Plus de place : j’agrandis Vue générale à 1280 × 880. On rangera tout ça plus tard.'); }
       const ok = () => {
         const v = tempSlicer(x); if (!v) return false;
         const f = v.f.values[0];
@@ -453,7 +454,7 @@ const def = {
         }
         if (stage === 'multi') {
           if (fm().single) { x.todo('Désactive la sélection unique.'); x.guide(fmtG(x, v.id, '[data-a="fmttog:single"]')); return; }
-          if (fm().ctrl !== false) { x.todo('Désactive « Multisélection avec Ctrl » : sur mobile, pas de touche Ctrl.'); x.guide(fmtG(x, v.id, '[data-a="fmttog:ctrl"]')); return; }
+          if (fm().ctrl !== false) { x.todo('Désactive « Sélection multiple avec CTRL » : tu cocheras plusieurs catégories d’un toucher.'); x.guide(fmtG(x, v.id, '[data-a="fmttog:ctrl"]')); return; }
           x.todo('Ajoute Étudiant sans retirer Senior.'); x.guide(`[data-a="slpick:${v.id}|${sel().includes('Senior') ? 'Étudiant' : 'Senior'}"]`); return;
         }
         x.todo('Efface les catégories sélectionnées. Le calendrier, lui, garde le week-end.'); x.guide(`[data-a="slclear:${v.id}"]`);
@@ -487,7 +488,7 @@ const def = {
           if (stage === 'single') { if (!fm().single) return x.oops('', 'Active d’abord la sélection unique.'); if (p.values.length === 1 && p.values[0] !== 'Senior') return x.oops('', 'Commence par Senior.'); }
           if (stage === 'multi') {
             if (fm().single) return x.oops('Sélection unique conservée');
-            if (fm().ctrl !== false && !(p.values.length === 0)) return x.oops('', 'Sans touche Ctrl, ce toucher remplacerait Senior : désactive d’abord « Multisélection avec Ctrl ».');
+            if (fm().ctrl !== false && !(p.values.length === 0)) return x.oops('', 'Sans Ctrl, ce toucher remplacerait Senior : désactive d’abord « Sélection multiple avec CTRL ».');
           }
           if (stage === 'clear' && p.values.length) return x.oops('', 'Efface les catégories avec la gomme du segment.');
         },
@@ -529,7 +530,7 @@ const def = {
         if (stage === 'lab') return nextLab();
         if (!st.editInter || st.selVis !== (stage === 'ts' ? TS : DS)) {
           const src = stage === 'ts' ? TS : DS;
-          x.todo(stage === 'ts' ? 'Sélectionne maintenant le segment Catégorie de billet, en mode Modifier les interactions.' : 'Sélectionne le segment Période de visite prévue, puis Format › Modifier les interactions.');
+          x.todo(stage === 'ts' ? 'Sélectionne maintenant le segment Catégorie de billet, en mode Modifier les interactions.' : 'Sélectionne le segment des dates, puis Format › Modifier les interactions.');
           x.guide(st.selVis !== src ? `[data-a="vis:${src}"]` : st.tab !== 'Format' ? '[data-a="tab:Format"]' : '[data-a="cmd:interactions"]'); return;
         }
         if (stage === 'none') { x.todo('Sur la carte Ventes TTC, choisis Aucune.'); x.guide(`[data-a="inter:${DS}|vis_105_ventes_ttc|none"]`); return; }
@@ -574,15 +575,15 @@ const def = {
       await x.wait(H());
       x.guide();
       await x.ok('Retour à 276 € : les indicateurs commerciaux respectent de nouveau la même période.');
-      await x.pixel('La carte Entrées enregistrées, elle, est un indicateur historique indépendant. Rendons ce choix explicite.');
+      await x.pixel('La carte Entrées vient d’une autre table, sans relation : le segment ne peut pas la filtrer. On la met quand même sur Aucune : le jour où on reliera les tables, elle restera hors des segments.');
       stage = 'ds'; next();
       await x.wait(H());
       stage = 'ts'; next();
       await x.wait(H());
       x.guide();
-      await x.ok('Les deux segments filtrent les visuels commerciaux, et laissent la carte des entrées tranquille.');
+      await x.ok('Les deux segments filtrent les visuels commerciaux. Sur la carte Entrées, rien ne bouge : normal, elle était déjà hors d’atteinte.');
       /* Laboratoire : filtrer, mettre en surbrillance ou rien */
-      await x.pixel('Passons aux graphiques, dans une copie d’entraînement de la page Attractions.');
+      await x.pixel('Entre graphiques, il existe un troisième réglage, celui par défaut : Mettre en surbrillance. Le total reste, la part choisie ressort. Testons les trois sur une copie de la page Attractions.');
       const A = 'tbl_attractions';
       P().pages.push({ id: 'page_lab', name: 'Laboratoire', temp: true, filters: [], visuals: [
         { id: 'vis_lab_bars', type: 'bar', x: 2, y: 4, w: 46, h: 92, f: { axis: [{ t: A, c: 'Attraction', agg: 'none' }], values: [{ t: A, c: 'Passages', agg: 'sum' }], legend: [], cols: [] }, title: 'Copie : passages par attraction', fmt: { labels: true, dec: 0, colors: { 'Somme de Passages': '#c8a12b' } }, sort: { by: 'value', dir: 'desc' }, temp: true },
@@ -615,7 +616,7 @@ const def = {
       nextLab();
       await x.wait(K.guard(x, OLD10.concat(DS, TS), {
         pane: later(nextLab), canvas: later(nextLab), visual: later(nextLab), tab: later(nextLab),
-        page: id => id !== 'page_lab' ? x.oops(pbi.st.xsel ? 'Sélection de Dragon oubliée' : '', 'Reste dans le laboratoire jusqu’à la fin de l’expérience.') : undefined,
+        page: id => id !== 'page_lab' ? K.err(x, pbi.st.xsel ? 'Sélection de Dragon oubliée' : '', 'Reste dans le laboratoire jusqu’à la fin de l’expérience.') : undefined,
         cmd: c => {
           if (c !== 'interactions') return K.guard(x, OLD10).cmd(c);
           if (pbi.st.editInter && seen.size < 3) return x.oops('', 'Garde le mode Modifier les interactions pour tester les trois réglages.');
@@ -690,7 +691,7 @@ const def = {
           if (p.scope !== 'visual') return x.oops('', 'Filtre chaque carte séparément, avec un filtre sur ce visuel.');
           const i = seen.findIndex(s => !s), T = TESTS[i] || TESTS[3];
           if (p.target !== T[0]) return x.oops('', 'Commence par la carte indiquée.');
-          if (p.c !== T[2]) return x.oops(p.c === 'Date_Visite' && i === 0 ? '' : '', `Utilise ${T[2]} pour ce test.`);
+          if (p.c !== T[2]) return K.err(x, p.c === 'Date_Visite' && i === 0 ? '' : '', `Utilise ${T[2]} pour ce test.`);
         },
         'filter.set': p => {
           if (p.scope !== 'visual') return x.oops('', 'Filtre chaque carte séparément, avec un filtre sur ce visuel.');
@@ -705,7 +706,7 @@ const def = {
         <tr><td>Date_Visite</td><td>9 billets, 5 lignes, 276 € : visites prévues</td></tr>
         <tr><td>Date_Entree</td><td>(Vide) : entrées du week-end pas encore disponibles</td></tr>
         <tr><td>Date_Passage</td><td>(Vide) : passages du week-end pas encore disponibles</td></tr></tbody></table>
-        <p class="lc-note">${esc(fr('Une valeur vide signale l’absence de lignes dans le contexte. Ce n’est pas forcément un zéro.'))}</p>`);
+        <p class="lc-note">${esc(fr('(Vide) veut dire : aucune ligne ne correspond. Ce n’est pas forcément zéro.'))}</p>`);
       x.app('dates', res);
       await x.ask('Pour préparer le week-end, quel champ faut-il filtrer ?', [{ t: 'Date_Achat', err: 'Date_Achat utilisée pour les prévisions' }, { t: 'Date_Visite', ok: true }]);
       await x.ask('La carte affiche (Vide) avec Date_Achat. Que faut-il en conclure ?', [
@@ -737,7 +738,7 @@ const def = {
       ds.sel = { kind: 'range', min: '2026-06-06', max: '2026-06-07' }; ts.sel = null;
       P().filters = (P().filters || []).filter(f => !(f.t === B && f.c === 'Canal')).concat({ t: B, c: 'Canal', kind: 'basic', values: ['Web'] });
       pbi.st.pane = 'Données'; pbi.render();
-      await x.say('victoria', 'Hier, nous avions neuf billets pour le week-end. Pourquoi n’en reste-t-il que quatre, pour 122 € ?');
+      await x.say('victoria', 'Tout à l’heure, nous avions neuf billets pour le week-end. Pourquoi plus que quatre, pour 122 € ?');
       await x.pixel('Un filtre oublié peut agir sans se voir sur le canevas. Vérifions tous les niveaux de filtrage.');
       let stage = 1;
       const web = () => fl(P().filters, 'Canal');
@@ -759,7 +760,7 @@ const def = {
         cmd: c => c === 'relations' || c === 'newmeasure' ? x.oops('Création d’une relation ou d’une mesure DAX') : base.cmd(c),
         'model.tool': () => x.oops('Création d’une relation ou d’une mesure DAX'),
         slicer: p => {
-          if (stage === 1) return x.oops(p.vis === DS ? 'Modification du segment vers une période plus large' : '', 'Garde le week-end pour retrouver l’origine précise de l’écart.');
+          if (stage === 1) return K.err(x, p.vis === DS ? 'Modification du segment vers une période plus large' : '', 'Garde le week-end pour retrouver l’origine précise de l’écart.');
           if (p.vis === DS && !p.clear) return x.oops('', 'Efface la période avec la gomme du segment.');
         },
         'well.agg': p => p.agg === 'count' ? x.oops('Modification de Somme vers Nombre') : noTouch(x),
@@ -775,7 +776,7 @@ const def = {
       });
       const save = () => {
         pbi.closeBackstage();
-        if (stage === 1) return x.oops(web() && restr(web()) ? 'Filtre Web encore actif lors de la sauvegarde' : '', 'Termine d’abord la correction.');
+        if (stage === 1) return K.err(x, web() && restr(web()) ? 'Filtre Web encore actif lors de la sauvegarde' : '', 'Termine d’abord la correction.');
         if (restrictiveAnywhere()) return x.oops('Filtre Web encore actif lors de la sauvegarde');
         if (slicersOn()) return x.oops('Sauvegarde avec les segments encore restrictifs');
         if (P().pages.length !== 3 || P().pages.reduce((a, p) => a + p.visuals.length, 0) !== 12) return x.oops('', 'Il faut trois pages et douze visuels.');
@@ -791,7 +792,7 @@ const def = {
         ${[['Lignes de vente', '3', '5'], ['Billets prévus', '4', '9'], ['Ventes TTC', '122 €', '276 €'], ['Montant moyen', '40,67 €', '55,20 €'], ['Entrées historiques', '27', '27']].map(r => `<tr><td>${esc(r[0])}</td><td class="r">${esc(fr(r[1]))}</td><td class="r"><b>${esc(fr(r[2]))}</b></td></tr>`).join('')}</tbody></table>`);
       x.app('fantome', cmp);
       await x.ok('9 billets et 276 € : le filtre global Canal est Web expliquait l’écart.');
-      await x.pixel('Avant d’enregistrer, on remet le rapport sur son périmètre global : la mission suivante doit partir des vrais totaux.');
+      await x.pixel('Avant d’enregistrer, on efface les sélections : Victoria veut retrouver les totaux complets.');
       x.app('pbi');
       stage = 2; next();
       await x.wait(H());
@@ -801,7 +802,7 @@ const def = {
   ],
 
   outro: [
-    { bg: 'conseil', n: '8 h 15. Victoria réunit les responsables du parc. Le rapport s’affiche sur le grand écran, et le joueur sélectionne les 6 et 7 juin.' },
+    { bg: 'conseil', n: '8 h 15. Victoria réunit les responsables du parc. Le rapport s’affiche sur le grand écran, et tu sélectionnes les 6 et 7 juin.' },
     { p: 'victoria', t: 'Nous avons donc déjà vendu neuf billets pour le week-end, pour un total de 276 euros.' },
     { p: 'gabriel', t: 'Six billets étudiants et trois billets seniors, en cinq lignes de vente.' },
     { p: 'lola', t: 'Quatre billets achetés sur Internet, trois via nos partenaires et deux au guichet.' },
@@ -814,7 +815,7 @@ const def = {
     { card: { k: 'Réseau de données du parc', h: '3 services sur 6 connectés', chips: ['Billetterie', 'Fréquentation', 'Attractions'] } },
     { wait: 800 }
   ],
-  recompense: { titre: 'Maîtrise du périmètre !', sous: 'Tu sais désormais explorer les données sans perdre de vue leur signification métier.', badge: 'b108', badgeNom: 'Maître des filtres', objet: 'calendrier' },
+  recompense: { titre: 'Maîtrise du périmètre !', sous: 'Tu sais choisir les données à regarder, sans perdre le fil.', badge: 'b108', badgeNom: 'Maître des filtres', objet: 'calendrier' },
   fiches: [
     ['Filtre de visuel', 'Quand utiliser un filtre au niveau du visuel ?', 'Pour restreindre une seule visualisation, sans toucher aux autres : le tableau des adultes, à côté des cartes globales.'],
     ['Filtre de page', 'Que filtre un filtre au niveau de la page ?', 'Tous les visuels concernés de la page active. Les autres pages gardent leur périmètre.'],
@@ -826,12 +827,9 @@ const def = {
     ['(Vide) n’est pas zéro', 'Une carte affiche (Vide) : que comprendre ?', 'Qu’aucune ligne ne correspond au filtre. Ce n’est pas une panne, ni forcément une valeur nulle.']
   ],
   suite: [
-    { bg: 'conseil', n: 'Samedi 6 juin, 8 h 30. Victoria ouvre une enveloppe : l’invitation à la prochaine réunion de direction.' },
-    { p: 'victoria', t: 'La présentation approche. Nous devons montrer que Wonderland dispose enfin d’un véritable système de pilotage.' },
-    { p: 'victoria', t: 'Toutes les informations sont là. Pourtant, je ne sais pas toujours où regarder en premier.' },
-    { p: 'pixel', t: 'Les chiffres sont justes. Il reste à soigner leur présentation : direction le studio.' }
+    { bg: 'conseil', p: 'pixel', t: 'Les chiffres sont justes. Il reste à soigner leur présentation : direction le studio.' }
   ],
-  accroche: 'Tu rendras le rapport interactif : filtres de visuel, de page et de rapport, segments, interactions et pièges des dates.',
+  accroche: 'Le week-end arrive. Victoria veut choisir elle-même les dates à regarder.',
   fin(P) { extendCanvas(P); addDateSlicer(P, false); addTypeSlicer(P); interFinal(P); clearAll(P); P.pages = P.pages.filter(p => p.id !== 'page_lab'); P.activePage = 'page_001'; P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

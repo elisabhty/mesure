@@ -1,0 +1,146 @@
+/* Socle commun des attractions : coque d'écran à budget fixe, carte en cours, cibles, aide, Rappel.
+   Chaque attraction ne stylise que ses propres classes (.attr-<kind> …) dans css/attr/<kind>.css. Voir js/attr/README.md. */
+
+/* ───────── Coque : budget fixe, aucun défilement pour jouer ─────────
+   Hauteur = la place qui reste quand Pixel parle sur 3 lignes : 590 pt en 393×852, 420 pt en 375×667 (iPhone SE).
+   Elle ne change pas quand une bulle apparaît ou disparaît (aucune retaille pendant la partie), seulement avec l'écran. */
+.attr-host{display:flex; flex-direction:column; min-height:0}
+.attr-root{--attr-chrome:252px; position:relative; display:flex; flex-direction:column; flex:none; min-height:0;
+  height:min(100%, calc(100cqh - var(--attr-chrome) - var(--sab, 0px)));
+  padding:14px 16px 12px; border-radius:32px; background:#fff; color:var(--encre);
+  overflow:hidden auto; scrollbar-width:none; overscroll-behavior:contain; container:attr / size;
+  -webkit-user-select:none; user-select:none}
+.attr-root::-webkit-scrollbar{display:none}
+@container (max-height: 700px){ .attr-root{--attr-chrome:237px} }
+/* Dans le panneau du bas (x.multi) : le panneau fournit déjà la carte blanche. Hauteur fixe : 456 pt en 393×852,
+   310 pt sur iPhone SE (le logiciel garde 140 pt au-dessus, même quand Pixel parle sur 3 lignes) */
+.answer .attr-root{height:calc(58cqh - 32px); padding:2px 3px 5px; margin:-2px -3px -5px; border-radius:0; background:none}
+@container (max-height: 700px){ .answer .attr-root{height:calc(52cqh - 32px)} }
+/* Dans une carte de leçon (à éviter : une attraction s'affiche seule, avec la pastille Rappel) */
+.lesson-card .attr-root{height:420px; padding:2px 3px 5px; margin:-2px -3px -5px; border-radius:0; background:none}
+
+/* En-tête : nom de l'attraction, icône, ampoules de progression ; la pastille Rappel s'y pose à droite */
+.attr-head{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px; margin:0 0 8px}
+.attr-root.has-rap .attr-head{padding-right:84px}
+.attr-name{display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px 0 8px; border-radius:99px; background:var(--or-3); color:var(--or-t);
+  font-size:12.5px; font-weight:650; letter-spacing:-.005em; white-space:nowrap; box-shadow:inset 0 0 0 .5px rgba(180,138,0,.28)}
+.attr-name svg{width:18px; height:18px; flex:none}
+.attr-prog{min-height:8px}
+.attr-prog[hidden]{display:none}
+.attr-title{flex:none; font-size:16.5px; font-weight:650; letter-spacing:-.01em; line-height:1.25; margin:0 0 3px; text-wrap:balance}
+.answer .attr-title.q{font-size:16px; margin:0 0 4px}
+.attr-intro{flex:none; font-size:13.5px; color:var(--gris); line-height:1.35; margin:0 0 4px}
+/* Zone de jeu : prend toute la place qui reste ; ses enfants s'adaptent par @container scene (…) */
+.attr-scene{position:relative; flex:1 1 0; min-height:0; container:scene / size}
+.attr-scene.is-empty{min-height:8px}
+
+/* Carte en cours (et fin de partie, à la même place : rien ne saute) */
+.attr-slot{flex:none; display:grid; margin:8px 0 0}
+.attr-slot[hidden]{display:none}
+.attr-slot > *{grid-area:1 / 1; min-width:0}
+.attr-card{position:relative; z-index:3; display:flex; flex-direction:column; justify-content:center; gap:3px; min-height:var(--attr-card-h, 84px);
+  padding:14px 46px 14px 16px; border-radius:16px; background:#fff; color:var(--encre); text-align:left;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.07), 0 2px 6px rgba(20,27,60,.06), 0 12px 28px rgba(20,27,60,.12); cursor:grab; -webkit-user-select:none; user-select:none}
+.attr-card[hidden]{display:none}
+.attr-card b{font-size:16px; font-weight:600; line-height:1.3; letter-spacing:-.01em; overflow-wrap:break-word}
+.attr-card small{font-size:13px; color:var(--gris); line-height:1.3}
+.attr-card .attr-k{position:absolute; top:11px; right:14px; font-style:normal; font-size:11.5px; font-weight:600; color:var(--encre-3); font-variant-numeric:tabular-nums}
+.attr-card .j-ic{width:22px; height:22px; flex:none; margin-bottom:2px}
+.attr-card.is-gone{visibility:hidden}
+.attr-card.is-lifted{opacity:0}
+.attr-card.is-no{box-shadow:inset 0 0 0 2px var(--alerte), 0 10px 26px rgba(229,72,77,.18)}
+.attr-card:focus-visible{outline:2px solid var(--encre); outline-offset:3px}
+.attr-grab{touch-action:none}
+.attr-measure{position:absolute; left:0; right:0; top:0; visibility:hidden; pointer-events:none}
+.attr-measure .attr-card{min-height:0 !important; position:static; box-shadow:none}
+/* Double qui suit le doigt pendant un glisser (posé au-dessus de tout l'écran, aucun cadre ne le coupe) */
+.attr-lift{position:absolute; z-index:60; margin:0; min-height:0; pointer-events:none; cursor:grabbing; opacity:1 !important; visibility:visible !important;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.07), 0 20px 46px rgba(20,27,60,.24); transition:scale .18s var(--ease)}
+.attr-end{display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; min-height:var(--attr-card-h, 0px); text-align:center}
+.attr-end[hidden]{display:none}
+.attr-done{font-size:13.5px; color:var(--encre-2); font-weight:500}
+.keyed .attr-done{display:inline-flex; align-items:center; gap:7px; padding:7px 14px 8px 10px; border-radius:99px; background:#E4F6EE; color:#0B5A42; font-weight:600}
+.keyed .attr-done::before{content:""; width:18px; height:18px; border-radius:50%; flex:none; background:var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.attr-end-b{display:flex; align-items:center; gap:8px; width:100%}
+.attr-end-b .cta{flex:1; min-width:0; margin:0; padding:0 12px; font-size:15px; line-height:1.2; text-wrap:balance}
+.attr-review{flex:none; min-height:44px; padding:0 12px; border-radius:14px; font-size:13.5px; font-weight:600; color:var(--encre-2); background:rgba(20,27,60,.05)}
+.fam-multi .attr-end-b{justify-content:center}
+
+/* ───────── Cibles par défaut (S.buttons) : des <button> d'au moins 44 pt ─────────
+   L'état (survol, erreur, rempli) se pose sur la boîte intérieure : la position d'une cible ne dépend jamais d'une classe d'état. */
+.attr-opts{flex:none; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px}
+.attr-opts:empty{display:none}
+.attr-opts[data-n="3"]{grid-template-columns:repeat(3, minmax(0,1fr))}
+.attr-opts[data-n="1"]{grid-template-columns:1fr}
+.fam-ordre .attr-opts, .fam-multi .attr-opts{grid-template-columns:1fr; gap:6px}
+.attr-opt{position:relative; display:flex; min-width:44px; min-height:46px; border-radius:14px; text-align:center; -webkit-tap-highlight-color:transparent}
+.attr-opt > .attr-box{flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding:8px 10px; border-radius:14px; background:#fff;
+  font-size:13.5px; font-weight:600; line-height:1.2; color:var(--encre); box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.08);
+  transition:background-color .2s, box-shadow .2s, color .2s}
+.fam-ordre .attr-opt > .attr-box, .fam-multi .attr-opt > .attr-box{justify-content:flex-start; text-align:left; font-weight:500; font-size:14px}
+.attr-lab{min-width:0; overflow-wrap:normal; word-break:normal; -webkit-hyphens:manual; hyphens:manual}
+.attr-lab.j-wrap{overflow-wrap:anywhere}
+.attr-opt .j-ic{width:20px; height:20px; flex:none}
+.attr-opt:active > .attr-box{background:var(--or-3)}
+.attr-opt.is-over > .attr-box{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-opt.is-no > .attr-box, .attr-opt.is-bad > .attr-box{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-opt.is-lit > .attr-box{box-shadow:0 0 0 1.5px rgba(242,200,17,.75), 0 0 14px rgba(242,200,17,.32)}
+.attr-opt[aria-pressed="true"] > .attr-box{background:var(--nuit); color:#fff}
+.attr-opt:disabled{cursor:default}
+.attr-n{min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:var(--craie); display:grid; place-items:center; font-style:normal; font-size:12px; font-weight:700; color:var(--encre-2); font-variant-numeric:tabular-nums; flex:none}
+.attr-n[hidden]{display:none}
+.attr-step{flex:none; width:24px; height:24px; border-radius:50%; background:rgba(20,27,60,.06); color:var(--or-t); display:grid; place-items:center; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums}
+.attr-opt.is-placed > .attr-box{background:var(--or-3)}
+.attr-opt.is-placed .attr-step{background:var(--or); color:var(--encre)}
+.j-locked .attr-opt.is-placed .attr-step{background:var(--menthe); color:#fff}
+.attr-opt:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+
+/* Aide d'une ligne sous le jeu */
+.attr-help{flex:none; font-size:12.5px; line-height:1.35; color:var(--encre-3); text-align:center; margin:8px 0 0}
+.attr-root.is-end .attr-help, .attr-root.j-locked .attr-help{visibility:hidden}
+
+/* Pastille Rappel (dans l'en-tête) et petit volet en verre clair */
+.attr-rappel{position:absolute; top:14px; right:16px; z-index:5; height:28px; min-width:44px; padding:0 12px; border-radius:99px; font-size:12.5px; font-weight:650; color:var(--encre-2); background:rgba(20,27,60,.05); box-shadow:inset 0 0 0 .5px rgba(20,27,60,.12)}
+.attr-rappel::after{content:""; position:absolute; inset:-8px -2px}
+.attr-rappel[aria-expanded="true"]{background:var(--nuit); color:#fff}
+.answer .attr-rappel, .lesson-card .attr-rappel{top:0; right:0}
+.attr-pop{position:absolute; z-index:20; left:10px; right:10px; top:50px; max-height:calc(100% - 62px); overflow:auto; overscroll-behavior:contain; padding:14px 14px 10px; border-radius:22px;
+  background:linear-gradient(165deg, rgba(255,255,255,.96), rgba(255,255,255,.9)); -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); box-shadow:var(--rim), 0 0 0 .5px rgba(20,27,60,.08), var(--ombre-2)}
+.attr-pop[hidden]{display:none}
+.attr-pop h4{font-size:13px; font-weight:700; color:var(--encre-2); margin:4px 0 6px}
+.attr-pop p{font-size:14px; line-height:1.4; margin:0 0 8px}
+.attr-pop p b{font-weight:650}
+.attr-pick{display:flex; gap:8px; width:100%; min-height:44px; align-items:center; padding:8px 12px; margin:0 0 6px; border-radius:12px; background:#fff; text-align:left; font-size:14px; line-height:1.3; box-shadow:0 0 0 .5px rgba(20,27,60,.1)}
+.attr-pick.is-bad{box-shadow:inset 0 0 0 1.5px var(--alerte); background:#FFF1F0}
+.attr-pick b{flex:none; width:22px; height:22px; border-radius:50%; background:var(--or-3); color:var(--or-t); display:grid; place-items:center; font-size:12px}
+.attr-pop-x{display:block; width:100%; min-height:44px; margin-top:4px; border-radius:12px; text-align:center; font-weight:600; color:var(--encre-2); background:rgba(20,27,60,.06)}
+
+/* Fin réussie : jamais d'écran vert, des lumières dorées */
+.attr-root.fete .attr-name{background:linear-gradient(165deg, #FFEA70, #F2C811); color:var(--encre)}
+
+/* ───────── Version compacte (iPhone SE, panneau du bas) : on réduit le décor, jamais le texte ───────── */
+@container attr (max-height: 470px){
+  .attr-head{margin-bottom:5px}
+  .attr-title{font-size:15.5px; margin-bottom:2px}
+  .attr-intro{font-size:13px; margin-bottom:2px}
+  .attr-help{display:none}
+  .attr-slot{margin-top:6px}
+  .attr-card{padding:11px 44px 11px 14px}
+  .attr-opts{margin-top:8px; gap:6px}
+  .attr-opt{min-height:44px}
+  .attr-opt > .attr-box{padding:7px 9px}
+}
+@container attr (max-height: 380px){
+  .attr-intro{display:none}
+  .attr-card b{font-size:15px}
+  .attr-title{font-size:15px}
+  .fam-multi .attr-opts{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .fam-multi .attr-opt > .attr-box, .fam-ordre .attr-opt > .attr-box{font-size:13px; padding:6px 9px}
+  .attr-end-b .cta{min-height:44px}
+}
+
+/* ───────── Mouvement réduit : aucun déplacement (les animations CSS des attractions sont coupées, les fondus restent) ─────────
+   Conséquence pour les attractions : un état final ne doit jamais dépendre d'une animation « forwards ». */
+@media (prefers-reduced-motion: reduce){
+  .attr-root, .attr-root *, .attr-lift{animation:none !important; transition-property:opacity, background-color, border-color, color, box-shadow, outline-color, fill, stroke !important; transition-duration:.15s !important}
+}

@@ -17,7 +17,7 @@ const USER3 = [DS, TS, 'vis_106_categories', 'vis_106_canaux', 'vis_107_attracti
 const BAND = [0, 0, 1280, 80], TITLE_G = [24, 16, 580, 48], NAV_G = [620, 18, 636, 44];
 const TITLE = { page_001: 'Wonderland — Pilotage', page_002: 'Détail des ventes', page_003: 'Fréquentation des attractions' };
 const NOTES = {
-  note_109_extract: ['page_001', [24, 88, 1232, 28], 'Achats enregistrés du 1er au 5 juin 2026 · Extraction du 6 juin.'],
+  note_109_extract: ['page_001', [24, 88, 1232, 28], 'Achats enregistrés du 1er au 5 juin 2026 · Extraction du 6 juin'],
   note_109_commercial: ['page_001', [24, 220, 920, 32], 'Billetterie · Selon les filtres sélectionnés'],
   note_109_history: ['page_001', [960, 220, 296, 32], 'Historique 1–5 juin · Hors segments', '#344F66'],
   note_109_detail: ['page_002', [24, 88, 1232, 48], 'Transactions enregistrées du 1er au 5 juin. Les segments de Vue générale ne sont pas synchronisés.'],
@@ -39,11 +39,11 @@ const ALT = {
   [TS]: 'Sélectionner une ou plusieurs catégories de billet.'
 };
 const ALT_BAD = { vis_105_billets: 'La carte affiche 40 billets.', vis_105_ventes_ttc: 'La carte affiche 1 310 € de ventes.', vis_105_vente_moyenne: 'La carte affiche 65,50 € par ligne.', vis_105_entrees: 'La carte affiche 27 entrées du week-end.', vis_106_categories: 'Adulte : 12 billets, 480 €.', vis_106_canaux: 'Le Web vend 20 billets.', vis_106_detail_ventes: 'Vingt transactions affichées.', vis_107_attraction_bars: 'Dragon : 18 passages.', vis_107_daily_columns: 'Quinze passages le 5 juin.', vis_107_daily_stacked: 'Cinquante passages au total.', [DS]: 'Du 06/06 au 07/06.', [TS]: 'Senior et Étudiant.' };
-const NAMES = { vis_105_billets: 'Billets vendus', vis_105_ventes_ttc: 'Ventes TTC', vis_105_vente_moyenne: 'Montant moyen', vis_105_entrees: 'Entrées enregistrées', [DS]: 'Segment Période de visite prévue', [TS]: 'Segment Catégorie de billet', vis_106_categories: 'Tableau par catégorie', vis_106_canaux: 'Tableau par canal', vis_106_detail_ventes: 'Détail des ventes', vis_107_attraction_bars: 'Barres par attraction', vis_107_daily_columns: 'Colonnes quotidiennes', vis_107_daily_stacked: 'Colonnes empilées' };
+const NAMES = { vis_105_billets: 'Billets vendus', vis_105_ventes_ttc: 'Ventes TTC', vis_105_vente_moyenne: 'Montant moyen', vis_105_entrees: 'Entrées enregistrées', [DS]: 'Segment Période de visite prévue', [TS]: 'Segment Catégorie de billet', vis_106_categories: 'Tableau par catégorie', vis_106_canaux: 'Tableau par canal', vis_106_detail_ventes: 'Détail des ventes', vis_107_attraction_bars: 'Barres par attraction', vis_107_daily_columns: 'Histogramme quotidien', vis_107_daily_stacked: 'Histogramme empilé' };
 const ALT_ORDER = [DS, TS].concat(CARDS, ['vis_106_categories', 'vis_106_canaux', 'vis_106_detail_ventes', 'vis_107_attraction_bars', 'vis_107_daily_columns', 'vis_107_daily_stacked']);
 const TAB1 = ['title_109_page_001', 'nav_109_page_001', 'note_109_extract', DS, TS, 'note_109_commercial', 'vis_105_billets', 'vis_105_ventes_ttc', 'vis_105_vente_moyenne', 'note_109_history', 'vis_105_entrees', 'vis_106_categories', 'vis_106_canaux'];
 const DECO = ['text', 'shape', 'button', 'navigator'];
-const KEYS = ['x', 'y', 'w', 'h'], KN = { x: 'X', y: 'Y', w: 'largeur', h: 'hauteur' };
+const KEYS = ['x', 'y', 'w', 'h'], KN = { x: 'Horizontal', y: 'Vertical', w: 'Largeur', h: 'Hauteur' };
 const DARK = ['#243746', '#354C5D', '#52616D', '#1F1F1F'];
 const up = c => String(c || '').toUpperCase();
 
@@ -127,7 +127,7 @@ function geoGuide(x, id, k, T) {
   const multi = st.multiMode ? (st.multi || []).filter(i => pg.visuals.some(o => o.id === i)) : [];
   if (multi.length > 1) {
     const ki = KEYS.indexOf(k), same = multi.includes(id) && multi.every(i => T(i) && T(i)[ki] === T(id)[ki]);
-    if (!same) return st.tab !== 'Format' ? '[data-a="tab:Format"]' : '[data-a="cmd:multisel"]';
+    if (!same) return `[data-a="vis:${id}"]`;
     return st.pane !== 'Visualisations' ? '[data-a="pane:Visualisations"]' : `[data-geo="${k}"]`;
   }
   if (st.selVis !== id) return selectGuide(x, id);
@@ -138,7 +138,7 @@ function geoGuide(x, id, k, T) {
 /* Un objet sélectionné, puis une option de son volet Format */
 function fmtGuide(x, id, s) {
   const pbi = x.pbi, st = pbi.st, [, v] = findV(pbi.P, id);
-  if (st.selVis !== id || (st.multiMode && (st.multi || []).length > 1)) return st.multiMode && (st.multi || []).length > 1 ? (st.tab !== 'Format' ? '[data-a="tab:Format"]' : '[data-a="cmd:multisel"]') : selectGuide(x, id);
+  if (st.selVis !== id || (st.multiMode && (st.multi || []).length > 1)) return st.multiMode && (st.multi || []).length > 1 ? `[data-a="vis:${id}"]` : selectGuide(x, id);
   if (st.pane !== 'Visualisations') return '[data-a="pane:Visualisations"]';
   if (!DECO.includes(v.type) && st.vzTab !== 'format') return '[data-a="vztab:format"]';
   return s;
@@ -161,14 +161,15 @@ function geoRule(x, ids, key, value, T, ctx, other) {
 const commonErr = x => ({
   'well.agg': () => x.oops('', 'Nous travaillons sur la présentation, pas sur les calculs.'), 'well.add': () => x.oops('', 'Les champs des visuels restent identiques.'), 'well.remove': () => x.oops('', 'Les champs des visuels restent identiques.'),
   'well.hier': () => x.oops('', 'Les champs des visuels restent identiques.'), 'well.move': () => x.oops('', 'Les champs des visuels restent identiques.'), 'well.rename': () => x.oops('', 'Les champs des visuels restent identiques.'),
-  'vis.sort': () => x.oops('', 'Le tri reste celui des missions précédentes.'), 'table.sort': () => x.oops('', 'Le tri reste celui des missions précédentes.'),
+  'vis.sort': () => x.oops('', 'Le tri des visuels ne change pas ici.'), 'table.sort': () => x.oops('', 'Le tri des visuels ne change pas ici.'),
   'vis.delete': p => ANALYTIC.includes(p.vis) || /_109_/.test(p.vis) ? x.oops('', 'Garde cet objet : il fait partie du rapport.') : undefined,
   'viz.type': () => x.oops('', 'Garde le type de chaque visuel.'), 'filter.add': () => x.oops('', 'Aucun filtre n’est nécessaire ici.'),
   'filter.set': p => p.restrictive ? x.oops('', 'Aucun filtre n’est nécessaire ici.') : undefined,
-  'interaction.set': () => x.oops('', 'Les interactions de la mission 108 restent en place.'), slicer: () => {}, 'page.del': () => x.oops('', 'Les trois pages restent en place.'),
+  'interaction.set': () => x.oops('', 'Les interactions réglées tout à l’heure restent en place.'), slicer: () => {}, 'page.del': () => x.oops('', 'Les trois pages restent en place.'),
   'page.renameStart': () => x.oops('', 'Les noms des pages restent les mêmes.'), 'page.dup': () => x.oops('', 'Les trois pages existantes suffisent.'),
   'page.fmt': () => x.oops('', 'Le canevas est déjà réglé.'), 'theme.set': () => x.oops('', 'Le thème Wonderland — Direction est déjà appliqué.'),
-  'view.opt': () => {}, 'multi.mode': () => {}, 'clip.copy': () => {}, 'tab.start': () => {}, 'interaction.mode': () => {}, 'chart.point': () => {}, 'nav.page': () => {}, 'vis.order': () => {}, 'vis.align': () => {},
+  'view.opt': () => {}, 'multi.mode': () => {}, 'multi.sel': () => {}, kmod: () => {}, 'clip.copy': () => {},
+  'nav.noctrl': () => { x.note('Dans Desktop, un bouton se teste avec Ctrl + clic. Ici : touche Ctrl en bas, puis le bouton.'); }, 'tab.start': () => {}, 'interaction.mode': () => {}, 'chart.point': () => {}, 'nav.page': () => {}, 'vis.order': () => {}, 'vis.align': () => {},
   'vis.geo': () => x.oops('', 'La mise en page est déjà validée.'), 'vis.alt': () => {}, 'tab.pick': () => {}, 'tab.order': () => {}, 'tab.skip': () => {},
   'viz.create': () => x.oops('', 'Aucun nouvel objet n’est nécessaire ici.'), 'clip.paste': () => x.oops('', 'Aucun nouvel objet n’est nécessaire ici.'), 'button.kind': () => x.oops('', 'Aucun nouvel objet n’est nécessaire ici.'),
   cmd: c => ['newmeasure', 'newcol', 'relations', 'newtable'].includes(c) ? x.oops('', 'Aucune formule ni relation : nous travaillons sur la présentation.') : c === 'newpage' ? x.oops('', 'Les trois pages existantes suffisent.') : ['transform', 'get', 'excel', 'enter'].includes(c) ? x.oops('', 'Les données ne changent pas dans cette mission.') : undefined
@@ -210,7 +211,7 @@ const def = {
     const show = k => { $(`[data-sec="${k}"]`, card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' })); };
     const toggle = (g, m) => $$(`[data-g="${g}"] button`, card).forEach(b => b.classList.toggle('on', b.dataset.v === m));
     const POS = { 0: [[3, 22, 25, 46], [31, 9, 19, 64], [55, 30, 24, 44], [82, 14, 15, 52]], 1: [[3, 18, 21, 62], [27, 18, 21, 62], [53, 18, 21, 62], [76, 18, 21, 62]], 2: [[3, 18, 21, 62], [27.67, 18, 21, 62], [52.33, 18, 21, 62], [77, 18, 21, 62]] };
-    const NOTE = { 0: 'Les cartes ne partagent ni la même taille ni la même position verticale.', 1: 'Même taille, même position Y : les cartes sont alignées en haut. Les espaces restent inégaux.', 2: 'Des espaces égaux entre les cartes : elles sont distribuées.' };
+    const NOTE = { 0: 'Les cartes ne partagent ni la même taille ni la même position verticale.', 1: 'Même taille, même position verticale : les cartes sont alignées en haut. Les espaces restent inégaux.', 2: 'Des espaces égaux entre les cartes : elles sont distribuées.' };
     $('[data-o="a"]', card).innerHTML = `<div class="al-box">${['40', '1 310 €', '65,50 €', '27'].map(t => `<i>${esc(t)}</i>`).join('')}</div><p class="lc-note"></p>`;
     const drawA = m => { toggle('a', m); $$('.al-box i', card).forEach((el, i) => { const p = POS[m][i]; Object.assign(el.style, { left: p[0] + '%', top: p[1] + '%', width: p[2] + '%', height: p[3] + '%' }); }); $('[data-o="a"] .lc-note', card).textContent = fr(NOTE[m]); };
     $('[data-o="c"]', card).innerHTML = [['#243746', 'Bleu nuit', 'En-têtes'], ['#C8A12B', 'Or Wonderland', 'Accents et graphiques'], ['#F3F5F7', 'Gris clair', 'Canevas'], ['#FFFFFF', 'Blanc', 'Surfaces'], ['#52616D', 'Gris ardoise', 'Texte secondaire'], ['#E9EFF4', 'Bleu brume', 'Historique']].map(c => `<div><i style="background:${c[0]}; box-shadow:inset 0 0 0 1px rgba(36,55,70,.14)"></i><b>${esc(c[1])}</b><span>${esc(c[2])}</span><small>${c[0]}</small></div>`).join('') + `<p class="lc-note">${esc(fr('L’or reste une couleur d’identité, mais jamais la couleur principale des petits textes sur fond blanc.'))}</p>`;
@@ -225,21 +226,21 @@ const def = {
     const seen = new Set();
     await x.wait({ 'lab.k': () => {}, 'lab.a': m => { drawA(m); seen.add(m); if (seen.has('1') && seen.has('2')) return true; } });
     x.untarget();
-    await K.jeu(x, { app: 'jeu109', title: 'Aligner ou distribuer ?', btn: 'Vérifier', todo: 'Pour chaque retouche, choisis : aligner ou distribuer.',
+    await K.jeu(x, { app: 'jeu109', title: 'Aligner ou distribuer ?', btn: 'Vérifier', todo: 'Envoie chaque retouche vers Aligner ou vers Distribuer.',
       options: [['al', 'Aligner'], ['di', 'Distribuer']],
       rows: [['a', 'Mettre le haut des quatre cartes à la même hauteur', 'al', 'Un même axe pour tous les objets : c’est aligner.'], ['b', 'Laisser le même écart entre chaque carte', 'di', 'Des espaces réguliers entre les objets : c’est distribuer.'], ['c', 'Faire commencer deux tableaux au même bord gauche', 'al', 'Un bord commun : c’est aligner.'], ['d', 'Répartir trois visuels régulièrement sur la largeur de la page', 'di', 'Des écarts égaux sur la largeur : c’est distribuer.']] });
     await x.ok('Aligner place sur un axe, distribuer égalise les espaces.');
     x.app('lecon');
-    await x.pixel('Dans Power BI, chaque objet a quatre propriétés : X, Y, largeur et hauteur, en pixels. Les modifier ne change jamais ses données.');
+    await x.pixel('Dans Power BI, chaque objet a une taille (hauteur, largeur) et une position (horizontale, verticale), en pixels. Les changer ne touche jamais aux données.');
     show(3);
-    await x.pixel('Un thème applique des règles communes à tout le rapport : couleurs, textes, arrière-plans. Une mise en forme posée directement sur un visuel reste prioritaire.');
     show(4); drawK('0');
     await x.pixel('Un rapport accessible se lit au clavier, avec un lecteur d’écran, ou quand on distingue mal certaines couleurs.');
+    await x.pixel('Pour le lecteur d’écran, chaque visuel reçoit un texte de remplacement. Pour le clavier, on règle l’ordre de tabulation.');
     x.todo('Compare les deux contrastes.');
     x.target($('[data-g="k"] [data-v="1"]', card));
     await x.wait({ 'lab.a': m => { drawA(m); }, 'lab.k': m => { drawK(m); if (m === '1') return true; } });
     x.untarget();
-    await x.pixel('Objectif du projet : au moins 4,5:1 pour les textes courants. Et jamais une information portée par la seule couleur.');
+    await x.pixel('Notre règle : un contraste d’au moins 4,5 contre 1 pour le texte. Et jamais une info donnée seulement par la couleur.');
   },
 
   exs: [
@@ -248,16 +249,17 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P, st = pbi.st;
       K.ready(x, 'page_001'); clearSel(pbi); st.pane = 'Visualisations'; pbi.render();
       await x.say('victoria', 'J’aimerais présenter le rapport sans devoir faire défiler la page.');
-      await x.pixel('À la mission précédente, nous avions agrandi Vue générale à 1280 × 880. Passons à un format adapté à un écran de direction.');
+      await x.pixel('Tout à l’heure, j’ai agrandi Vue générale à 1280 × 880 : il faut faire défiler. Passons au format 16:9.');
       const pg = () => K.pageOf(x, 'page_001'), vo = () => P().viewOpts || {};
       const size = p => p.size || [1280, 720];
-      const ok = () => { const p = pg(), s = size(p); return s[0] === 1280 && s[1] === 720 && up(p.bg) === '#F3F5F7' && !p.alpha && (p.fit || 'page') === 'page' && vo().grid && vo().snap && count(P(), ANALYTIC) === 12; };
+      const alpha = p => PBI.alphaOf(P(), p);
+      const ok = () => { const p = pg(), s = size(p); return s[0] === 1280 && s[1] === 720 && up(p.bg) === '#F3F5F7' && alpha(p) === 0 && (p.fit || 'page') === 'page' && vo().grid && vo().snap && count(P(), ANALYTIC) === 12; };
       const pageG = s => P().activePage !== 'page_001' ? '[data-a="ptab:page_001"]' : st.selVis ? '[data-a="canvas"]' : st.pane !== 'Visualisations' ? '[data-a="pane:Visualisations"]' : s;
       const next = () => {
         const p = pg(), s = size(p);
         if (s[0] !== 1280 || s[1] !== 720) { x.todo('Touche une zone vide du canevas, puis choisis le format 16:9, 1280 × 720.'); x.guide(pageG(['[data-a="pgsel:size"]', '.menu [data-k="169"]'])); return; }
-        if (up(p.bg) !== '#F3F5F7') { x.todo('Arrière-plan de la page : Gris clair, #F3F5F7.'); x.guide(pageG(['[data-a="pgsel:bg"]', '.menu [data-c="#F3F5F7"]'])); return; }
-        if (p.alpha) { x.todo('Remets la transparence de l’arrière-plan à 0 %.'); x.guide(pageG(['[data-a="pgsel:alpha"]', '.menu [data-k="0"]'])); return; }
+        if (up(p.bg) !== '#F3F5F7') { x.todo('Arrière-plan du canevas : Gris clair, #F3F5F7.'); x.guide(pageG(['[data-a="pgsel:bg"]', '.menu [data-c="#F3F5F7"]'])); return; }
+        if (alpha(p)) { x.todo('Transparence : 0 %. Pour l’instant, ta couleur ne se voit pas.'); x.guide(pageG(['[data-a="pgsel:alpha"]', '.menu [data-k="0"]'])); return; }
         if ((p.fit || 'page') !== 'page') { x.todo('Affichage de la page : Ajuster à la page.'); x.guide(pageG(['[data-a="pgsel:fit"]', '.menu [data-k="page"]'])); return; }
         if (!vo().grid) { x.todo('Dans le ruban Affichage, active le quadrillage.'); x.guide(st.tab !== 'Affichage' ? '[data-a="tab:Affichage"]' : '[data-a="cmd:grid"]'); return; }
         x.todo('Active aussi Aligner sur la grille.'); x.guide(st.tab !== 'Affichage' ? '[data-a="tab:Affichage"]' : '[data-a="cmd:snap"]');
@@ -276,6 +278,7 @@ const def = {
           if (key === 'bg' && up(value) !== '#F3F5F7') return x.oops('', 'La charte prévoit le gris clair #F3F5F7 pour le canevas.');
           if (key === 'alpha' && value === 100) return x.oops('Transparence de l’arrière-plan à 100 %');
           if (key === 'alpha' && value) return x.oops('', 'La couleur de fond doit rester pleinement visible : 0 %.');
+          if (key === 'alpha' && value === 0) setTimeout(() => x.note('Par défaut, la page est transparente à 100 % : ta couleur ne se voyait pas.'), 0);
           if (key === 'fit' && value !== 'page') return x.oops('', 'Pour une présentation, choisis Ajuster à la page.');
         },
         'vis.geo': () => x.oops('', 'Nous déplacerons les visuels juste après. Pour l’instant, règle le canevas.'),
@@ -292,14 +295,14 @@ const def = {
       K.ready(x, 'page_001'); clearSel(pbi); frontCards(P()); pbi.render();
       await x.say('gabriel', 'Je voudrais voir les principaux indicateurs ensemble, sur une seule ligne.');
       await x.pixel('Créons une grille régulière : billets, ventes, montant moyen, puis entrées. Les trois indicateurs commerciaux restent côte à côte.');
-      await x.pixel('Astuce : Format › Sélection multiple permet de régler la taille et la position Y des quatre cartes en une seule fois.');
+      await x.pixel('Astuce : avec Ctrl (en bas), sélectionne les quatre cartes, puis règle leur taille et leur position en une fois.');
       const T = id => CARDS.includes(id) ? L[id] : null;
       const ok = () => CARDS.every(id => atT(x, id));
       const next = () => {
         for (const k of ['w', 'h', 'y', 'x']) {
           const ki = KEYS.indexOf(k), id = CARDS.find(c => Math.abs(gx(x, c)[k] - L[c][ki]) > 1);
           if (!id) continue;
-          x.todo(k === 'w' || k === 'h' ? 'Donne aux quatre cartes la même taille : 296 × 112 px.' : k === 'y' ? 'Place les quatre cartes sur la même ligne : Y = 260.' : 'Positions X : billets 24, ventes 336, montant moyen 648, entrées 960.');
+          x.todo(k === 'w' || k === 'h' ? 'Donne aux quatre cartes la même taille : 296 × 112 px.' : k === 'y' ? 'Place les quatre cartes sur la même ligne : Vertical 260.' : 'Position horizontale : billets 24, ventes 336, montant moyen 648, entrées 960.');
           x.guide(geoGuide(x, id, k, T)); return;
         }
       };
@@ -316,11 +319,11 @@ const def = {
         return null;
       };
       await x.wait(G(x, [], {
-        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next),
+        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next), 'multi.sel': later(next), kmod: later(next),
         'well.agg': () => x.oops('Modification de la moyenne en somme'),
         'viz.create': () => x.oops('Création de nouvelles cartes'), 'clip.paste': () => x.oops('Création de nouvelles cartes'),
         'vis.align': ({ ids, how, few }) => {
-          if (few) return x.oops('', 'Sélectionne d’abord plusieurs cartes : Format › Sélection multiple.');
+          if (few) return x.oops('', 'Sélectionne d’abord plusieurs cartes : Ctrl, puis touche chaque carte.');
           if (!ids.every(id => CARDS.includes(id))) return x.oops('', 'Concentre-toi sur les quatre cartes.');
           if (how === 'left' || how === 'vdist') return x.oops('Cartes alignées verticalement');
           if (how === 'hdist') { const order = ids.slice().sort((a, b) => gx(x, a).x - gx(x, b).x), want = CARDS.filter(c => ids.includes(c)); if (order.join() !== want.join()) return x.oops('Montant moyen placé après les entrées'); }
@@ -337,7 +340,7 @@ const def = {
       const pbi = x.pbi, P = () => pbi.P, st = pbi.st;
       K.ready(x, 'page_001'); clearSel(pbi); pbi.render();
       await x.say('lola', 'Je préférerais choisir mes filtres avant de consulter les résultats.');
-      await x.pixel('C’est la logique à adopter : sélectionner, observer, puis approfondir. Les segments montent au-dessus des cartes.');
+      await x.pixel('Bonne idée : on choisit d’abord, on lit ensuite. Les segments montent au-dessus des cartes.');
       await x.pixel('Ils sont sortis du cadre : tu les retrouveras dans Affichage › Volet Sélection.');
       const T = id => L[id] || null;
       const ts = () => K.visOf(x, TS);
@@ -351,7 +354,7 @@ const def = {
         const s = STEPS.find(s => !s[0]()); if (!s) return;
         if (s[1] === 'dd') { x.todo('Passe ce segment en liste déroulante : à 80 px, la liste ne tient plus.'); x.guide(fmtGuide(x, TS, ['[data-a="fmtsel:mode"]', '.menu [data-k="dropdown"]'])); return; }
         const id = s[1], g = gx(x, id), t = L[id], k = KEYS.find((k, i) => Math.abs(g[k] - t[i]) > 1);
-        x.todo(`${NAMES[id]} : X ${t[0]}, Y ${t[1]}, ${t[2]} × ${t[3]} px.`); x.guide(geoGuide(x, id, k, T));
+        x.todo(`${NAMES[id]} : horizontal ${t[0]}, vertical ${t[1]}, ${t[2]} × ${t[3]} px.`); x.guide(geoGuide(x, id, k, T));
       };
       next();
       const ctx = (id, g, key, value) => {
@@ -388,7 +391,7 @@ const def = {
       K.ready(x, 'page_001'); clearSel(pbi); pbi.render();
       await x.say('victoria', 'C’est déjà beaucoup plus clair. Mais les écrans ne semblent pas encore appartenir au même rapport.');
       await x.say('lola', 'Voici notre charte officielle. Je voudrais que tout le rapport adopte cette identité.');
-      const card = K.lesson('Thème Wonderland — Direction', 'Les règles communes', `<table class="tbl wrap" style="width:100%"><tbody>${[['Arrière-plan du canevas', '#F3F5F7'], ['Surfaces des visuels', '#FFFFFF'], ['Texte principal', '#243746'], ['Texte secondaire', '#52616D'], ['Couleur d’accent', '#C8A12B'], ['Surface historique', '#E9EFF4'], ['Police', 'Segoe UI'], ['Titre de page', '24 pt'], ['Valeur d’une carte', '28 pt'], ['Titre d’un visuel', '14 pt'], ['Texte contextuel', '11 pt']].map(r => `<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join('')}</tbody></table><p class="lc-note">${esc(fr('Les couleurs des attractions, fixées à la mission 107, restent associées aux mêmes séries.'))}</p>`);
+      const card = K.lesson('Thème Wonderland — Direction', 'Les règles communes', `<table class="tbl wrap" style="width:100%"><tbody>${[['Arrière-plan du canevas', '#F3F5F7'], ['Surfaces des visuels', '#FFFFFF'], ['Texte principal', '#243746'], ['Texte secondaire', '#52616D'], ['Couleur d’accent', '#C8A12B'], ['Surface historique', '#E9EFF4'], ['Police', 'Segoe UI'], ['Titre de page', '24 pt'], ['Valeur d’une carte', '28 pt'], ['Titre d’un visuel', '14 pt'], ['Texte contextuel', '11 pt']].map(r => `<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join('')}</tbody></table><p class="lc-note">${esc(fr('Les couleurs des attractions, posées sur les graphiques, restent les mêmes.'))}</p>`);
       x.app('theme', card);
       await x.pixel('Le thème regroupe ces règles. Une fois appliqué, il vaut pour les trois pages.');
       x.app('pbi');
@@ -410,7 +413,7 @@ const def = {
         'viz.change': () => { if (themed() && seen3) return true; next(); }
       }));
       x.guide();
-      await x.ask('Après le thème, que sont devenues les couleurs des attractions ?', [{ t: 'Elles sont conservées : la mise en forme de la mission 107 reste prioritaire', ok: true }, { t: 'Il faut les réinitialiser pour suivre le thème', err: 'Changement des couleurs attribuées aux attractions' }]);
+      await x.ask('Après le thème, que sont devenues les couleurs des attractions ?', [{ t: 'Elles restent : une couleur posée sur un visuel passe avant le thème', ok: true }, { t: 'Il faut les réinitialiser pour suivre le thème', err: 'Changement des couleurs attribuées aux attractions' }]);
       await x.ask('Et les étiquettes de données des graphiques ?', [{ t: 'Le thème les a retirées', err: 'Disparition des étiquettes de données après application du thème' }, { t: 'Toujours visibles, avec leurs formats', ok: true }]);
       await x.ask('Que garantit la typographie du thème ?', [{ t: 'Une police différente pour chaque type de visuel', err: 'Quatre polices différentes' }, { t: 'Une seule famille, Segoe UI, et des titres plus grands que les mentions secondaires', ok: true }, { t: 'Des mentions secondaires plus grandes que les titres', err: 'Titres moins visibles que les informations secondaires' }]);
       P().activePage = 'page_001'; pbi.render();
@@ -440,7 +443,8 @@ const def = {
       const noteOn = re => texts('page_001').find(v => v.temp && re.test(norm(v.text || '')));
       const brume = () => up((K.visOf(x, 'vis_105_entrees').fmt || {}).bg) === '#E9EFF4';
       const multi = () => st.multiMode ? (st.multi || []) : [];
-      const offMulti = () => st.tab !== 'Format' ? '[data-a="tab:Format"]' : '[data-a="cmd:multisel"]';
+      /* Revenir à un seul objet : un toucher simple, sans Ctrl */
+      const offMulti = id => `[data-a="vis:${id}"]`;
       const ins = s => P().activePage !== 'page_001' ? '[data-a="ptab:page_001"]' : st.tab !== 'Insertion' ? '[data-a="tab:Insertion"]' : s;
       const T = id => { const [p, v] = findV(P(), id); return v && v.type === 'shape' ? BAND : v && v === titleOn(p.id) ? TITLE_G : null; };
       /* Copier le bandeau et le titre de Vue générale, puis les coller sur une autre page */
@@ -449,15 +453,14 @@ const def = {
         if (need.length && !need.every(t => clip.some(v => v.type === t))) {
           if (P().activePage !== 'page_001') return '[data-a="ptab:page_001"]';
           const s = shapeOn('page_001'), t = titleOn('page_001');
-          if (!st.multiMode) return st.selVis !== s.id ? `[data-a="vis:${s.id}"]` : offMulti();
-          if (!multi().includes(s.id)) return `[data-a="vis:${s.id}"]`;
-          if (!multi().includes(t.id)) return `[data-a="vis:${t.id}"]`;
+          if (!multi().includes(s.id) && st.selVis !== s.id) return `[data-a="vis:${s.id}"]`;
+          if (!multi().includes(t.id)) return st.kmod !== 'ctrl' ? '[data-a="kmod:ctrl"]' : `[data-a="vis:${t.id}"]`;
           return st.tab !== 'Accueil' ? '[data-a="tab:Accueil"]' : '[data-a="cmd:copy"]';
         }
         if (P().activePage !== tp) return `[data-a="ptab:${tp}"]`;
         if (need.length) return st.tab !== 'Accueil' ? '[data-a="tab:Accueil"]' : '[data-a="cmd:paste"]';
         const t = titleOn(tp) || texts(tp)[0];
-        if (multi().length > 1) return offMulti();
+        if (multi().length > 1) return offMulti(t.id);
         if (st.selVis !== t.id) return `[data-a="vis:${t.id}"]`;
         return st.pane !== 'Visualisations' ? '[data-a="pane:Visualisations"]' : '[data-f="text"]';
       };
@@ -466,14 +469,14 @@ const def = {
       const noteG = () => { const n = texts('page_001').find(v => v.temp && v !== titleOn('page_001') && !isNote(v)); return n ? (P().activePage !== 'page_001' ? '[data-a="ptab:page_001"]' : fmtGuide(x, n.id, '[data-f="text"]')) : ins('[data-a="cmd:textbox"]'); };
       const STEPS = [
         [() => !!band(), 'Insertion › Formes › Rectangle : ce sera le bandeau de Vue générale.', () => ins(['[data-a="cmd:shapes"]', '.menu [data-k="rect"]'])],
-        [() => bandGeo('page_001'), 'Bandeau : X 0, Y 0, 1280 × 80 px.', () => { const g = geoOf('page_001', band()); return geoGuide(x, band().id, KEYS.find((k, i) => Math.abs(g[k] - BAND[i]) > 1), T); }],
+        [() => bandGeo('page_001'), 'Bandeau : horizontal 0, vertical 0, 1280 × 80 px.', () => { const g = geoOf('page_001', band()); return geoGuide(x, band().id, KEYS.find((k, i) => Math.abs(g[k] - BAND[i]) > 1), T); }],
         [() => bandStyle('page_001'), 'Remplissage Bleu nuit, sans contour.', () => fmtGuide(x, band().id, up(band().fmt.fill) !== '#243746' ? ['[data-a="decocol:fill"]', '.menu [data-c="#243746"]'] : '[data-a="decotog:outline"]')],
-        [() => pg('page_001').visuals[0] === band(), 'Envoie le bandeau à l’arrière-plan : Format › Organiser.', () => { const s = band(); return multi().length > 1 ? offMulti() : st.selVis !== s.id ? `[data-a="vis:${s.id}"]` : st.tab !== 'Format' ? '[data-a="tab:Format"]' : ['[data-a="cmd:arrange"]', '.menu [data-k="back"]']; }],
+        [() => pg('page_001').visuals[0] === band(), 'Envoie le bandeau à l’arrière-plan : Format › Organiser.', () => { const s = band(); return multi().length > 1 ? offMulti(s.id) : st.selVis !== s.id ? `[data-a="vis:${s.id}"]` : st.tab !== 'Format' ? '[data-a="tab:Format"]' : ['[data-a="cmd:arrange"]', '.menu [data-k="back"]']; }],
         [() => !!tbox(), 'Insertion › Zone de texte : le titre de la page.', () => ins('[data-a="cmd:textbox"]')],
         [() => !!titleOn('page_001'), 'Écris le titre : Wonderland — Pilotage.', () => fmtGuide(x, tbox().id, '[data-f="text"]')],
         [() => titleStyle('page_001'), 'Titre en Blanc, taille 24 pt.', () => { const t = titleOn('page_001'); return fmtGuide(x, t.id, up(t.fmt.color) !== '#FFFFFF' ? ['[data-a="decocol:color"]', '.menu [data-c="#FFFFFF"]'] : ['[data-a="decosel:size"]', '.menu [data-k="24"]']); }],
-        [() => titleGeo('page_001'), 'Titre : X 24, Y 16, 580 × 48 px.', () => { const t = titleOn('page_001'), g = geoOf('page_001', t); return geoGuide(x, t.id, KEYS.find((k, i) => Math.abs(g[k] - TITLE_G[i]) > 1), T); }],
-        [() => pageDone('page_002'), 'Copie le bandeau et le titre, colle-les sur Détail des ventes, puis écris le titre : Détail des ventes.', () => copyG('page_002')],
+        [() => titleGeo('page_001'), 'Titre : horizontal 24, vertical 16, 580 × 48 px.', () => { const t = titleOn('page_001'), g = geoOf('page_001', t); return geoGuide(x, t.id, KEYS.find((k, i) => Math.abs(g[k] - TITLE_G[i]) > 1), T); }],
+        [() => pageDone('page_002'), 'Copie bandeau et titre (avec Ctrl) sur Détail des ventes, puis renomme le titre.', () => copyG('page_002')],
         [() => pageDone('page_003'), 'Même chose sur Attractions, avec le titre : Fréquentation des attractions.', () => copyG('page_003')],
         [() => !!noteOn(/historique.*hors segment/), 'Sur Vue générale, ajoute une zone de texte : Historique 1–5 juin · Hors segments.', () => noteG()],
         [() => !!noteOn(/billetterie.*filtre/), 'Puis une autre : Billetterie · Selon les filtres sélectionnés.', () => noteG()],
@@ -484,7 +487,7 @@ const def = {
       next();
       const TXT = t => { const n = norm(t || ''); if (/\b40\b.*billet|billet.*\b40\b/.test(n)) return 'Texte indiquant « 40 billets » de façon permanente'; if (/\b27\b/.test(n) && /week/.test(n)) return 'Mention « 27 entrées du week-end »'; if (/visiteurs? uniques?/.test(n) && !/pas de visiteurs/.test(n)) return 'Mention « 50 visiteurs uniques »'; if (/\b(9|neuf)\b.*billet/.test(n)) return 'Texte indiquant « 40 billets » de façon permanente'; return null; };
       await x.wait(G(x, ANALYTIC, {
-        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next), 'clip.copy': later(next),
+        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next), 'multi.sel': later(next), kmod: later(next), 'clip.copy': later(next),
         cmd: c => c === 'narrative' ? x.oops('Insertion d’un récit automatique utilisant de nouveaux calculs') : c === 'image' ? x.oops('', 'Une forme et des zones de texte suffisent.') : commonErr(x).cmd(c),
         'viz.create': ({ type }) => { if (type !== 'shape' && type !== 'text') return x.oops('', 'Ici, seulement des formes et des zones de texte.'); if (type === 'shape' && shapeOn(P().activePage)) return x.oops('', 'Cette page a déjà son bandeau.'); setTimeout(next, 0); },
         'viz.fmt': p => {
@@ -518,7 +521,7 @@ const def = {
       Object.assign(h, { id: 'note_109_history', temp: false }); Object.assign(h.fmt, { size: 11, color: '#344F66' });
       Object.assign(c, { id: 'note_109_commercial', temp: false }); Object.assign(c.fmt, { size: 11, color: '#52616D' });
       headers(P()); P().activePage = 'page_001'; pbi.render();
-      await x.ok('Je place tes deux mentions au-dessus des cartes, et j’ajoute celles de Lola : l’extraction, le détail des ventes et les passages.');
+      await x.ok('Je range tes deux mentions au-dessus des cartes, et j’ajoute trois mentions de période : l’extraction, le détail des ventes et les passages.');
       await x.ask('Le fond bleu brume suffit-il à distinguer la carte historique ?', [{ t: 'Oui, la couleur suffit', err: 'Distinction fondée uniquement sur la couleur' }, { t: 'Non : la mention « Historique 1–5 juin · Hors segments » reste indispensable', ok: true }]);
     }, avance: P => headers(P) },
 
@@ -538,8 +541,8 @@ const def = {
       const nav1 = () => navOn('page_001');
       const STEPS = [
         [() => !!nav1(), 'Insertion › Boutons › Navigateur de pages, sur Vue générale.', () => P().activePage !== 'page_001' ? '[data-a="ptab:page_001"]' : st.tab !== 'Insertion' ? '[data-a="tab:Insertion"]' : ['[data-a="cmd:buttons"]', '.menu [data-k="pagenav"]']],
-        [() => geoOk('page_001'), 'Place-le dans le bandeau : X 620, Y 18, 636 × 44 px.', () => { const n = nav1(), g = PBI.px(K.pageOf(x, 'page_001'), n); return geoGuide(x, n.id, KEYS.find((k, i) => Math.abs(g[k] - NAV_G[i]) > 1), T); }],
-        [() => statesOk(nav1()), 'États : par défaut, fond Bleu acier et texte Blanc. Sélectionné, fond Or clair et texte Bleu nuit.', () => {
+        [() => geoOk('page_001'), 'Place-le dans le bandeau : horizontal 620, vertical 18, 636 × 44 px.', () => { const n = nav1(), g = PBI.px(K.pageOf(x, 'page_001'), n); return geoGuide(x, n.id, KEYS.find((k, i) => Math.abs(g[k] - NAV_G[i]) > 1), T); }],
+        [() => statesOk(nav1()), 'Par défaut : Bleu acier, texte Blanc. Sélectionné : Or clair, texte Bleu nuit.', () => {
           const n = nav1(), need = stOk(n, 'normal') ? 'selected' : 'normal', W = NAVST[need];
           if ((st.navState || 'normal') !== need) return fmtGuide(x, n.id, ['[data-a="decosel:state"]', `.menu [data-k="${need}"]`]);
           return fmtGuide(x, n.id, up(sv(n, need).bg) !== W.bg ? ['[data-a="decocol:navbg"]', `.menu [data-c="${W.bg}"]`] : ['[data-a="decocol:navfg"]', `.menu [data-c="${W.fg}"]`]);
@@ -550,13 +553,13 @@ const def = {
           if (P().activePage !== tp) return `[data-a="ptab:${tp}"]`;
           return st.tab !== 'Accueil' ? '[data-a="tab:Accueil"]' : '[data-a="cmd:paste"]';
         }],
-        [() => path.length === 3, 'Teste le parcours avec le navigateur : Détail des ventes, Attractions, puis Vue générale.', () => { const want = PATH[path.length], n = navOn(P().activePage); return n ? `[data-a="navgo:${n.id}|${want}"]` : `[data-a="ptab:${want}"]`; }]
+        [() => path.length === 3, 'Teste le parcours avec Ctrl + toucher : Détail des ventes, Attractions, Vue générale.', () => { const want = PATH[path.length], n = navOn(P().activePage); return !n ? `[data-a="ptab:${want}"]` : st.kmod !== 'ctrl' ? '[data-a="kmod:ctrl"]' : `[data-a="navgo:${n.id}|${want}"]`; }]
       ];
       const next = () => { const s = STEPS.find(s => !s[0]()); if (!s) return; x.todo(s[1]); x.guide(s[2]()); };
       const ok = () => STEPS.every(s => s[0]());
       next();
       await x.wait(G(x, ANALYTIC, {
-        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next),
+        page: later(next), pane: later(next), canvas: later(next), visual: later(next), tab: later(next), 'multi.mode': later(next), kmod: later(next),
         'button.kind': ({ kind }) => x.oops(kind === 'booknav' ? 'Navigateur de signets sélectionné' : 'Bouton sans action'),
         'viz.create': ({ type }) => type !== 'navigator' ? x.oops('', 'Choisis Boutons › Navigateur de pages.') : navOn(P().activePage) ? x.oops('Deux boutons dirigent vers la même page par erreur') : setTimeout(next, 0),
         'clip.copy': ({ types }) => types.some(t => t !== 'navigator') ? x.oops('', 'Copie seulement le navigateur.') : setTimeout(next, 0),
@@ -584,7 +587,7 @@ const def = {
       navs(P()); P().activePage = 'page_001'; pbi.render();
       await x.ok('Trois navigateurs, la page active en or. J’ai aussi réglé les états Pointage et Appuyé selon la charte.');
       await x.ask('Pendant ce parcours, les segments de Vue générale ont-ils été réinitialisés ?', [{ t: 'Oui, à chaque changement de page', err: 'Segment réinitialisé à chaque changement de page' }, { t: 'Non : leurs sélections sont conservées au retour sur la page', ok: true }]);
-      await x.ask('Oscar voudrait aussi un bouton vers l’adresse Internet du rapport. Qu’en penses-tu ?', [{ t: 'Les destinations restent les pages internes : le navigateur suffit', ok: true }, { t: 'Bonne idée : un lien vers le site remplacera le navigateur', err: 'Lien vers un site Internet' }]);
+      await x.ask('Oscar voudrait aussi un bouton vers le site du parc. Possible ?', [{ t: 'Oui, avec l’action URL web, mais il ne remplace pas le navigateur de pages', ok: true }, { t: 'Oui : ce lien remplacera le navigateur', err: 'Lien vers un site Internet' }, { t: 'Non, un bouton ne peut pas ouvrir un site', msg: 'Si : un bouton avec l’action URL web ouvre un site. Il ne remplace pas pour autant le navigateur de pages.' }]);
     }, avance: P => navs(P) },
 
     /* 7 — Un rapport accessible à tous */
@@ -594,6 +597,7 @@ const def = {
       await x.say('victoria', 'Camille, du service administratif, va tester le rapport. Elle préfère naviguer au clavier.');
       await x.say('camille', 'Je peux accéder aux informations, mais l’ordre n’est pas naturel : le focus s’arrête d’abord sur une forme décorative.');
       await x.pixel('Trois chantiers : les contrastes, les textes de remplacement et l’ordre de tabulation.');
+      await x.pixel('Power BI n’a pas d’outil pour mesurer le contraste : on utilise un vérificateur en ligne, comme celui-ci.');
       /* Contraste */
       const lum = c => { const n = parseInt(c.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
       const ratio = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
@@ -623,7 +627,9 @@ const def = {
       const pg1 = () => K.pageOf(x, 'page_001');
       const tabOk = () => (pg1().tabSkip || []).includes('shape_109_page_001') && JSON.stringify(pg1().tabOrder || []) === JSON.stringify(TAB1);
       await x.pixel('Les textes de remplacement maintenant : un lecteur d’écran lit cette description à la place du visuel.');
+      let fini = false, dragSaid = false;
       const next = () => {
+        if (fini) return;
         const left = altLeft();
         if (left.length) {
           const id = left[0], v = K.visOf(x, id);
@@ -631,13 +637,13 @@ const def = {
           x.guide(fmtGuide(x, id, ['[data-a="altpick:' + id + '"]', `.menu [data-k="${choices(id).indexOf(ALT[id])}"]`])); return;
         }
         if (P().activePage !== 'page_001') { x.todo('Reviens sur Vue générale pour l’ordre de tabulation.'); x.guide('[data-a="ptab:page_001"]'); return; }
-        if (st.pane !== 'Sélection') { x.todo('Affichage › Volet Sélection, puis l’onglet Tabulation.'); x.guide(st.tab !== 'Affichage' ? '[data-a="tab:Affichage"]' : '[data-a="cmd:selpane"]'); return; }
-        if ((st.spTab || 'layers') !== 'tab') { x.todo('Ouvre l’onglet Tabulation.'); x.guide('[data-a="sptab:tab"]'); return; }
+        if (st.pane !== 'Sélection') { x.todo('Affichage › Volet Sélection, puis Ordre de tabulation.'); x.guide(st.tab !== 'Affichage' ? '[data-a="tab:Affichage"]' : '[data-a="cmd:selpane"]'); return; }
+        if ((st.spTab || 'layers') !== 'tab') { x.todo('Ouvre l’onglet Ordre de tabulation.'); x.guide('[data-a="sptab:tab"]'); return; }
         if (!(pg1().tabSkip || []).includes('shape_109_page_001')) { x.todo('Retire le bandeau décoratif de l’ordre de tabulation.'); x.guide('[data-a="tabskip:shape_109_page_001"]'); return; }
         const tb = st.tabBuild;
-        if (!tb) { x.todo('Touche Réorganiser, puis les objets dans l’ordre de lecture.'); x.guide('[data-a="tabbuild:start"]'); return; }
+        if (!tb) { if (!dragSaid) { dragSaid = true; x.note('Sur ordinateur, on fait glisser les objets dans la liste. Ici, touche-les dans l’ordre de lecture.'); } x.todo('Touche Réorganiser, puis les objets dans l’ordre de lecture.'); x.guide('[data-a="tabbuild:start"]'); return; }
         const nid = TAB1[tb.ids.length];
-        x.todo(`Position ${tb.ids.length + 1} sur 13 : ${PBI.vname(K.visOf(x, nid))}.`); x.guide(`[data-a="tabpick:${nid}"]`);
+        x.todo(`Position ${tb.ids.length + 1} sur 13 : ${PBI.vname(K.visOf(x, nid)).replace(/\.$/, '')}.`); x.guide(`[data-a="tabpick:${nid}"]`);
       };
       next();
       await x.wait(G(x, [], {
@@ -650,10 +656,11 @@ const def = {
         'tab.skip': ({ vis, skip }) => skip && !vis.startsWith('shape_') ? x.oops('', 'Seules les formes décoratives sortent de l’ordre de tabulation.') : !skip && vis.startsWith('shape_') ? x.oops('Forme décorative accessible avant les segments') : setTimeout(next, 0),
         'viz.change': () => { if (!altLeft().length && tabOk()) return true; next(); }
       }));
-      x.guide(); delete pbi.altChoices;
+      fini = true; x.guide(); delete pbi.altChoices;
       access(P()); clearSel(pbi); st.pane = 'Visualisations'; st.spTab = 'layers'; pbi.render();
       await x.ok('Douze textes de remplacement et un parcours clavier logique. J’applique la même règle aux pages Détail des ventes et Attractions.');
       await x.ask('Pourquoi ne pas écrire « La carte affiche 40 billets » dans un texte de remplacement ?', [{ t: 'Parce que c’est trop long', msg: 'La longueur n’est pas le problème : après un filtrage, ce chiffre deviendrait faux.' }, { t: 'Parce que la valeur change avec les filtres : on décrit la fonction du visuel', ok: true }]);
+      await x.pixel('Plus tard, avec le DAX, on pourra même rendre ce texte dynamique, avec le chiffre du moment.');
     }, avance: P => access(P) },
 
     /* 8 — La dernière inspection de Victoria */
@@ -662,7 +669,7 @@ const def = {
       K.ready(x, 'page_001'); clearSel(pbi); st.pane = 'Visualisations';
       const ds = K.visOf(x, DS), ts = K.visOf(x, TS);
       ds.sel = { kind: 'range', min: '2026-06-06', max: '2026-06-07' }; ts.sel = { kind: 'basic', values: ['Senior'] }; pbi.render();
-      await x.say('victoria', 'Trois billets seniors, 96 €, et les entrées restent à vingt-sept. Le design est très bien.');
+      await x.say('victoria', 'Trois billets seniors, 96 €, et toujours 27 entrées. J’adore le nouveau look !');
       await x.say('victoria', 'Mais je veux être certaine que nos modifications de présentation n’ont pas touché aux calculs.');
       ds.sel = null; ts.sel = null; pbi.render();
       await x.pixel('Comparons plusieurs situations avec les résultats de référence. On part du périmètre complet.');
@@ -704,19 +711,19 @@ const def = {
       await x.wait(GG({ slicer: later(() => { check(); if (seen.size === TESTS.length) PBQ.act('ok.state'); else nextT(); }), 'ok.state': () => seen.size === TESTS.length ? true : undefined, 'viz.change': () => { check(); if (seen.size === TESTS.length) return true; nextT(); } }));
       x.guide();
       await x.ok('Toutes les données : 40 billets et 1 310 €. Week-end : 9 et 276 €. Senior : 3 et 96 €. Étudiant : 6 et 180 €. Les entrées restent à 27.');
-      await x.ask('Pendant ces tests, la carte Entrées enregistrées…', [{ t: 'a suivi le segment de dates', err: 'Carte Entrées modifiée par le segment commercial' }, { t: 'est restée à 27 : elle ignore les segments commerciaux', ok: true }]);
+      await x.ask('Pendant ces tests, la carte Entrées enregistrées…', [{ t: 'a suivi le segment de dates', msg: 'Non : elle vient d’une autre table, sans relation. Le segment ne peut pas la filtrer.' }, { t: 'est restée à 27 : elle vient d’une autre table, sans relation', ok: true }]);
       /* Navigation, en gardant le week-end */
       if (!wk()) { ds.sel = { kind: 'range', min: '2026-06-06', max: '2026-06-07' }; ts.sel = null; pbi.render(); }
       const visited = [], ROUTE = ['page_002', 'page_003', 'page_001'];
       const nextN = () => {
         const want = ROUTE[visited.length]; if (!want) return;
-        x.todo(['Le week-end reste sélectionné. Ouvre Détail des ventes avec le navigateur.', 'Puis la page Attractions.', 'Reviens sur Vue générale.'][visited.length]);
+        x.todo(['Week-end gardé : ouvre Détail des ventes avec le navigateur (Ctrl + toucher).', 'Puis la page Attractions.', 'Reviens sur Vue générale.'][visited.length]);
         const n = K.pageOf(x, P().activePage).visuals.find(v => v.type === 'navigator');
-        x.guide(n ? `[data-a="navgo:${n.id}|${want}"]` : `[data-a="ptab:${want}"]`);
+        x.guide(!n ? `[data-a="ptab:${want}"]` : st.kmod !== 'ctrl' ? '[data-a="kmod:ctrl"]' : `[data-a="navgo:${n.id}|${want}"]`);
       };
       nextN();
       const step = id => { if (id === ROUTE[visited.length]) visited.push(id); setTimeout(() => { if (visited.length === 3) PBQ.act('ok.state'); else nextN(); }, 0); };
-      await x.wait(GG({ 'nav.page': ({ page }) => step(page), page: id => step(id), slicer: () => x.oops('', 'Garde le week-end pendant la visite des pages.'), 'ok.state': () => visited.length === 3 && wk() && card('vis_105_billets') === 9 ? true : undefined }));
+      await x.wait(GG({ kmod: () => { setTimeout(nextN, 0); }, 'nav.page': ({ page }) => step(page), page: id => step(id), slicer: () => x.oops('', 'Garde le week-end pendant la visite des pages.'), 'ok.state': () => visited.length === 3 && wk() && card('vis_105_billets') === 9 ? true : undefined }));
       x.guide();
       const n20 = pbi.query(K.visOf(x, 'vis_106_detail_ventes')).rows.length;
       await x.ok(`Le détail garde ses ${n20} transactions, les attractions leurs 50 passages, et Vue générale retrouve ses 9 billets du week-end.`);
@@ -741,7 +748,7 @@ const def = {
       };
       await x.wait(GG({ slicer: later(nextS), page: later(nextS), 'nav.page': later(nextS), save: () => save(), 'file.menu': () => {}, file: k => k === 'back' ? undefined : k === 'save' ? save() : x.oops('', 'Utilise Enregistrer pour garder le même projet.'), 'viz.change': later(nextS) }));
       x.guide();
-      await x.ok('Projet enregistré : trois pages, douze visualisations analytiques et quatorze objets de présentation.');
+      await x.ok('Projet enregistré : trois pages, douze visuels et quatorze éléments de mise en page.');
     }, avance: P => { P.pages.forEach(p => p.visuals.forEach(v => { if (v.type === 'slicer') v.sel = null; })); P.dirty = false; P.saved = true; } }
   ],
 
@@ -759,10 +766,10 @@ const def = {
     { p: 'pixel', t: 'Il reste une dernière épreuve avant de terminer le module : montrer que tu sais tout faire en autonomie.' },
     { wait: 800 }
   ],
-  recompense: { titre: 'Prêt pour la direction !', sous: 'Tu sais désormais transformer un rapport technique en un outil de pilotage professionnel.', badge: 'b109', badgeNom: 'Designer décisionnel', objet: 'ecran-panoramique' },
+  recompense: { titre: 'Un rapport digne de la direction !', sous: 'Tu sais désormais transformer un rapport technique en un outil de pilotage professionnel.', badge: 'b109', badgeNom: 'Maître de la mise en page', objet: 'ecran-panoramique' },
   fiches: [
-    ['Canevas', 'À quoi correspondent X, Y, largeur et hauteur dans Power BI ?', 'À la position horizontale, la position verticale et aux dimensions d’un objet, en pixels. Les modifier ne change jamais ses données.'],
-    ['Format de page', 'Quel format pour un écran de présentation ?', 'Le 16:9, en 1280 × 720 pixels. On le règle dans le format de la page, avec l’arrière-plan, la transparence et le mode d’affichage.'],
+    ['Taille et position', 'Que règle-t-on dans Taille et Position ?', 'La hauteur et la largeur d’un objet, puis sa position horizontale et verticale, en pixels. Les modifier ne change jamais ses données.'],
+    ['Format de page', 'Quel format pour un écran de présentation ?', 'Le 16:9, en 1280 × 720 pixels. On le règle dans le format de la page, avec l’arrière-plan du canevas, sa transparence (100 % par défaut) et le mode d’affichage.'],
     ['Aligner, distribuer', 'Quelle différence entre aligner et distribuer ?', 'Aligner place plusieurs objets sur un même axe. Distribuer répartit des espaces égaux entre eux.'],
     ['Hiérarchie visuelle', 'Dans quel ordre organiser une page de direction ?', 'Orientation, périmètre, indicateurs, explication, exploration : on choisit ses filtres avant de lire les résultats.'],
     ['Thème', 'Le thème écrase-t-il les couleurs d’un graphique ?', 'Non. Une mise en forme posée directement sur un visuel reste prioritaire : on vérifie les anciens visuels après l’application.'],
@@ -771,11 +778,9 @@ const def = {
     ['Accessibilité', 'Que vérifier pour un lecteur d’écran ou un clavier ?', 'Un texte de remplacement qui décrit la fonction de chaque visuel, et un ordre de tabulation logique, sans formes décoratives.']
   ],
   suite: [
-    { bg: 'conseil', n: 'Le lendemain matin. Les portes de la salle du conseil d’administration sont encore fermées.' },
-    { p: 'victoria', t: 'Aujourd’hui, le conseil découvre notre système de pilotage. Et c’est toi qui présentes.' },
-    { p: 'pixel', t: 'Huit défis, sans guidage pas à pas. Tu as tout appris pour les relever.' }
+    { bg: 'conseil', n: 'Le lendemain matin. Les portes de la salle du conseil d’administration sont encore fermées.' }
   ],
-  accroche: 'Tu transformeras le rapport en outil de direction : canevas, alignements, thème, en-têtes, navigation et accessibilité.',
+  accroche: 'Les chiffres sont justes. Reste à les rendre clairs et lisibles pour tout le monde.',
   fin(P) { canvas(P); layoutCards(P); layoutRest(P); theme(P); headers(P); navs(P); access(P); P.pages.forEach(p => p.visuals.forEach(v => { if (v.type === 'slicer') v.sel = null; })); P.activePage = 'page_001'; P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);

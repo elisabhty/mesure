@@ -21,7 +21,7 @@ const vis = (x, id) => page1(x).visuals.find(v => v.id === id);
 const temps = x => page1(x).visuals.filter(v => v.temp);
 const cardVal = (x, v) => { const f = v.f.values[0]; if (!f) return null; const q = x.pbi.query(v); return q ? PBI.aggregate(q.rows.map(r => r[f.c]), f.agg) : null; };
 const titleIs = (v, t) => v.title && K.norm(v.title) === K.norm(t);
-const AGGN = { sum: 'Somme', avg: 'Moyenne', min: 'Minimum', max: 'Maximum', count: 'Nombre', countd: 'Nombre distinct', none: 'Ne pas résumer', first: 'Premier', last: 'Dernier' };
+const AGGN = { sum: 'Somme', avg: 'Moyenne', min: 'Minimum', max: 'Maximum', count: 'Nombre', countd: 'Nombre (distinct)', none: 'Ne pas résumer', first: 'Premier', last: 'Dernier' };
 
 /* Remet l'espace de travail sur la page Vue générale, vue Rapport */
 function ready(x) {
@@ -61,12 +61,12 @@ async function buildCard(x, spec) {
   const ok = () => { card = find(); if (!card) return false; const f = card.f.values[0]; return f && f.t === spec.t && f.c === spec.c && f.agg === spec.agg && Math.round(cardVal(x, card) * 100) === Math.round(spec.val * 100) && titleIs(card, spec.title) && (!spec.units || card.fmt.units === spec.units); };
   next();
   await x.wait(guard(x, spec.keep, {
-    'viz.create': ({ type }) => type === 'card' ? undefined : x.oops(spec.chartErr || '', 'Victoria veut un chiffre synthétique : choisis une Carte.'),
-    'viz.type': ({ type }) => type === 'card' ? undefined : x.oops(spec.chartErr || '', 'Victoria veut un chiffre synthétique : choisis une Carte.'),
+    'viz.create': ({ type }) => type === 'card' ? undefined : K.err(x, spec.chartErr || '', 'Victoria veut un chiffre synthétique : choisis une Carte.'),
+    'viz.type': ({ type }) => type === 'card' ? undefined : K.err(x, spec.chartErr || '', 'Victoria veut un chiffre synthétique : choisis une Carte.'),
     'well.add': p => {
       if (spec.keep.includes(p.vis)) return x.oops('', 'Cette carte est déjà validée : laisse-la telle quelle.');
       const k = p.field.t + '|' + p.field.c;
-      if (k !== spec.t + '|' + spec.c) return x.oops((spec.fieldErr || {})[k] || '', spec.fieldMsg);
+      if (k !== spec.t + '|' + spec.c) return K.err(x, (spec.fieldErr || {})[k] || '', spec.fieldMsg);
     },
     'well.agg': p => {
       if (spec.keep.includes(p.vis)) return x.oops('', 'Cette carte est déjà validée : laisse-la telle quelle.');
@@ -75,10 +75,10 @@ async function buildCard(x, spec) {
     },
     'viz.fmt': p => {
       if (spec.keep.includes(p.vis)) return x.oops('', 'Cette carte est déjà validée : laisse-la telle quelle.');
-      if (p.key === 'title' && spec.titleErr) { const m = spec.titleErr(p.value); if (m) return x.oops(m[0], m[1]); }
-      if (p.key === 'units' && p.value !== 'none' && spec.units) setTimeout(() => x.oops(spec.unitsErr || '', 'Victoria veut le montant exact, sans abréviation.'), 0);
+      if (p.key === 'title' && spec.titleErr) { const m = spec.titleErr(p.value); if (m) return K.err(x, m[0], m[1]); }
+      if (p.key === 'units' && p.value !== 'none' && spec.units) setTimeout(() => K.err(x, spec.unitsErr || '', 'Victoria veut le montant exact, sans abréviation.'), 0);
     },
-    view: v => v === 'table' ? x.oops(spec.tableErr || '', 'Reste dans la vue Rapport pour construire l’indicateur.') : v !== 'report' ? x.oops('', 'Reste dans la vue Rapport.') : undefined,
+    view: v => v === 'table' ? K.err(x, spec.tableErr || '', 'Reste dans la vue Rapport pour construire l’indicateur.') : v !== 'report' ? x.oops('', 'Reste dans la vue Rapport.') : undefined,
     'viz.change': () => { if (ok()) return true; next(); },
     pane: () => { setTimeout(next, 0); }, visual: () => { setTimeout(next, 0); }, vztab: () => {}
   }));
@@ -101,23 +101,23 @@ const def = {
     { n: 'Posséder des données ne suffit pas. Pour comprendre une activité, il faut savoir les résumer.' },
     { clear: 1, bg: 'bureau', card: { k: 'Les questions de Victoria', ul: ['Combien de billets avons-nous vendus ?', 'Quel montant ces ventes ont-elles généré ?', 'Combien d’entrées avons-nous enregistrées ?'] } },
     { p: 'victoria', t: 'J’aimerais aussi savoir combien rapporte en moyenne une ligne de vente. Gabriel veut comparer ce montant avec les prochaines semaines.' },
-    { p: 'pixel', t: 'Quatre questions, quatre indicateurs ! Nous allons créer nos premières cartes.' },
+    { p: 'pixel', t: 'Quatre questions, quatre indicateurs ! On va créer nos premières cartes.' },
     { p: 'victoria', t: 'Parfait. Je reviens cet après-midi.' },
-    { clear: 1, p: 'pixel', t: 'Cette opération s’appelle une agrégation : résumer plusieurs valeurs en un seul résultat.' },
+    { clear: 1, p: 'pixel', t: 'Résumer des centaines de lignes en un seul chiffre, ça s’appelle une agrégation.' },
     { p: 'pixel', t: 'Mais selon l’agrégation choisie, le résultat peut complètement changer.' },
     { btn: 'Découvrir les agrégations' }
   ],
   leconTitre: 'Les agrégations implicites',
   async lecon(x) {
     const vals = [['B001', 2], ['B002', 1], ['B003', 1], ['B004', 2], ['B005', 3]];
-    const ops = { sum: ['Somme', 9, 'Addition de toutes les quantités'], avg: ['Moyenne', '1,8', 'Somme divisée par le nombre de valeurs'], count: ['Nombre', 5, 'Nombre de valeurs renseignées'], countd: ['Nombre distinct', 3, 'Nombre de valeurs différentes : 1, 2 et 3'], min: ['Minimum', 1, 'La plus petite valeur'], max: ['Maximum', 3, 'La plus grande valeur'] };
+    const ops = { sum: ['Somme', 9, 'Addition de toutes les quantités'], avg: ['Moyenne', '1,8', 'Somme divisée par le nombre de valeurs'], count: ['Nombre', 5, 'Nombre de valeurs renseignées'], countd: ['Nombre (distinct)', 3, 'Nombre de valeurs différentes : 1, 2 et 3'], min: ['Minimum', 1, 'La plus petite valeur'], max: ['Maximum', 3, 'La plus grande valeur'] };
     const card = K.lesson('La machine à résumer', 'Cinq ventes, une seule colonne', `
       <div class="flow-row" style="grid-template-columns:repeat(5,1fr)">${vals.map(v => `<div class="flow-box on" style="padding:8px 4px; text-align:center"><small>${v[0]}</small><b class="num" style="font-size:20px">${v[1]}</b></div>`).join('')}</div>
       <div class="seg" data-g="a">${Object.entries(ops).map(([k, o]) => `<button data-v="${k}">${o[0]}</button>`).join('')}</div>
       <div class="lc-big"><b data-o="r">?</b><span data-o="n">Choisis une opération.</span></div>
       <div data-sec="2" style="display:none">
         <div class="lc-k" style="margin-top:14px">Implicite ou explicite ?</div>
-        <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on hot"><b>Agrégation implicite</b><small>On choisit une colonne et son opération dans un visuel : « Somme de Quantite ». C’est le sujet d’aujourd’hui.</small></div><div class="flow-box on"><b>Mesure explicite</b><small>Un calcul nommé, écrit en DAX et réutilisable. Pour le module 4.</small></div></div>
+        <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on hot"><b>Agrégation implicite</b><small>On choisit une colonne et son opération dans un visuel : « Somme de Quantite ». C’est le sujet d’aujourd’hui.</small></div><div class="flow-box on"><b>Mesure explicite</b><small>Un calcul nommé, écrit en DAX. Pour plus tard.</small></div></div>
       </div>`);
     x.app('lecon', card);
     $$('[data-g="a"] button', card).forEach(b => b.addEventListener('click', () => PBQ.act('lab.a', b.dataset.v)));
@@ -130,22 +130,21 @@ const def = {
     await x.wait({ 'lab.a': k => { setA(k); if (tried.size >= 3 && tried.has('sum') && tried.has('count')) return true; } });
     x.untarget();
     await x.ok('Somme donne 9 billets, Nombre donne 5 ventes : deux réponses à deux questions différentes.');
-    await K.jeu(x, { app: 'jeu105', title: 'Somme ou Nombre ?', btn: 'Vérifier', todo: 'Pour chaque question, choisis Somme ou Nombre.',
+    await K.jeu(x, { app: 'jeu105', title: 'Somme ou Nombre ?', btn: 'Vérifier', todo: 'Envoie chaque question vers Somme ou vers Nombre.',
       options: [['sum', 'Somme'], ['cnt', 'Nombre']],
-      rows: [['a', 'Combien de billets ont été vendus ?', 'sum', 'Les billets s’additionnent : Somme des quantités.'], ['b', 'Combien de ventes ont eu lieu ?', 'cnt', 'Chaque vente est une ligne : on les compte avec Nombre.'], ['c', 'Combien de lignes contient la colonne Quantite ?', 'cnt', 'Compter des lignes, c’est le rôle de Nombre.'], ['d', 'Quel total donnent les quantités additionnées ?', 'sum', 'Additionner les valeurs, c’est le rôle de Somme.']] });
+      rows: [['a', 'Combien de billets ont été vendus ?', 'sum', 'Une vente peut contenir plusieurs billets : additionne les quantités.'], ['b', 'Combien de ventes ont eu lieu ?', 'cnt', 'Tu as additionné des billets. Une vente, on la compte : Nombre.'], ['c', 'Combien de quantités sont renseignées ?', 'cnt', 'Nombre compte les valeurs renseignées : une par vente, ici 5.'], ['d', 'Combien de bracelets d’entrée préparer, un par billet ?', 'sum', 'Un bracelet par billet : il faut additionner les quantités.']] });
     await x.ok('Des billets à additionner : Somme. Des ventes à compter : Nombre.');
     x.app('lecon');
-    await x.pixel('Power BI propose aussi Ne pas résumer, pour afficher chaque valeur sans la regrouper.');
+    await x.pixel('Power BI propose aussi Ne pas résumer : la colonne sert de catégorie, sans calcul. Deux valeurs identiques ne font qu’une ligne.');
     await x.pixel('Les options disponibles dépendent du type : on ne peut pas additionner du texte, mais on peut le compter.');
     $('[data-sec="2"]', card).style.display = ''; card.firstElementChild.scrollTo({ top: 9999, behavior: 'smooth' });
-    await x.pixel('Aujourd’hui, on obtient les résultats sans écrire de formule. Plus tard, on créera nos propres calculs en DAX.');
     ready(x);
     x.pbi.st.pane = 'Visualisations'; x.pbi.render();
     await x.pixel('Pour afficher un indicateur, on utilise un visuel Carte.');
     x.pbi.mark('.vz-gal');
-    await x.pixel('L’onglet Visualisations présente les types de visuels. Touche Carte pour en créer une.');
+    await x.pixel('Dans le volet Visualisations, l’icône Carte crée un indicateur.');
     x.pbi.mark();
-    await x.pixel('Ensuite, ajoute un champ dans Champs, vérifie son agrégation, et donne-lui un titre dans l’onglet Format.');
+    await x.pixel('Ensuite : un champ, la bonne agrégation, un titre dans Format. Je te guide.');
     x.pbi.st.pane = 'Données'; x.pbi.render();
   },
 
@@ -157,7 +156,7 @@ const def = {
       await x.pixel('La colonne Quantite indique le nombre de billets de chaque ligne de vente. Pour le total, il faut additionner les quantités.');
       const card = await buildCard(x, {
         keep: [], t: B, c: 'Quantite', agg: 'sum', val: 40, title: 'Billets vendus',
-        t0: 'Crée une carte : onglet Visualisations, puis Carte.', t1: 'Ajoute la colonne Quantite de tBilletterie dans Champs.', t2: 'Vérifie l’agrégation : il faut additionner les quantités.', t3: 'Nomme la carte « Billets vendus » dans l’onglet Format.',
+        t0: 'Crée une carte : volet Visualisations, puis Carte.', t1: 'Ajoute la colonne Quantite de tBilletterie dans Champs.', t2: 'Vérifie l’agrégation : il faut additionner les quantités.', t3: 'Nomme la carte « Billets vendus » dans la partie Format du volet.',
         fieldErr: { [B + '|Montant_TTC']: 'Somme de Montant_TTC', [F + '|ID_Entree']: 'Nombre de ID_Entree' }, fieldMsg: 'Ce champ ne compte pas les billets vendus.',
         aggErr: { count: 'Utilisation de Nombre sur Quantite', countd: 'Nombre distinct de Quantite', avg: 'Moyenne de Quantite' },
         chartErr: 'Création d’un graphique en barres', tableErr: 'Sélection de la vue Table',
@@ -207,8 +206,8 @@ const def = {
       x.guide();
       await x.pixel('Regarde la vente B013 : une seule ligne, mais quatre billets.');
       await x.pixel('Nombre la compte une fois. Somme, elle, ajoute ses quatre billets.');
-      await x.ask('Somme de Quantite donne 40. Que représente ce nombre ?', [{ t: 'Les billets vendus', ok: true }, { t: 'Les lignes de vente', err: 'Somme = 20' }, { t: 'Les personnes venues au parc', msg: 'Un billet vendu ne prouve pas une entrée, et encore moins une personne différente.' }]);
-      await x.ask('Nombre de Quantite donne 20. Que représente ce nombre ?', [{ t: 'Les quantités renseignées, une par ligne de vente', ok: true }, { t: 'Les billets vendus', err: 'Nombre = 40' }, { t: '20 clients différents', err: '20 personnes uniques' }]);
+      await x.ask('Somme de Quantite = 40. Ce sont… ?', [{ t: 'Les billets vendus', ok: true }, { t: 'Les lignes de vente', err: 'Somme = 20' }, { t: 'Les personnes venues au parc', msg: 'Un billet vendu ne prouve pas une entrée, et encore moins une personne différente.' }]);
+      await x.ask('Nombre de Quantite donne 20. Que représente ce nombre ?', [{ t: 'Les quantités renseignées, une par vente', ok: true }, { t: 'Les billets vendus', err: 'Nombre = 40' }, { t: '20 clients différents', err: '20 personnes uniques' }]);
       await x.pixel('Ici, chaque ligne a une quantité : Nombre égale le nombre de lignes. Ce ne serait plus vrai avec des valeurs manquantes.');
       x.todo('Supprime la carte d’essai : touche-la, puis ⋯ › Supprimer le visuel.');
       const t = temps(x)[0];
@@ -234,7 +233,7 @@ const def = {
       ready(x);
       const card = await buildCard(x, {
         keep: ['vis_105_billets'], t: B, c: 'Montant_TTC', agg: 'sum', val: 1310, title: 'Ventes TTC', units: 'none',
-        t0: 'Crée une deuxième carte pour les ventes.', t1: 'Ajoute la colonne qui contient le montant complet de chaque ligne.', t2: 'Il faut additionner les montants des lignes.', t3: 'Nomme la carte « Ventes TTC ».', t4: 'Dans Format, règle Unités d’affichage sur Aucune pour lire le montant exact.',
+        t0: 'Crée une deuxième carte pour les ventes.', t1: 'Ajoute la colonne qui contient le montant complet de chaque ligne.', t2: 'Il faut additionner les montants des lignes.', t3: 'Nomme la carte « Ventes TTC ».', t4: 'La carte arrondit en « k€ ». Dans Format, mets Unités d’affichage sur Aucune.',
         fieldErr: { [B + '|Prix_Unitaire']: 'Somme de Prix_Unitaire' }, fieldMsg: 'Ce champ ne contient pas le montant des ventes.',
         aggErr: { avg: 'Moyenne de Montant_TTC', count: 'Nombre de Montant_TTC', max: 'Maximum de Montant_TTC' },
         unitsErr: 'Affichage 1,31 K€'
@@ -251,19 +250,19 @@ const def = {
       await x.pixel('Utilisons le registre des portiques. Attention, cette table contient plusieurs identifiants.');
       const card = await buildCard(x, {
         keep: ['vis_105_billets', 'vis_105_ventes_ttc'], t: F, c: 'ID_Entree', agg: 'count', val: 27, title: 'Entrées enregistrées',
-        t0: 'Crée une troisième carte pour les entrées.', t1: 'Ajoute ID_Entree, de Frequentation_Wonderland.', t2: 'Une carte de texte affiche la première valeur. Choisis Nombre pour compter les entrées.', t3: 'Nomme la carte « Entrées enregistrées ».',
+        t0: 'Crée une troisième carte pour les entrées.', t1: 'Ajoute ID_Entree, de Frequentation_Wonderland.', t2: 'ID_Entree est du texte : la carte montre juste la première valeur. Choisis Nombre.', t3: 'Nomme la carte « Entrées enregistrées ».',
         fieldErr: { [B + '|ID_Vente']: 'Nombre de ID_Vente dans tBilletterie', [B + '|Quantite']: 'Somme de Quantite' }, fieldMsg: 'Chaque entrée possède son propre identifiant dans le registre des portiques.',
         aggErr: { countd: '' }
       });
       promote(x, card, 'vis_105_entrees');
       await x.ok('27 entrées enregistrées.');
-      await x.pixel('Contrôlons les autres identifiants avec une carte d’essai, en Nombre distinct.');
+      await x.pixel('On contrôle les autres identifiants avec une carte d’essai, en Nombre (distinct).');
       const seen = new Set();
       const next = () => {
         const t = temps(x).find(v => v.type === 'card');
         if (!t) { x.todo('Crée une carte d’essai.'); x.guide('[data-a="vtype:card"]'); return; }
-        if (!seen.has('ID_Billet')) { x.todo('Affiche le Nombre distinct de ID_Billet (registre des portiques).'); x.guide(['[data-a="well:values"]', `.menu [data-k="${F}|ID_Billet"]`]); return; }
-        if (!seen.has('ID_Vente')) { x.todo('Remplace par ID_Vente du registre, toujours en Nombre distinct.'); x.guide(['[data-a="chip:values|0"]', '.menu [data-k="remove"]']); return; }
+        if (!seen.has('ID_Billet')) { x.todo('Affiche le Nombre (distinct) de ID_Billet (registre des portiques).'); x.guide(['[data-a="well:values"]', `.menu [data-k="${F}|ID_Billet"]`]); return; }
+        if (!seen.has('ID_Vente')) { x.todo('Remplace par ID_Vente du registre, toujours en Nombre (distinct).'); x.guide(['[data-a="chip:values|0"]', '.menu [data-k="remove"]']); return; }
       };
       const look = () => {
         const t = temps(x).find(v => v.type === 'card'); if (!t) return;
@@ -301,7 +300,7 @@ const def = {
       await x.pixel('Une moyenne de Montant_TTC fera l’affaire. Mais attention à ne pas la confondre avec le prix moyen d’un billet.');
       const card = await buildCard(x, {
         keep: ['vis_105_billets', 'vis_105_ventes_ttc', 'vis_105_entrees'], t: B, c: 'Montant_TTC', agg: 'avg', val: 65.5, title: 'Montant moyen par ligne de vente',
-        t0: 'Crée la quatrième carte.', t1: 'Ajoute le champ qui contient le montant complet de chaque ligne.', t2: 'Gabriel veut une moyenne.', t3: 'Nomme la carte « Montant moyen par ligne de vente ».',
+        t0: 'Crée la quatrième carte.', t1: 'Ajoute le champ qui contient le montant complet de chaque ligne.', t2: 'Passe l’agrégation en Moyenne.', t3: 'Nomme la carte « Montant moyen par ligne de vente ».',
         fieldErr: { [B + '|Prix_Unitaire']: 'Moyenne de Prix_Unitaire', [B + '|Quantite']: 'Moyenne de Quantite' }, fieldMsg: 'Ce champ ne contient pas le montant des lignes.',
         aggErr: { sum: 'Somme de Montant_TTC', count: 'Nombre de Montant_TTC' },
         titleErr: t => /panier|client/i.test(t) ? ['Titre Panier moyen par client'] : null
@@ -311,7 +310,7 @@ const def = {
         <tr><td>Moyenne de Montant_TTC<br><small style="color:var(--gris)">Montant moyen d’une ligne de vente</small></td><td class="r"><b>65,50${' '}€</b></td></tr>
         <tr><td>Moyenne de Prix_Unitaire<br><small style="color:var(--gris)">Moyenne simple des prix affichés</small></td><td class="r">32,50${' '}€</td></tr>
         <tr><td>Ventes TTC ÷ Billets vendus<br><small style="color:var(--gris)">Montant moyen par billet</small></td><td class="r">32,75${' '}€</td></tr></tbody></table>
-        <p class="lc-note">Le dernier ratio combine deux agrégations : on le construira dans le module DAX.</p>`);
+        <p class="lc-note">Ce dernier calcul combine deux agrégations : on l’écrira plus tard, en DAX.</p>`);
       x.app('piege', piege);
       await x.ok('65,50 € par ligne de vente : 1 310 € divisés par 20 lignes.');
       await x.pixel('Une ligne de vente n’est pas forcément un panier client : c’est pour ça que le titre reste précis.');
@@ -395,7 +394,7 @@ const def = {
       }));
       x.guide();
       await x.ok('20 lignes, une par vente, identifiables grâce à ID_Vente.');
-      await x.pixel('Sans identifiant, deux ventes identiques fusionneraient en une seule ligne : Ne pas résumer ne garantit pas une ligne par enregistrement.');
+      await x.pixel('Attention : sans ID_Vente, deux ventes identiques se fondraient en une seule ligne.');
       await x.pixel('Dernier test : combien de catégories de billets existe-t-il ?');
       const seen = { ok: false };
       const next = () => {
@@ -408,7 +407,7 @@ const def = {
       pbi.st.selVis = null; pbi.render();
       next();
       await x.wait(guard(x, Object.keys(CARDS), {
-        'well.add': p => { if (p.vis === tv.id) return x.oops('', 'Utilise une carte d’essai pour ce test.'); if (p.field.c !== 'Type_Billet') return x.oops(p.field.c === 'Quantite' ? 'Nombre distinct de Quantite' : '', 'Utilise Type_Billet pour compter les catégories.'); },
+        'well.add': p => { if (p.vis === tv.id) return x.oops('', 'Utilise une carte d’essai pour ce test.'); if (p.field.c !== 'Type_Billet') return K.err(x, p.field.c === 'Quantite' ? 'Nombre distinct de Quantite' : '', 'Utilise Type_Billet pour compter les catégories.'); },
         'well.agg': p => {
           if (p.agg === 'none' && temps(x).some(v => v.id === p.vis && v.type === 'card')) return x.oops('Ne pas résumer dans une carte numérique');
           if (p.agg === 'count') setTimeout(() => x.oops('Nombre de Type_Billet'), 0);
@@ -434,7 +433,7 @@ const def = {
       pbi.P.dirty = true; pbi.render();
       await x.say('victoria', 'Est-ce que mes quatre indicateurs sont prêts ?');
       await x.pixel('Presque ! Un dernier contrôle : chaque carte doit utiliser la bonne source et la bonne agrégation.');
-      await x.pixel('Oh ! Pendant la nuit, une carte a été modifiée par erreur, et une carte de test est restée sur la page.');
+      await x.pixel('Oh ! Quelqu’un a touché à une carte pendant ta pause, et une carte de test traîne sur la page.');
       const check = () => {
         const errs = [];
         for (const [id, c] of Object.entries(CARDS)) {
@@ -476,7 +475,7 @@ const def = {
   outro: [
     { bg: 'conseil', n: 'La lumière baisse dans la salle de réunion. Le rapport Wonderland apparaît sur le grand écran.' },
     { card: { k: 'Wonderland · Vue générale', ul: ['Billets vendus : 40', 'Ventes TTC : 1 310,00 €', 'Entrées enregistrées : 27', 'Montant moyen par ligne de vente : 65,50 €'] } },
-    { p: 'victoria', t: 'Quarante billets vendus. Mille trois cent dix euros de ventes. Vingt-sept entrées. Et soixante-cinq euros cinquante par ligne de vente.' },
+    { p: 'victoria', t: '40 billets, 1 310 € de ventes, 27 entrées et 65,50 € par vente. Enfin des chiffres clairs !' },
     { p: 'gabriel', t: 'Nous avons enfin une synthèse commerciale exploitable !' },
     { p: 'oscar', t: 'Et nous ne confondons plus les billets vendus avec les entrées enregistrées.' },
     { p: 'pixel', t: 'Chaque chiffre répond à une question précise. Mais il faut aussi comprendre comment il a été calculé.' },
@@ -491,7 +490,7 @@ const def = {
     ['Somme ou Nombre ?', 'Somme de Quantite = 40, Nombre de Quantite = 20 : pourquoi ?', 'Somme additionne les billets de chaque ligne. Nombre compte les valeurs renseignées, ici une par ligne de vente.'],
     ['Prix ou montant ?', 'Pourquoi ne pas additionner Prix_Unitaire ?', 'Le prix concerne un seul billet. Montant_TTC inclut déjà la quantité : c’est lui qu’on additionne pour les ventes.'],
     ['Unités d’affichage', 'Comment éviter « 1,31 k€ » sur une carte ?', 'Dans Format, règle Unités d’affichage sur Aucune : la carte affiche 1 310,00 €.'],
-    ['Nombre distinct', 'À quoi sert Nombre (distinct) ?', 'À compter les valeurs différentes : 4 catégories de billets, 15 ventes distinctes dans le registre.'],
+    ['Nombre (distinct)', 'À quoi sert Nombre (distinct) ?', 'À compter les valeurs différentes : 4 catégories de billets, 15 ventes distinctes dans le registre.'],
     ['Moyenne', 'Que donne la Moyenne de Montant_TTC ?', '65,50 € : le montant moyen d’une ligne de vente, pas le prix moyen d’un billet.'],
     ['Minimum et Maximum', 'Le Maximum donne-t-il la ligne concernée ?', 'Non, seulement la valeur. Pour la vente, on cherche la ligne dans la vue Table. Plusieurs lignes peuvent partager le maximum.'],
     ['Ne pas résumer', 'Comment afficher chaque valeur sans la regrouper ?', 'Choisir Ne pas résumer dans un tableau, en gardant un identifiant comme ID_Vente pour distinguer chaque ligne.']
@@ -499,10 +498,8 @@ const def = {
   suite: [
     { bg: 'bureau', n: 'Le lendemain, les quatre indicateurs s’affichent sur le deuxième écran du bureau.' },
     { mail: { de: 'gabriel', role: 'Direction financière', a: 'Direction Data', heure: '08:12', objet: 'Besoin du détail des ventes', corps: ['Bonjour, les indicateurs sont parfaits pour notre suivi global.', 'Victoria souhaite maintenant consulter les ventes individuelles et comprendre comment les recettes se répartissent entre les catégories de billets.', 'Pourrais-tu ajouter ces informations au rapport sans supprimer les indicateurs existants ? Gabriel'] } },
-    { p: 'pixel', t: 'Une carte donne une réponse synthétique. Pour comprendre ce qu’il y a derrière, un tableau est bien plus utile.' },
-    { p: 'pixel', t: 'Demain, nous construirons de vrais tableaux : leurs colonnes, leur tri, et leurs totaux.' }
   ],
-  accroche: 'Tu découvriras les agrégations : Somme, Moyenne, Nombre, Nombre distinct, Minimum, Maximum et Ne pas résumer, avec tes premières cartes.',
+  accroche: 'Victoria veut quatre chiffres clairs. Tu vas créer tes premiers indicateurs.',
   fin(P) { Object.keys(CARDS).forEach(id => addCard(P, id)); P.dirty = false; P.saved = true; }
 };
 window.PBQ.mission(def);
