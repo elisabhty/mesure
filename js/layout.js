@@ -258,7 +258,8 @@ P_.formatPane = function (v) {
   box.appendChild(this.altSection(v));
   return box;
 };
-const row = (box, lab, ctl) => { const r = h(`<div class="fmt-r"><span>${esc(lab)}</span></div>`); r.appendChild(ctl); box.appendChild(r); return r; };
+const nm = (lab, ctl) => { if (ctl.matches && ctl.matches('button:not([aria-label])')) ctl.setAttribute('aria-label', ctl.classList.contains('tog') ? lab : `${lab} : ${ctl.textContent.trim()}`); return ctl; };
+const row = (box, lab, ctl) => { const r = h(`<div class="fmt-r"><span>${esc(lab)}</span></div>`); r.appendChild(nm(lab, ctl)); box.appendChild(r); return r; };
 P_.geoSection = function (vs) {
   const pg = this.page(), G = vs.map(v => px(pg, v));
   const box = h(`<div class="fmt geo"><div class="fmt-sec">Taille et position (px)</div><div class="geo-g"></div></div>`);

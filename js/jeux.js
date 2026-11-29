@@ -655,7 +655,7 @@ function order(spec) {
       <div class="tr-st tr-end tr-arr"><i></i><span>Arrivée</span></div>
       <span class="tr-loco" aria-hidden="true">${LOCO}</span>
     </div>
-    <div class="tr-tray"><div class="tr-tix" role="list"></div>${keyed ? '' : `<button class="cta dark j-go" type="button">${esc(fr(spec.btn || 'Faire partir le train'))}</button>`}</div>
+    <div class="tr-tray"><div class="tr-tix"></div>${keyed ? '' : `<button class="cta dark j-go" type="button">${esc(fr(spec.btn || 'Faire partir le train'))}</button>`}</div>
     <p class="j-help">${esc(fr(spec.help || 'Touche la gare qui vient ensuite, ou glisse-la sur la voie.'))}</p></div></div>`);
   const root = el.firstElementChild, line = $('.tr-line', el), list = $('.tr-placed', el), tix = $('.tr-tix', el), slot = $('.tr-slot', el), loco = $('.tr-loco', el), go = $('.j-go', el);
   let locked = false, busy = false, probing = false;
@@ -693,7 +693,7 @@ function order(spec) {
   };
   const renum = () => $$('.tr-placed > li', list).forEach((li, k) => { $('.tr-n', li).textContent = k + 1; li.setAttribute('aria-label', `Gare ${k + 1} : ${fr(label(li.dataset.id))}`); });
   function ticket(id) {
-    const b = h(`<button class="tr-tk" type="button" role="listitem" data-id="${esc(id)}"><span class="tr-stub" aria-hidden="true"></span><span class="tr-t">${esc(fr(label(id)))}</span></button>`);
+    const b = h(`<button class="tr-tk" type="button" data-id="${esc(id)}"><span class="tr-stub" aria-hidden="true"></span><span class="tr-t">${esc(fr(label(id)))}</span></button>`);
     b.addEventListener('click', () => choose(id));
     let k = 1;
     draggable(b, {

@@ -299,7 +299,8 @@ P_.selVisual = function () { const pg = this.page(); return pg && pg.visuals.fin
 P_.formatPane = function (v) {
   const fm = v.fmt || (v.fmt = {});
   const box = h(`<div class="fmt"></div>`);
-  const row = (lab, ctl) => { const r = h(`<div class="fmt-r"><span>${esc(lab)}</span></div>`); r.appendChild(ctl); box.appendChild(r); };
+  const nm = (lab, ctl) => { if (ctl.matches && ctl.matches('button:not([aria-label])')) ctl.setAttribute('aria-label', ctl.classList.contains('tog') ? lab : `${lab} : ${ctl.textContent.trim()}`); return ctl; };
+  const row = (lab, ctl) => { const r = h(`<div class="fmt-r"><span>${esc(lab)}</span></div>`); r.appendChild(nm(lab, ctl)); box.appendChild(r); };
   const sel = (key, items, cur) => h(`<button class="sel-box" data-a="fmtsel:${key}">${esc((items.find(i => i[0] === cur) || items[0])[1])}</button>`);
   const tog = (key, on) => h(`<button class="tog ${on ? 'on' : ''}" data-a="fmttog:${key}" role="switch" aria-checked="${on}"><i></i></button>`);
   const titleIn = h(`<input class="fmt-in" data-f="title" value="${esc(v.title || '')}" placeholder="${esc(this.autoTitle(v))}" aria-label="Titre" spellcheck="false">`);

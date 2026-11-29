@@ -51,6 +51,8 @@ const store = {
   load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 };
+/* Demande un stockage durable (Safari efface sinon les données d'un site resté 7 jours sans visite) */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 let S = Object.assign({ xp: 0, ex: {}, done: [], badges: [], objets: [], fiches: [], resume: null, flips: {} }, store.load() || {});
 const isDone = id => S.done.includes(id);
 const ids = () => D.missions.map(m => m.id);
@@ -144,7 +146,7 @@ function renderPark(scrollToCurrent) {
       const st = isDone(m.id) ? 'done' : (m.id === cur ? 'current' : (unlocked(m.id) ? 'open' : 'locked'));
       /* Mission réussie : la pastille porte l'icône de son attraction rallumée */
       const k = attrOf(m.id), ic = st === 'done' && k && window.J ? `<i class="pin-at" aria-hidden="true">${window.J.icon(k)}</i>` : '';
-      const b = h(`<button class="pin ${st}${ic ? ' attr' : ''}" style="left:${m.pin[0]}%; top:${m.pin[1]}%" data-m="${m.id}" aria-label="Mission ${m.id}, ${esc(m.titre)}, ${({ done: 'terminée', current: 'à faire', open: 'ouverte', locked: 'verrouillée' })[st]}${ic ? ', attraction ' + esc(fr(window.J.name(k))) + ' rallumée' : ''}">${m.id}${ic}<span class="pin-label ${st === 'locked' ? 'locked' : ''}" aria-hidden="true">${esc(fr(m.titre))}</span></button>`);
+      const b = h(`<button class="pin ${st}${ic ? ' attr' : ''}" style="left:${m.pin[0]}%; top:${m.pin[1]}%" data-m="${m.id}" aria-label="Mission ${m.id}, ${esc(m.titre)}, ${({ done: 'terminée', current: 'à faire', open: 'ouverte', locked: 'verrouillée' })[st]}${ic ? ', attraction ' + esc(fr(window.J.name(k))) + ' rallumée' : ''}">${m.id}${ic} <span class="pin-label ${st === 'locked' ? 'locked' : ''}" aria-hidden="true">${esc(fr(m.titre))}</span></button>`);
       b.addEventListener('click', () => openMissionSheet(m.id));
       map.appendChild(b);
     }
@@ -867,7 +869,7 @@ $('#w-hint').addEventListener('click', () => {
   if (hintIdx >= X.hints.length && !X._gOn) showGuide();
   updateHint();
 });
-function updateHint() { const n = X && X.hints ? X.hints.length - hintIdx : 0; $('#w-hint-n').textContent = n; $('#w-hint').disabled = !n; }
+function updateHint() { const n = X && X.hints ? X.hints.length - hintIdx : 0; $('#w-hint-n').textContent = n; $('#w-hint').disabled = !n; $('#w-hint').setAttribute('aria-label', `${n} ${n > 1 ? 'indices' : 'indice'} : obtenir un indice`); }
 $('#ws').addEventListener('click', e => { if (!e.target.closest('button, input, select, a, label, .tbl, [data-tap]')) hurry(); });
 
 /* ───────── Déroulé d'une mission ───────── */

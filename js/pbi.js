@@ -336,7 +336,7 @@ class PBI {
     const out = [ty, '|', fm];
     if (['dec', 'fixed', 'int', 'pct'].includes(c.t)) {
       out.push(h(`<button class="rb-cmd" data-a="colcur" style="min-width:76px; max-width:none; align-items:flex-start; text-align:left"><span style="color:var(--f-mid)">Symbole</span><b style="font-size:11px">${f.style === 'currency' ? (f.cur === 'USD' ? '$ Dollar' : '€ Euro') : 'Aucun'}</b></button>`));
-      out.push(h(`<div class="rb-cmd" style="min-width:96px; max-width:none"><span style="color:var(--f-mid)">Décimales</span><span style="display:flex; align-items:center; gap:6px"><button class="fbtn" data-a="coldec:-1" style="height:22px; padding:0 7px">−</button><b class="num" style="font-size:12px">${f.dec ?? 'Auto'}</b><button class="fbtn" data-a="coldec:1" style="height:22px; padding:0 7px">+</button></span></div>`));
+      out.push(h(`<div class="rb-cmd" style="min-width:96px; max-width:none"><span style="color:var(--f-mid)">Décimales</span><span style="display:flex; align-items:center; gap:6px"><button class="fbtn" data-a="coldec:-1" style="height:22px; padding:0 7px" aria-label="Moins de décimales">−</button><b class="num" style="font-size:12px">${f.dec ?? 'Auto'}</b><button class="fbtn" data-a="coldec:1" style="height:22px; padding:0 7px" aria-label="Plus de décimales">+</button></span></div>`));
     }
     return out;
   }
@@ -454,7 +454,7 @@ class PBI {
   gridTable(cols, rows, o = {}) {
     const tbl = h(`<table class="tbl"><thead><tr></tr></thead><tbody></tbody></table>`);
     const tr = $('thead tr', tbl);
-    if (o.rn) tr.appendChild(h(`<th style="width:28px"><span class="thc"></span></th>`));
+    if (o.rn) tr.appendChild(h(`<th style="width:28px" aria-label="Ligne"><span class="thc"></span></th>`));
     cols.forEach(c => {
       const num = ['int', 'dec', 'fixed', 'pct', 'date', 'time', 'datetime'].includes(c.t);
       const th = h(`<th class="${num ? 'r' : ''} ${o.selCol === c.n ? 'csel' : ''}">${o.colAct ? `<button data-a="${o.colAct}:${esc(c.n)}">` : '<span class="thc">'}${o.types ? `<span class="ty" data-a="${o.typeAct || ''}:${esc(c.n)}">${tyIcon(c.t)}</span>` : ''}${esc(c.n)}${o.filterAct && c.t === 'bool' ? `<span class="ty" data-a="${o.filterAct}:${esc(c.n)}" style="margin-left:4px">▾</span>` : ''}${o.colAct ? '</button>' : '</span>'}</th>`);
@@ -828,7 +828,7 @@ class PBI {
     el.appendChild(rb); requestAnimationFrame(() => PBI.ribbonHint(rb));
     const qs = h(`<div class="pq-q"><span>Requêtes [${pq.queries.length}]</span>${pq.queries.map((x, i) => `<button class="tsel ${i === pq.cur ? 'on' : ''}" data-q="query:${i}">${I.tbl}${esc(x.name)}</button>`).join('')}</div>`);
     el.appendChild(qs); keepVisible(qs, '.tsel.on');
-    const body = h(`<div class="pq-body"><div class="pq-formula"><span>fx</span><code></code></div><div class="grid"></div></div>`);
+    const body = h(`<div class="pq-body"><div class="pq-formula"><span>fx</span><code lang="en"></code></div><div class="grid"></div></div>`);
     $('code', body).textContent = stepFormula(q.steps[stepIdx])(q);
     $('.grid', body).appendChild(this.gridTable(T.cols, T.rows, { rn: true, types: true, typeAct: 'pqtype', colAct: 'pqcol', selCol: pq.selCol, errAct: 'pqerr', errSel: pq.errSel, filterAct: 'pqfilter', fmtKey: null }));
     el.appendChild(body);

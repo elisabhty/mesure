@@ -177,7 +177,7 @@ P_.q2fx = function (q) {
   let f = eng.formula(q, at);
   if (f === null) f = PBI.stepFormula ? '= ' + PBI.stepFormula(q, at) : '= …';
   const editable = s && s.op === 'mstep';
-  const box = h(`<div class="q2-fx"><button class="q2-fxadd" data-q="fxadd" aria-label="Ajouter une étape">${QI.fx}</button><code data-q="fxview"></code>${editable ? `<button class="q2-fxed" data-q="fxedit">Modifier</button>` : ''}</div>`);
+  const box = h(`<div class="q2-fx"><button class="q2-fxadd" data-q="fxadd" aria-label="Ajouter une étape">${QI.fx}</button><code data-q="fxview" lang="en"></code>${editable ? `<button class="q2-fxed" data-q="fxedit">Modifier</button>` : ''}</div>`);
   $('code', box).textContent = f;
   return box;
 };
