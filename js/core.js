@@ -397,7 +397,7 @@ async function playCine(steps, t, opts = {}) {
         trimStack();
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
         const len = (s.t || s.n || (s.card && ((s.card.h || '') + (s.card.p || '') + (s.card.ul || []).join(' '))) || (s.mail && (s.mail.corps || []).join(' ')) || '').length;
-        await sleep(clamp(900 + len * 42, 1800, 6500), t);
+        await sleep(clamp(1300 + len * 62, 2800, 9500), t);
       }
       if (s.btn) {
         const b = btn(fr(s.btn), 'cta c-item c-btn', () => {});
@@ -424,7 +424,8 @@ function trimStack() {
 const thread = $('#thread'), ws = $('#ws'), answer = $('#answer'), ansCard = $('#ans-card'), workEl = $('#work');
 const consigne = $('#consigne'), consigneT = $('#consigne-t'), grab = $('#dock-grab');
 let curTodo = null;
-const readMs = text => clamp(700 + text.length * 30, 1300, 3800);
+/* Temps de lecture d'une bulle : environ 16 caractères par seconde, plus un temps pour lever les yeux ; un toucher accélère */
+const readMs = text => clamp(1200 + text.length * 62, 2600, 9000);
 /* Une réplique longue devient plusieurs bulles courtes, coupées entre deux phrases */
 function splitLine(text) {
   const t = String(text);
