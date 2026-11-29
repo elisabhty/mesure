@@ -200,6 +200,7 @@ function tri(spec) {
   const keyOf = () => { const k = typeof spec.key === 'function' ? spec.key() : spec.key, o = {}; for (const i in k || {}) o[String(i)] = String(k[i]); return o; };
   const rows = spec.rows.map(r => ({ id: String(r.id), t: r.t, sub: r.sub }));
   const row = id => rows.find(r => r.id === id);
+  if (P.scr) P.scr('jeu', { type: two ? 'montagnes russes' : 'grande roue', title: spec.title || '', intro: spec.intro || '', options: spec.options.map(o => o[1]), rows: rows.map(r => r.t + (r.sub ? ' — ' + r.sub : '')) });
   const help = spec.help || (two ? 'Glisse le wagon vers la bonne voie, ou touche la voie.' : 'Glisse la carte sur la bonne nacelle, ou touche la nacelle.');
   const doneTxt = spec.doneText || (keyed ? (two ? 'Tous les wagons sont arrivés.' : 'Tout le monde est à bord.') : 'Toutes les cartes sont rangées.');
   const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-tri ${two ? 'j-rc' : 'j-fw'} n${n}${keyed ? ' keyed' : ''}${spec.mini ? ' mini' : ''}">${spec.mini ? '' : head(kind, rows.length)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
@@ -263,7 +264,7 @@ function tri(spec) {
     let cw = Math.round(Math.max(78, Math.min(n > 6 ? 90 : 104, W * .31)));
     const R = Math.round(Math.min(n > 5 ? 128 : 120, W / 2 - cw / 2 - 2, Rcap));
     /* Roue resserrée : les nacelles s'affinent pour ne pas se chevaucher */
-    if (Rcap < Infinity) cw = Math.round(Math.max(64, Math.min(cw, 2 * R * Math.sin(Math.PI / n) * 1.1)));
+    if (Rcap < Infinity) cw = Math.round(Math.max(64, Math.min(cw, 2 * R * Math.sin(Math.PI / n) * .9)));
     root.classList.toggle('tight', Rcap < Infinity);
     st.style.setProperty('--cw', cw + 'px');
     let ch = 0; zones.forEach(z => { ch = Math.max(ch, $('.fw-box', z).offsetHeight); });
@@ -283,11 +284,19 @@ function tri(spec) {
     bulbs();
   };
   /* Petit écran : la roue rapetisse pour que la carte du quai reste visible sans défiler */
-  let Rcap = Infinity;
+  let Rcap = Infinity, scObs = null;
+  /* Six nacelles ou plus : en dessous de ce rayon, elles se chevauchent */
+  const Rmin = n >= 7 ? 100 : n >= 6 ? 96 : 76;
   const fitWheel = () => {
-    if (two || !root.classList.contains('board') || !root.clientHeight) return;
-    const R = parseFloat($('.fw-stage', scene).style.getPropertyValue('--R')) || 0, over = root.scrollHeight - root.clientHeight;
-    if (over > 2 && R > 76) { Rcap = Math.max(76, R - Math.ceil(over / 2) - 1); drawWheel(); }
+    if (two || !root.clientHeight) return;
+    /* Plateau : tout doit tenir. Carte de leçon (roue « bare ») : de l'étiquette de l'attraction jusqu'à la carte du quai */
+    const sc = root.classList.contains('board') ? root : root.closest('.lesson-card'); if (!sc) return;
+    if (sc !== root && !scObs && window.ResizeObserver) { scObs = new ResizeObserver(() => requestAnimationFrame(fitWheel)); scObs.observe(sc); }
+    const R = parseFloat($('.fw-stage', scene).style.getPropertyValue('--R')) || 0;
+    const over = sc === root ? root.scrollHeight - root.clientHeight : Math.ceil((stage.getBoundingClientRect().bottom - root.getBoundingClientRect().top) / (scaleOf(sc) || 1)) + 16 - sc.clientHeight;
+    if (over > 2 && R > Rmin) { Rcap = Math.max(Rmin, R - Math.ceil(over / 2) - 1); drawWheel(); }
+    /* Carte de leçon : la carte du quai reste en vue (le défilement demandé par la mission a pu être bridé pendant que la zone du bas grandissait) */
+    if (sc !== root && left.length) { const d = (stage.getBoundingClientRect().bottom + 6 - sc.getBoundingClientRect().bottom) / (scaleOf(sc) || 1); if (d > 1) sc.scrollBy({ top: d, behavior: quick() ? 'auto' : 'smooth' }); }
   };
   const bulbs = () => { if (two) return; const all = $$('.fw-frame .bulb', scene), done = rows.length - left.length, lit = Math.round(done / rows.length * all.length); all.forEach((b, i) => b.classList.toggle('on', i < lit || root.classList.contains('fete'))); };
   const setA = (a, ms) => { A = a; const w = $('.fw-wheel', scene); w.style.setProperty('--spin', (ms || 0) + 'ms'); w.style.setProperty('--a', A.toFixed(2) + 'deg'); };
@@ -299,10 +308,12 @@ function tri(spec) {
     if (d < .5) return res();
     if (quick()) { setA(target, 0); return res(); }
     const ms = Math.round(Math.min(turns ? 1700 : 900, 300 + d * (turns ? 2.4 : 2.8)));
-    setA(target, ms); setTimeout(res, ms);
+    /* Fin du tour : --spin revient à 0, sinon tout changement ultérieur (taille, rotation de l'écran) ferait glisser les nacelles */
+    setA(target, ms); setTimeout(() => { $('.fw-wheel', scene).style.setProperty('--spin', '0ms'); res(); }, ms + 40);
   });
   let lastW = 0;
-  const relayout = () => { const w = scene.offsetWidth; if (!w || w === lastW) return; lastW = w; measure(); if (two) requestAnimationFrame(drawRails); else { drawWheel(); requestAnimationFrame(fitWheel); } };
+  /* Nouvelle largeur (rotation, redimensionnement) : la roue repart de sa taille normale, puis se resserre si besoin */
+  const relayout = () => { const w = scene.offsetWidth; if (!w || w === lastW) return; lastW = w; measure(); if (two) requestAnimationFrame(drawRails); else { Rcap = Infinity; drawWheel(); requestAnimationFrame(fitWheel); } };
   if (window.ResizeObserver) { new ResizeObserver(relayout).observe(scene); if (!two) new ResizeObserver(() => requestAnimationFrame(fitWheel)).observe(root); }
   /* Carte soulevée : pendant le geste, un double flotte au-dessus de tout l'écran. Aucun cadre (plateau, dock) ne la coupe. */
   function lift(c, e) {
@@ -338,12 +349,15 @@ function tri(spec) {
   function thrown(e, v) {
     const sp = Math.hypot(v.x, v.y); if (sp < .45) return null;
     if (two) return Math.abs(v.x) > Math.abs(v.y) * .6 ? zones[v.x < 0 ? 0 : 1] : null;
-    for (let d = 16; d <= 420; d += 16) {
-      const x = e.clientX + v.x / sp * d, y = e.clientY + v.y / sp * d, hit = zones.filter(zz => inside(x, y, anchor(zz), 10));
-      const dist = zz => { const r = anchor(zz).getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); };
-      if (hit.length) return hit.sort((p, q) => dist(p) - dist(q))[0];
+    /* Visée par l'angle : la nacelle la mieux alignée avec le geste (en tenant compte de sa taille apparente), même si le doigt frôle une autre nacelle au lâcher */
+    let best = null, bestS = .35;
+    for (const zz of zones) {
+      const r = anchor(zz).getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY, d = Math.hypot(dx, dy) || 1;
+      if (d > 460) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (dx * v.x + dy * v.y) / (d * sp)))), tol = Math.atan2(Math.min(r.width, r.height) / 2, d);
+      const s = ang - tol; if (s < bestS) { bestS = s; best = zz; }
     }
-    return null;
+    return best;
   }
   const lean = z => { if (!fork) return; const i = z ? zones.indexOf(z) : -1; fork.dataset.side = i === 0 ? 'l' : i === 1 ? 'r' : ''; };
   function draw(how) {
@@ -382,7 +396,9 @@ function tri(spec) {
       },
       end: (e, cancel, v) => {
         let z = over; hover(null);
-        if (!cancel && !z && v) z = thrown(e, v);
+        /* Roue, geste encore rapide au lâcher : c'est un lancer. Sa direction l'emporte sur la nacelle traversée en chemin (souvent celle du quai, juste au-dessus de la carte) */
+        if (!cancel && v && !two && Math.hypot(v.x, v.y) >= .45) z = thrown(e, v) || z;
+        else if (!cancel && !z && v) z = thrown(e, v);
         if (!cancel && z) { send(r.id, z.dataset.z, true); return; }
         home();
       }
@@ -449,7 +465,8 @@ function tri(spec) {
     busy = true;
     buzz(ok ? 'ok' : 'no');
     lean(z);
-    if (!two && !dragged) await spinTo(z);
+    /* La roue ne tourne que pour un bon choix : une erreur ne déplace pas les nacelles */
+    if (!two && !dragged && ok) await spinTo(z);
     const c = lifted || top();
     if (ok) {
       await flyInto(c, z, dragged);
@@ -571,6 +588,7 @@ function order(spec) {
   const keyed = !!spec.key;
   const keyOf = () => (typeof spec.key === 'function' ? spec.key() : spec.key).map(String);
   const n = items.length, placed = [], tray = (spec.start || items.map(i => i[0])).map(String);
+  if (P.scr) P.scr('jeu', { type: 'petit train', title: spec.title || '', intro: spec.intro || '', items: items.map(i => i[1]) });
   const el = h(`<div><div class="${spec.bare ? '' : 'board '}j-order j-train${keyed ? ' keyed' : ''}">${head('train', n)}${spec.title ? `<h3>${esc(fr(spec.title))}</h3>` : ''}${spec.intro ? `<p>${esc(fr(spec.intro))}</p>` : ''}
     <div class="tr-line"><span class="tr-rail" aria-hidden="true"></span>
       <div class="tr-st tr-end tr-dep"><i></i><span>Départ</span></div>

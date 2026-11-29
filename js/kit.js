@@ -112,6 +112,7 @@ function desktop(ids) {
 function lesson(k, titre, html) {
   const el = h(`<div><div class="lesson-card">${k ? `<div class="lc-k">${esc(fr(k))}</div>` : ''}${titre ? `<div class="lc-h">${esc(fr(titre))}</div>` : ''}${html || ''}</div></div>`);
   typo(el);
+  if (window.PBQ.scr) window.PBQ.scr('carte', { k: fr(k || ''), titre: fr(titre || ''), text: el.textContent.replace(/\s+/g, ' ').trim() });
   return el;
 }
 /* Typographie française sur tous les textes d'un bloc (espaces insécables avant : ; ! ? €, apostrophes) */

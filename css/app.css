@@ -1287,9 +1287,9 @@ pre.q2-code{white-space:pre; overflow:auto; background:#FAF9F8; border-color:var
 .j-zones{display:grid; gap:8px; align-items:start}
 .j-tri.n2 .j-zones, .j-tri.n4 .j-zones{grid-template-columns:repeat(2, minmax(0,1fr))}
 .j-tri.n3 .j-zones{grid-template-columns:repeat(3, minmax(0,1fr))}
-.j-zone{min-width:0; padding:5px; border-radius:16px; background:rgba(20,27,60,.045); box-shadow:inset 0 0 0 1px rgba(20,27,60,.05); transition:background-color .2s, box-shadow .2s, transform .3s var(--spring)}
-.j-zone.over{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or); transform:scale(1.03)}
-.j-zone.got{animation:jgot .42s var(--spring)}
+.j-zone:not(.fw-cab){min-width:0; padding:5px; border-radius:16px; background:rgba(20,27,60,.045); box-shadow:inset 0 0 0 1px rgba(20,27,60,.05); transition:background-color .2s, box-shadow .2s, transform .3s var(--spring)}
+.j-zone:not(.fw-cab).over{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or); transform:scale(1.03)}
+.j-zone:not(.fw-cab).got{animation:jgot .42s var(--spring)}
 .j-zt{width:100%; min-height:46px; display:flex; align-items:center; gap:6px; padding:7px 8px 7px 11px; border-radius:11px; background:#fff; text-align:left; font-size:13.5px; font-weight:600; line-height:1.2; color:var(--encre); box-shadow:0 1px 2px rgba(20,27,60,.06), 0 3px 10px rgba(20,27,60,.06); transition:transform .2s var(--spring)}
 .j-zt:active{transform:scale(.96)}
 .j-zt .j-zl{flex:1; min-width:0; overflow-wrap:break-word}
@@ -1368,7 +1368,7 @@ pre.q2-code{white-space:pre; overflow:auto; background:#FAF9F8; border-color:var
   .mission.is-open{opacity:1; transition:opacity .3s ease}
   .sheet, .sheet.on, .toast, .toast.on{transform:none; transition:opacity .25s ease, visibility 0s .25s}
   .sheet, .toast{opacity:0} .sheet.on, .toast.on{opacity:1; transition:opacity .25s ease}
-  .c-item, .bub.cur, .cs, .app, .j-card.enter, .j-zone.over, .flow-box, .choice:active, .cta:active, .j-oi.sel, .j-p.sel, .j-p.over{transform:none !important}
+  .c-item, .bub.cur, .cs, .app, .j-card.enter, .j-zone:not(.fw-cab).over, .flow-box, .choice:active, .cta:active, .j-oi.sel, .j-p.sel, .j-p.over{transform:none !important}
   .ans-card{translate:none !important}
 }
 
@@ -1378,7 +1378,7 @@ html, body{overscroll-behavior:none}
 /* Le parc, recouvert pendant une mission, cesse de s'animer */
 .screen:has(#mission.is-open) .pin.current{animation-play-state:paused}
 /* Tri à deux cases : on balaie à l'horizontale, le plateau défile à la verticale */
-.j-tri.n2 .j-card{touch-action:pan-y}
+.j-tri.n2 .j-card{touch-action:none}
 /* Zones tactiles de 44 pt autour des petites commandes */
 .w-quit, .w-hint, .cine-skip, .bub.code .copy{position:relative}
 .w-quit::after, .w-hint::after, .cine-skip::after, .bub.code .copy::after{content:""; position:absolute; inset:-5px -4px}
@@ -1426,7 +1426,7 @@ html, body{overscroll-behavior:none}
 .keyed .j-done p::before{content:""; width:18px; height:18px; border-radius:50%; flex:none; background:var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
 .j-locked.keyed .j-done p{visibility:visible}
 .j-card.nope, .j-lift.nope{box-shadow:inset 0 0 0 2px var(--alerte), 0 10px 26px rgba(229,72,77,.18)}
-.j-zone.no{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.j-zone:not(.fw-cab).no{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
 .j-card .j-ic{width:22px; height:22px; flex:none; margin-bottom:2px}
 
 /* Étincelles et combo */
@@ -1502,7 +1502,7 @@ html, body{overscroll-behavior:none}
 @keyframes swing{20%{transform:rotate(-10deg)} 45%{transform:rotate(8deg)} 70%{transform:rotate(-4deg)}}
 .j-fw .j-stage{margin-top:12px}
 .j-fw.tight .j-help{display:none}
-.j-fw.tight .fw-box{padding:8px 4px 7px; min-height:40px}
+.j-fw.tight .fw-box{padding:8px 3px 7px; min-height:40px}
 .j-fw.tight .fw-box .j-zl{font-size:11.5px}
 .j-fw.tight .fw-box .j-ic{width:17px; height:17px}
 .j-fw.tight .j-stage{margin-top:8px}

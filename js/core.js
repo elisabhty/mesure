@@ -277,7 +277,10 @@ function closeSheet() {
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('on')) closeSheet(); });
 scrim.addEventListener('click', () => { if (!$('#sheet').dataset.modal) closeSheet(); });
 let toastT = 0;
+/* Script des missions (revue des textes) : chaque texte affiché s'écrit dans la console, seulement si PBQ_SCRIPT est actif */
+function scr(kind, data) { if (!window.PBQ_SCRIPT) return; try { console.log('SCR ' + JSON.stringify({ m: active && active.id, i: X ? X.i : null, kind, ...data })); } catch (e) {} }
 function toast(who, title, text) {
+  scr('toast', { who, title: fr(title), text: fr(text) });
   const t = $('#toast');
   t.innerHTML = `<img src="${avatar(who)}" alt=""><span><b>${esc(fr(title))}</b><span>${esc(fr(text))}</span></span>`;
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
@@ -373,6 +376,7 @@ function mailEl(m, inCine) {
   return el;
 }
 async function playCine(steps, t, opts = {}) {
+  scr('cine', { title: opts.title || '', steps: JSON.parse(JSON.stringify(steps, (k, v) => typeof v === 'function' ? undefined : v)) });
   showLayer('cine');
   cineStack.innerHTML = ''; $('#cine-title').innerHTML = opts.title || '';
   let skipped = false;
@@ -451,6 +455,7 @@ function showLine(el) {
 function keepThread() { const all = $$('.bub', thread); for (let i = 0; i < all.length - 80; i++) if (!all[i].classList.contains('cur')) all[i].remove(); }
 function bubble(who, text, kind = '') {
   const p = person(who), txt = fr(text);
+  scr('bulle', { who, type: kind, text: txt });
   const el = h(`<div class="bub ${who} ${kind}" data-who="${who}" data-kind="${kind}"><img class="av" src="${avatar(who)}" alt=""><div class="t"></div></div>`);
   $('.t', el).innerHTML = (who !== 'pixel' ? `<small>${esc(p.nom)}</small>` : '') + esc(txt);
   el.dataset.txt = txt;
@@ -624,6 +629,7 @@ function makeCtx(m, t, exIndex, pbi) {
     async says(who, list) { for (const s of list) await ctx.say(who, s); },
     pixel(text) { return ctx.say('pixel', text); },
     todo(text) {
+      if (curTodo !== text) scr('consigne', { text: fr(text) });
       if (curTodo === text && consigne.classList.contains('on')) return;
       if (curTodo !== text) {
         curTodo = text; bubble('pixel', text, 'todo');
@@ -637,6 +643,7 @@ function makeCtx(m, t, exIndex, pbi) {
     code(text, label) { endTodo(); codeBubble(text, label); return sleep(900, t); },
     /* Question à choix multiples : des pastilles à cocher, validées ensemble */
     multi(q, options, check, btnLabel) {
+      scr('cases', { q: fr(q || ''), options: options.map(o => fr(String(o.t))) });
       /* Affirmations longues : une pile de cartes à balayer, à droite pour cocher, à gauche pour écarter */
       if (window.J && options.some(o => String(o.t).length > 26)) return new Promise((resolve, reject) => {
         const el = h(`<div>${window.J.tag('coaster')}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}</div>`);
@@ -647,7 +654,10 @@ function makeCtx(m, t, exIndex, pbi) {
             const sel = options.filter(o => vals[String(o.v)] === 'oui').map(o => o.v);
             const r = check(sel);
             if (r === true) { T.lock(); setTimeout(() => { if (t !== run) return; closeAnswer(); resolve(sel); }, window.PBQ_FAST ? 30 : 550); return true; }
-            const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', bad[1]); return false;
+            const bad = Array.isArray(r) ? r : [r]; ctx.oops(bad[0] || '', bad[1]);
+            /* Les wagons reviennent sur la pile : on refait le tri avec l'explication sous les yeux */
+            setTimeout(() => { if (t === run) T.reset(); }, window.PBQ_FAST ? 0 : 900);
+            return false;
           } });
         el.appendChild(T.el);
         openAnswer(el);
@@ -695,8 +705,9 @@ function makeCtx(m, t, exIndex, pbi) {
     oops(label, fallback) {
       ctx.errors++; ctx.streak = 0;
       if (ctx.errors >= 2 && !ctx._gOn) { ctx._gOn = true; showGuide(); }
-      const e = findErr(tx.e, label);
-      const msg = e ? e[1] : (fallback || label);
+      /* Le message écrit dans la mission, plus précis, l'emporte sur le message générique des textes */
+      const e = fallback ? null : findErr(tx.e, label);
+      const msg = fallback || (e ? e[1] : label);
       bubble('pixel', msg, 'oops');
       return false;
     },
@@ -706,6 +717,7 @@ function makeCtx(m, t, exIndex, pbi) {
     app(name, el) { return app(name, el); },
     hints: tx.i, errs: tx.e,
     ask(q, options) {
+      scr('question', { q: fr(q || ''), options: options.map(o => ({ t: fr(o.t), ok: !!o.ok, msg: o.msg ? fr(o.msg) : undefined })) });
       return new Promise((resolve, reject) => {
         const el = h(`<div class="tir">${window.J ? window.J.tag('tir') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="choices"></div></div>`);
         options.forEach(o => {
@@ -1005,7 +1017,7 @@ function start() {
 }
 
 window.PBQ = {
-  start, announce, mission, M, S, D, fr, esc, h, eur, nfmt, dfr, norm, clone, $, $$, sleep: (ms) => sleep(ms, run), act, probe, avatar, person, clip: '', prevOf, nextOf, modOf, xpOf, renderPark,
+  start, announce, scr, mission, M, S, D, fr, esc, h, eur, nfmt, dfr, norm, clone, $, $$, sleep: (ms) => sleep(ms, run), act, probe, avatar, person, clip: '', prevOf, nextOf, modOf, xpOf, renderPark,
   target, untarget, shake, hurry, toast, bubble, controle, projectBefore, project0, runMission, runArcade, closeMission, store,
   get run() { return run; }, get X() { return X; }, get active() { return active; },
   reset() { localStorage.removeItem(KEY); location.reload(); }
