@@ -581,14 +581,32 @@ function closeAnswer() {
   answer.classList.remove('on'); ws.classList.remove('squeeze');
   setTimeout(() => { if (curTodo && !answer.classList.contains('on')) setConsigne(fr(curTodo)); }, 0);
 }
-/* Clavier du téléphone : la zone du bas reste juste au-dessus */
+/* Clavier du téléphone : toute l'appli se cale sur la partie visible de l'écran, juste au-dessus du clavier.
+   Safari fait glisser la page vers le haut pour montrer le champ touché : sans ce calage, l'en-tête passait sous l'heure
+   et un vide sombre apparaissait sous le clavier. */
+const typing = () => { const a = document.activeElement; return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|image)$/.test(a.type))); };
+let fullH = window.visualViewport ? visualViewport.height : innerHeight, fullW = innerWidth;
 function placeAnswer() {
-  const vv = window.visualViewport;
-  const off = vv && mqMobile.matches ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
-  workEl.style.setProperty('--kb', off > 40 ? off + 'px' : '0px');
-  workEl.classList.toggle('kb', off > 40);
+  const vv = window.visualViewport, R = document.documentElement.style;
+  if (!vv || !mqMobile.matches) { R.removeProperty('--app-h'); R.removeProperty('--app-t'); workEl.classList.remove('kb', 'kb-ws'); return; }
+  const on = typing();
+  /* Hauteur de référence sans clavier : elle ne baisse qu'en tournant l'écran (pas pendant que le clavier se range) */
+  if (!on && (vv.height > fullH || Math.abs(vv.width - fullW) > 2)) { fullH = vv.height; fullW = vv.width; }
+  const open = on && vv.height < fullH - 120;
+  if (open) {
+    if (vv.pageTop > 0 || scrollY > 0) scrollTo(0, 0);
+    R.setProperty('--app-h', Math.round(vv.height) + 'px');
+    R.setProperty('--app-t', Math.max(0, Math.round(vv.pageTop)) + 'px');
+  } else {
+    R.removeProperty('--app-h'); R.removeProperty('--app-t');
+    if (scrollY > 0) scrollTo(0, 0);
+  }
+  workEl.classList.toggle('kb', open);
+  /* Champ du logiciel (nom de page, de fichier…) : la consigne s'efface le temps de taper, le logiciel garde la place */
+  workEl.classList.toggle('kb-ws', open && !!document.activeElement.closest('#ws'));
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', placeAnswer); visualViewport.addEventListener('scroll', placeAnswer); }
+addEventListener('focusin', () => setTimeout(placeAnswer, 0)); addEventListener('focusout', () => setTimeout(placeAnswer, 60));
 
 /* Titre d'exercice : jamais coupé, il se resserre puis passe sur deux lignes */
 function overflows(e) {

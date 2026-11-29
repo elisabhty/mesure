@@ -378,8 +378,11 @@ class PBI {
     const bar = h(`<div class="pagetabs"></div>`), tabs = h(`<div class="ptabs"></div>`); bar.appendChild(tabs);
     for (const p of this.P.pages) {
       if (this.st.renaming === p.id) {
-        const inp = h(`<span class="ptab on"><input value="${esc(p.name)}" maxlength="40" aria-label="Nom de la page"></span>`);
+        const inp = h(`<span class="ptab on renaming"><input value="${esc(p.name)}" maxlength="40" aria-label="Nom de la page" spellcheck="false" autocomplete="off" autocorrect="off" enterkeyhint="done"></span>`);
         const i = $('input', inp);
+        /* Le champ épouse le nom (comme l'onglet de Power BI), sans déborder de la barre */
+        const fitIn = () => { i.style.width = `calc(${Math.max(7, [...i.value].length + 2)}ch + 14px)`; };
+        fitIn(); i.addEventListener('input', fitIn);
         const commit = () => { if (this.st.renaming !== p.id) return; this.st.renaming = null; this.renamePage(p.id, i.value.trim()); };
         i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { this.st.renaming = null; this.render(); } });
         i.addEventListener('blur', commit);
@@ -822,7 +825,7 @@ class PBI {
     const cmds = [['apply', 'Fermer et appliquer', I.save], ['newsource', 'Nouvelle source', I.get], ['cols', 'Supprimer les colonnes', I.col], ['rows', 'Supprimer les lignes', I.table], ['replace', 'Remplacer les valeurs', I.transform]];
     for (const c of cmds) rb.appendChild(h(`<button class="rb-cmd" data-q="cmd:${c[0]}">${c[2]}<span>${esc(c[1])}</span></button>`));
     rb.appendChild(h(`<button class="rb-cmd" data-q="typemenu" style="min-width:96px; max-width:none; align-items:flex-start; text-align:left" ${col ? '' : 'disabled'}><span style="color:var(--f-mid)">Type de données</span><b style="font-size:11px; display:flex; gap:3px; align-items:center; white-space:nowrap">${col ? esc((TYPES[col.t] || TYPES.any).nom) : 'Aucune colonne'} ${I.chev.replace('<svg', '<svg width="10" height="10"')}</b></button>`));
-    el.appendChild(rb);
+    el.appendChild(rb); requestAnimationFrame(() => PBI.ribbonHint(rb));
     const qs = h(`<div class="pq-q"><span>Requêtes [${pq.queries.length}]</span>${pq.queries.map((x, i) => `<button class="tsel ${i === pq.cur ? 'on' : ''}" data-q="query:${i}">${I.tbl}${esc(x.name)}</button>`).join('')}</div>`);
     el.appendChild(qs); keepVisible(qs, '.tsel.on');
     const body = h(`<div class="pq-body"><div class="pq-formula"><span>fx</span><code></code></div><div class="grid"></div></div>`);
