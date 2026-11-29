@@ -48,13 +48,23 @@ function EX8(P) { AV(P); P.name = 'Wonderland_Pilotage_M210'; P.saved = true; P.
 
 /* ───────── Petits outils ───────── */
 const look = (x, n, tries) => K2.work(x, { cur: n, next: () => K2.shown(x, n) ? true : K2.showTodo(x, n), tries });
-/* Affirmations à cocher : toutes les justes, aucune fausse. [texte, true] ou [texte, libellé d'erreur, message] */
-const claims = (x, q, items) => x.multi(q, items.map((it, i) => ({ t: it[0], v: String(i) })), sel => {
-  const bad = items.find((it, i) => sel.includes(String(i)) && it[1] !== true);
-  /* Le message précis de textes2.js (clé bad[1]) s'affiche ; le message générique ne sert que faute de clé */
-  if (bad) return bad[2] ? [bad[1] || '', bad[2]] : bad[1] ? [bad[1]] : ['', 'Cette affirmation ne tient pas devant les preuves.'];
-  return items.some((it, i) => it[1] === true && !sel.includes(String(i))) ? ['', 'Il manque une affirmation que les preuves permettent de défendre.'] : true;
-});
+/* Mode apprentissage : la solution est donnée à l'attraction, chaque choix est jugé tout de suite.
+   Mode test technique : jugement à la fin, sur la première réponse complète (gamification §5.2). */
+const KEY = k => (EV().mode === 'test' ? null : k);
+/* Affirmations à cocher : toutes les justes, aucune fausse. [texte, true] ou [texte, libellé d'erreur, message]. attr : attraction (montgolfiere, wagons) */
+const claims = (x, q, items, attr) => {
+  const check = sel => {
+    const bad = items.find((it, i) => sel.includes(String(i)) && it[1] !== true);
+    /* Le message précis de textes2.js (clé bad[1]) s'affiche ; le message générique ne sert que faute de clé */
+    if (bad) return bad[2] ? [bad[1] || '', bad[2]] : bad[1] ? [bad[1]] : ['', 'Cette affirmation ne tient pas devant les preuves.'];
+    return items.some((it, i) => it[1] === true && !sel.includes(String(i))) ? ['', 'Il manque une affirmation que les preuves permettent de défendre.'] : true;
+  };
+  /* why : pour chaque affirmation, l'explication de l'erreur qu'on peut faire sur elle (la garder si elle est fausse, l'écarter si elle tient) */
+  const msgOf = l => ((x.errs || []).find(e => e[0] === l) || [])[1];
+  const why = Object.fromEntries(items.map((it, i) => [String(i), it[1] === true ? 'Celle-ci tient : les preuves permettent de la défendre.' : it[2] || msgOf(it[1]) || 'Cette affirmation ne tient pas devant les preuves.']));
+  const key = KEY(items.map((it, i) => (it[1] === true ? String(i) : null)).filter(v => v !== null));
+  return x.multi(q, items.map((it, i) => ({ t: it[0], v: String(i) })), check, { attr, ...(key ? { key, why } : {}) });
+};
 /* Vue temporaire du registre filtrée sur quelques identifiants */
 const idView = (x, kind, ids, tries) => {
   const same = T => !!T && [...new Set(T.rows.map(r => r.ID_Intervention))].sort().join() === ids.slice().sort().join();
@@ -166,7 +176,8 @@ const def = {
       await K2.work(x, { cur: STRUCT, next: () => !K2.shown(x, STRUCT) ? K2.showTodo(x, STRUCT) : pbi.q2.stepsOpen ? true : ['Retrouve les étapes de structure : ouvre ses Étapes appliquées.', ['[data-q="steps"]']] });
       await x.pause(900);
       const ROWS = [['a', 'Contexte_Retire', 'Titre, notes et ligne vide du haut', '5'], ['b', 'Entetes_Promus', 'La ligne des noms de colonnes', '1'], ['c', 'Commentaire_Structure_Retire', 'La note glissée au milieu', '1'], ['d', 'Pied_Export_Retire', 'Total provisoire et fin d’export', '2'], ['e', 'Copie_Export_Confirmee_Retiree', 'prep_Maintenance_Doublons', '1'], ['f', 'Index ajouté', 'La colonne Ligne_Source', '0'], ['g', 'Type modifié supprimé', 'Étape automatique, mission 201', '0']];
-      const B = K2.sorter({ key: () => Object.fromEntries(ROWS.map(r => [r[0], r[3]])), title: 'De 1 109 à 1 099 lignes', intro: 'Combien de lignes chaque étape retire-t-elle ?', btn: 'Vérifier', options: [['0', '0'], ['1', '− 1'], ['2', '− 2'], ['5', '− 5']], rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
+      /* Grand Marteau : graduations 0, − 1, − 2, − 5, du bas vers le haut */
+      const B = K2.sorter({ attr: 'marteau', key: KEY(() => Object.fromEntries(ROWS.map(r => [r[0], r[3]]))), title: 'De 1 109 à 1 099 lignes', intro: 'Combien de lignes chaque étape retire-t-elle ?', btn: 'Vérifier', options: [['0', '0'], ['1', '− 1'], ['2', '− 2'], ['5', '− 5']], rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
       x.app('rec210', B.el);
       x.todo('Indique l’écart de chaque étape.');
       await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
@@ -176,6 +187,9 @@ const def = {
         if (bad.includes('b')) return x.oops('', 'La promotion des en-têtes retire aussi une ligne : celle des noms de colonnes.');
         if (bad.includes('f') || bad.includes('g')) return x.oops('', 'Ajouter une colonne ou retirer une conversion ne retire aucune ligne.');
         if (bad.includes('e')) return x.oops('Deux occurrences M0899 supprimées');
+        /* Une explication par étape, d'après ce qu'elle retire */
+        const MSG = { a: 'Contexte_Retire retire les cinq lignes du haut : le titre, les notes et la ligne vide.', c: 'Le commentaire glissé au milieu n’occupe qu’une ligne.', d: 'Le pied d’export compte deux lignes : le total provisoire et la fin d’export.' };
+        const k = bad.find(z => MSG[z]); if (k) return x.oops('', MSG[k]);
         return x.oops('', 'Relis ce que retire chaque étape : le profil de colonne, sur l’ensemble des données, donne le volume exact.');
       } });
       const vol = (n, i) => { const T = K2.T(x, n, i); return T ? T.rows.length : null; };
@@ -212,7 +226,7 @@ const def = {
       await K2.prof(x, LIB, 'A_Investiguer_Dates');
       await K2.num(x, 'Dossiers temporels.', [{ id: 'n', label: 'TRUE · A_Investiguer_Dates' }], v => v.n === 6 ? true : ['', 'Lis la ligne TRUE de la distribution, sur l’ensemble des données.']);
       const s1 = si(5), sc = part(x);
-      const B = K2.sorter({ key: () => SOL, title: 'Quatre façons d’en parler', intro: 'Classe chaque phrase selon ce qu’elle affirme.', btn: 'Vérifier', options: [['obs', 'Anomalie observée'], ['hyp', 'Hypothèse'], ['conf', 'Correction confirmée'], ['open', 'Décision ouverte']],
+      const B = K2.sorter({ attr: 'anneaux', key: KEY(() => SOL), title: 'Quatre façons d’en parler', intro: 'Classe chaque phrase selon ce qu’elle affirme.', btn: 'Vérifier', options: [['obs', 'Anomalie observée'], ['hyp', 'Hypothèse'], ['conf', 'Correction confirmée'], ['open', 'Décision ouverte']],
         rows: [['a', 'M0040 porte la date du 31 février', 'Constat sur la source'], ['b', 'Le coût négatif de M0220 est peut-être un avoir', 'Explication possible'], ['c', 'La copie de M0899 a été retirée, justificatif à l’appui', 'Mission 204'], ['d', 'M0500 reste Planifiée, en attente de confirmation', 'Statut']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
       x.app('cls210', B.el);
       const SOL = { a: 'obs', b: 'hyp', c: 'conf', d: 'open' };
@@ -228,7 +242,7 @@ const def = {
       } });
       x.app('pbi');
       const s2 = sc(5), sd = part(x);
-      await claims(x, 'Quelles décisions peux-tu défendre ?', [['M0025 : coût inconnu, laissé vide et signalé', true], ['M0025 : coût mis à 0 €', 'Null remplacés par zéro'], ['M0600 : durée de 0 h, renseignée, à justifier', true], ['M0600 : durée traitée comme absente', 'Durée nulle assimilée à durée absente'], ['M0949 : deux interventions, collision d’identifiant toujours ouverte', true], ['M0949 : réglé en mission 204', 'Collision M0949 oubliée']]);
+      await claims(x, 'Quelles décisions peux-tu défendre ?', [['M0025 : coût inconnu, laissé vide et signalé', true], ['M0025 : coût mis à 0 €', 'Null remplacés par zéro'], ['M0600 : durée de 0 h, renseignée, à justifier', true], ['M0600 : durée traitée comme absente', 'Durée nulle assimilée à durée absente'], ['M0949 : deux interventions, collision d’identifiant toujours ouverte', true], ['M0949 : réglé en mission 204', 'Collision M0949 oubliée']], 'montgolfiere');
       await K2.ask(x, 'Gabriel : « Alors, le registre ne contient plus d’erreurs ? »', [{ t: 'Si : des dossiers restent ouverts, et nos contrôles ne couvrent que les catégories étudiées', ok: true }, { t: 'Non, tout est résolu', err: 'Tous les dossiers déclarés résolus' }, { t: 'Non : nos contrôles valent pour tout le fichier', err: 'Liste de contrôles présentée comme certification exhaustive' }]);
       await x.ok('Sept dossiers incomplets, six dossiers temporels, une collision d’identifiant et plusieurs valeurs incohérentes : tous visibles, aucun maquillé.');
       first(3, { 'Indicateurs': s1, 'Classement': s2, 'Décisions': sd(5) }); hintsOf(x, 3);
@@ -241,13 +255,13 @@ const def = {
       const sr = part(x);
       await x.pixel('Compare source et résultat sur cinq cas limites, dans une vue temporaire.');
       await idView(x, 'txt', ['M0150', 'M0180', 'M0350', 'M0500', 'M0700']);
-      await claims(x, 'Que montre vraiment la vue ?', [['M0150 : « dragon » reçu, Dragon dans Attraction_Normalisee', true], ['M0150 : la colonne Attraction affiche déjà Dragon', 'Source normalisée puis présentée comme brute'], ['M0700 : Correctif reçu, Corrective selon NOM-M207-01', true], ['M0350 : toujours sans attraction', true], ['M0500 : toujours Planifiée', true]]);
+      await claims(x, 'Que montre vraiment la vue ?', [['M0150 : « dragon » reçu, Dragon dans Attraction_Normalisee', true], ['M0150 : la colonne Attraction affiche déjà Dragon', 'Source normalisée puis présentée comme brute'], ['M0700 : Correctif reçu, Corrective selon NOM-M207-01', true], ['M0350 : toujours sans attraction', true], ['M0500 : toujours Planifiée', true]], 'wagons');
       await K2.ask(x, 'Une règle qui met « Terminée » dès qu’une valeur contient « termin » ?', [{ t: 'Refusée : « Non terminée » deviendrait Terminée', ok: true }, { t: 'Acceptée : elle est plus simple', err: 'Non terminée remplacé par Terminée' }]);
       const s1 = sr(5), sa = part(x);
       await x.pixel('Côté atelier M206 maintenant.');
       await K2.prof(x, A206, 'A_Revoir');
       await K2.num(x, 'Lignes à revoir dans l’atelier M206.', [{ id: 'n', label: 'TRUE · A_Revoir' }, { id: 'l', label: 'Lignes de l’atelier' }], v => v.n === 3 && v.l === 8 ? true : ['', 'Lis la distribution de A_Revoir et la barre d’état.']);
-      await claims(x, 'Que montre vraiment l’atelier ?', [['S005 : Jean-Pierre garde son trait d’union', true], ['S006 : Anne Marie réduite à Anne', 'Anne Marie tronqué'], ['S007 : Urgence conservé dans Complement_Equipement', true], ['S008 : rattaché à l’attraction la plus proche', 'S008 interprété arbitrairement'], ['S006, S007 et S008 restent à revoir', true]]);
+      await claims(x, 'Que montre vraiment l’atelier ?', [['S005 : Jean-Pierre garde son trait d’union', true], ['S006 : Anne Marie réduite à Anne', 'Anne Marie tronqué'], ['S007 : Urgence conservé dans Complement_Equipement', true], ['S008 : rattaché à l’attraction la plus proche', 'S008 interprété arbitrairement'], ['S006, S007 et S008 restent à revoir', true]], 'montgolfiere');
       await x.ok('Les colonnes corrigées sont à côté des colonnes reçues, et chaque cas douteux est signalé, pas deviné.');
       first(4, { 'Registre': s1, 'Atelier M206': sa(5) }); hintsOf(x, 4);
     }, avance: AV },
@@ -317,7 +331,7 @@ const def = {
       await K2.num(x, 'La copie développée, face au résultat protégé.', [{ id: 'l', label: 'Lignes de la copie' }, { id: 't', label: 'Total HT de la copie', unit: '€' }], v => v.l === 9 && v.t === 2450 ? true : v.t === 2200 ? ['', 'J004 apparaît deux fois dans la copie : son coût aussi.'] : ['', 'Lis la barre d’état ; le total vaut 2 200 € plus la répétition de J004.']);
       await K2.work(x, { cur: N.d, next: () => { const t = demo(); return t ? tmpTodoDel(x, t) : true; }, delQuery: p => p.target === demo() ? true : false });
       const s2 = sd(6), sg = part(x);
-      await claims(x, 'Quels garde-fous sont vraiment en place ?', [['J004 reste sans responsable choisi', true], ['J004 attribué à Malik, listé en premier', 'Premier responsable choisi'], ['Les coûts de J004, J007 et J008 restent présents', true], ['Le total ne compte que les cinq dossiers enrichis', 'Total limité aux dossiers enrichis'], ['J007 vaut 0 € puisqu’il n’a pas de description', 'Attributs nulls interprétés comme coût nul']]);
+      await claims(x, 'Quels garde-fous sont vraiment en place ?', [['J004 reste sans responsable choisi', true], ['J004 attribué à Malik, listé en premier', 'Premier responsable choisi'], ['Les coûts de J004, J007 et J008 restent présents', true], ['Le total ne compte que les cinq dossiers enrichis', 'Total limité aux dossiers enrichis'], ['J007 vaut 0 € puisqu’il n’a pas de description', 'Attributs nulls interprétés comme coût nul']], 'wagons');
       await K2.ask(x, 'Faut-il retirer une des deux lignes EQ04 du référentiel ?', [{ t: 'Non, pas sans confirmation : les deux affectations restent à investiguer', ok: true }, { t: 'Oui, celle de Lina', err: 'Référentiel corrigé sans confirmation' }]);
       await x.ok('Huit interventions, 2 200 € HT, cinq correspondances uniques et trois causes distinctes. La copie de neuf lignes a montré le piège, sans rien laisser derrière elle.');
       first(6, { 'Contrôles': s1, 'Démonstration': s2, 'Garde-fous': sg(4) }); hintsOf(x, 6);
@@ -367,7 +381,7 @@ const def = {
       await x.say('victoria', 'Je ne veux pas seulement savoir ce que tu as transformé. Dis-moi maintenant ce que nous pouvons utiliser, et avec quelles limites.');
       const sd = part(x);
       /* Des catégories d’usage, que Victoria comprend tout de suite (l’atelier M206 n’est qu’un échantillon de méthode, mission 206) */
-      const B = K2.sorter({ key: () => SOL, title: 'Que peut-on utiliser ?', intro: 'Ce que chaque résultat permet, en l’état.', btn: 'Vérifier', options: [['ok', 'Utilisable'], ['res', 'Avec réserves'], ['no', 'Pas encore'], ['hist', 'À ne pas toucher']],
+      const B = K2.sorter({ attr: 'anneaux', key: KEY(() => SOL), title: 'Que peut-on utiliser ?', intro: 'Ce que chaque résultat permet, en l’état.', btn: 'Vérifier', options: [['ok', 'Utilisable'], ['res', 'Avec réserves'], ['no', 'Pas encore'], ['hist', 'À ne pas toucher']],
         rows: [['a', 'Maintenance de mai 2026', LIB], ['b', 'Archives 2025', ANN], ['c', 'Atelier M206', A206], ['d', 'Atelier M209', N.e], ['e', 'Rapport du module 1', 'Fichier de la mission 110']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
       x.app('dec210', B.el);
       const SOL = { a: 'no', b: 'ok', c: 'no', d: 'res', e: 'hist' };
@@ -381,7 +395,7 @@ const def = {
         return x.oops(values[k] === 'ok' && k !== 'b' ? 'Tout déclaré publiable' : k === 'e' ? 'Checkpoint modifié' : '', WHY[k]);
       } });
       x.app('pbi');
-      await claims(x, 'Victoria t’écoute. Quelles phrases gardes-tu ?', [['Le registre garde 1 099 interventions : neuf lignes de structure et une copie confirmée ont été retirées', true], ['Le coût total de maintenance de mai est de 420 000 €', 'Total maintenance inventé'], ['Les archives 2025 concordent : 96 lignes, 18 000 € HT, provenance conservée', true], ['L’atelier de fusion garde 8 interventions et 2 200 € HT ; trois dossiers restent ouverts, avec leur cause', true], ['Quelques réserves subsistent, sans plus de détail', 'Réserves cachées dans une note vague'], ['Les tests ont détecté un mois répété, une dérive de schéma et une ligne multipliée', true]]);
+      await claims(x, 'Victoria t’écoute. Quelles phrases gardes-tu ?', [['Le registre garde 1 099 interventions : neuf lignes de structure et une copie confirmée ont été retirées', true], ['Le coût total de maintenance de mai est de 420 000 €', 'Total maintenance inventé'], ['Les archives 2025 concordent : 96 lignes, 18 000 € HT, provenance conservée', true], ['L’atelier de fusion garde 8 interventions et 2 200 € HT ; trois dossiers restent ouverts, avec leur cause', true], ['Quelques réserves subsistent, sans plus de détail', 'Réserves cachées dans une note vague'], ['Les tests ont détecté un mois répété, une dérive de schéma et une ligne multipliée', true]], 'montgolfiere');
       await K2.ask(x, 'Victoria : « Peut-on te remettre le certificat dès maintenant ? »', [{ t: 'Après le contrôle final : chargements, sauvegarde et rapport du module 1', ok: true }, { t: 'Oui, les défis sont faits', err: 'Certificat attribué sans contrôle' }]);
       const s1 = sd(4), sp = part(x);
       await K2.final(x, {

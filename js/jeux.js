@@ -669,7 +669,8 @@ function order(spec) {
   };
   const sizeRail = () => { const r = $('.tr-rail', line), a = $('.tr-dep', line), b = $('.tr-arr', line); r.style.top = (a.offsetTop + a.offsetHeight / 2) + 'px'; r.style.height = Math.max(0, b.offsetTop + b.offsetHeight / 2 - a.offsetTop - a.offsetHeight / 2) + 'px'; };
   /* Tout le trajet tient dans le cadre, sans défiler : si la place manque, les gares se resserrent (tight),
-     puis l'intro et l'aide s'effacent (tighter) — la consigne du bas dit déjà quoi faire. On repart large quand la place revient. */
+     puis l'intro et l'aide s'effacent (tighter) — la consigne du bas dit déjà quoi faire —, enfin les billets passent sur deux colonnes (duo).
+     Les billets gardent toujours 44 pt. On repart large quand la place revient. */
   let lvl = 0, room = 0, hostObs = null;
   const fitTrain = () => {
     const sc = root.classList.contains('board') ? root : root.closest('.lesson-card'), host = sc && sc.parentElement;
@@ -678,9 +679,9 @@ function order(spec) {
     const avail = host.clientHeight;
     if (avail > room + 2) lvl = 0;
     room = avail;
-    const set = () => { root.classList.toggle('tight', lvl >= 1); root.classList.toggle('tighter', lvl >= 2); };
+    const set = () => { root.classList.toggle('tight', lvl >= 1); root.classList.toggle('tighter', lvl >= 2); root.classList.toggle('duo', lvl >= 3); };
     set();
-    while (lvl < 2 && sc.scrollHeight > sc.clientHeight + 1) { lvl++; set(); }
+    while (lvl < 3 && sc.scrollHeight > sc.clientHeight + 1) { lvl++; set(); }
     sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0);
   };
   const refresh = () => { slot.hidden = !tray.length; fitTrain(); sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0); };

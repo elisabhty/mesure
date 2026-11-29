@@ -181,7 +181,8 @@ const def = {
         if (extra.length) return ['', `${extra[0]} est identique sur les deux lignes.`];
         if (sel.length && sel.every(c => c === 'Cout_HT' || c === 'Cout_TTC')) return ['Comparaison limitée aux montants'];
         return ['', `Il manque des différences : regarde aussi ${miss[0]}.`];
-      });
+      /* Solution connue : chaque taupe est jugée tout de suite (et, sans bouton Valider, les 11 trous tiennent sur iPhone SE) */
+      }, { attr: 'taupe', key: DIFF, why: Object.fromEntries(SAME.map(c => [c, `${c} est identique sur les deux lignes.`])) });
       await K2.ask(x, 'Quel cas représente M0949 ?', [{ t: 'Une collision d’identifiant : deux interventions possibles sous un même numéro', ok: true }, { t: 'Une copie à supprimer', err: 'Suppression de la seconde ligne' }, { t: 'Rien à signaler, puisque les lignes diffèrent', err: 'Collision ignorée parce que les lignes diffèrent' }, { t: 'Il suffit de renuméroter la seconde en M0950', err: 'Remplacement automatique par M0950' }]);
       await x.ok('Les deux lignes diffèrent : supprimer sur le seul numéro effacerait une vraie intervention. On garde les deux et on note la question.');
     } },
@@ -192,7 +193,7 @@ const def = {
       await x.say('oscar', 'J’ai retrouvé les éléments nécessaires pour ces deux groupes.');
       await x.mail({ de: 'oscar', lbl: 'Pièce jointe', heure: '15:02', objet: 'CONF-M204-01 · Bon de confirmation', corps: ['M0899 : le bon BT-0899 correspond à une seule intervention. Le journal d’export confirme que son enregistrement a été émis deux fois consécutivement.', 'M0949 : les bons BT-0949 et BT-0950 correspondent à deux interventions distinctes. L’identifiant a été recopié sur la seconde ligne. La correction de la clé doit être traitée séparément.'], btn: 'Prendre les décisions' });
       await x.say('oscar', 'Pour M0899, nous conservons la première occurrence de l’export et retirons la copie. Pour M0949, nous gardons les deux interventions.');
-      const B = K2.sorter({ key: () => SOL, title: 'Décision par ligne', intro: 'D’après le bon CONF-M204-01.', btn: 'Valider les décisions',
+      const B = K2.sorter({ attr: 'coaster', key: () => SOL, title: 'Décision par ligne', intro: 'D’après le bon CONF-M204-01.', btn: 'Valider les décisions',
         options: [['keep', 'Conserver'], ['drop', 'Retirer']],
         rows: [['906', 'M0899 · première occurrence'], ['907', 'M0899 · copie émise une seconde fois'], ['956', 'M0949 · BT-0949'], ['957', 'M0949 · BT-0950, clé recopiée']].map(r => ({ id: r[0], t: `Ligne_Source ${r[0]}`, sub: r[1] })) });
       x.app('dec204', B.el);
@@ -202,7 +203,8 @@ const def = {
         if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Décide pour les quatre lignes.');
         const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
         if (!bad.length) { B.lock(); return true; }
-        if (values['906'] === 'drop' && values['907'] === 'keep') return x.oops('Retrait de la ligne 906 sans explication');
+        /* Jugée carte par carte : 906 retirée s'explique d'abord, même si 907 part aussi */
+        if (values['906'] === 'drop') return x.oops('Retrait de la ligne 906 sans explication');
         if (values['957'] === 'drop' || values['956'] === 'drop') return x.oops(Object.values(values).filter(v => v === 'drop').length > 1 ? 'Deux suppressions autorisées' : 'Retrait étendu à d’autres groupes');
         return x.oops('', 'Relis la pièce : une seule copie est confirmée.');
       } });

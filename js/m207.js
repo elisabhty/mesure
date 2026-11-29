@@ -258,12 +258,16 @@ const def = {
         check: T => T.rows.map(r => r.Resultat).join('|') === 'Dragon|Dragon Junior||Terminée|Non terminée|Corrective|Correctif urgent' ? true : ['', 'Vérifie la formule collée.'],
         tries: p => p.kind === 'add' && p.op === 'custom' && /"(Dragon|Terminée|Corrective)"/.test(p.step.src || '') ? x.oops('Résultats attendus saisis comme résultats calculés') : undefined });
       const CASES = [['a', 'Attraction · « ·DRAGON· »'], ['b', 'Attraction · « Dragon Junior »'], ['c', 'Statut · « TERMINEE »'], ['d', 'Statut · « Non terminée »'], ['e', 'Type · « Correctif »'], ['f', 'Type · « Correctif urgent »']];
-      await x.multi('Quelles valeurs la fonction ne reconnaît-elle pas ? Elles ressortent telles quelles.', CASES.map(c => ({ t: c[1], v: c[0] })), sel => {
+      await x.multi('Quelles valeurs la fonction ne reconnaît\u2011elle pas ? Elles ressortent telles quelles.', CASES.map(c => ({ t: c[1], v: c[0] })), sel => {
         if (!sel.includes('b')) return ['Dragon Junior remplacé par Dragon'];
         if (!sel.includes('d')) return ['Non terminée remplacé par Terminée'];
         if (!sel.includes('f')) return ['Correctif urgent accepté sans règle'];
         return sel.length === 3 ? true : ['', 'DRAGON, TERMINEE et Correctif font partie des variantes autorisées.'];
-      });
+      /* Solution connue : chaque taupe est jugée tout de suite, une explication par variante autorisée tapée à tort */
+      }, { attr: 'taupe', key: ['b', 'd', 'f'], why: {
+        a: '« ·DRAGON· » est une variante autorisée : espaces retirés, la fonction la reconnaît et rend Dragon.',
+        c: '« TERMINEE » est une variante autorisée : la fonction la reconnaît et rend Terminée.',
+        e: '« Correctif » figure dans la liste officielle : la fonction rend Corrective.' } });
       await K2.ask(x, 'Et le cas sans valeur ?', [{ t: 'Il reste null : l’absence reste détectable', ok: true }, { t: 'Il devient une catégorie Inconnue', err: 'Null transformé en catégorie' }]);
       x.app('res207', K.lesson('Résultats des tests', 'Quatre réussites, trois refus', `${K2.facts([[4, 'variantes reconnues ou absence préservée'], [3, 'valeurs refusées, laissées telles quelles']])}<p class="lc-note">${esc(fr('Aucun remplacement partiel : Dragon Junior, Non terminée et Correctif urgent restent signalés.'))}</p>`));
       await x.pixel('Les résultats sont relevés. Supprime maintenant la requête de test : elle a rempli son rôle.');

@@ -376,33 +376,39 @@ const def = {
       K.ready(x, 'page_001');
       await x.say('lola', 'Je veux comparer les attractions, suivre leur fréquentation jour après jour, et comprendre comment elles composent chaque journée.');
       await x.say('lola', 'Quel type de graphique pour chacune de ces questions ?');
-      const B = K.matching({ key: () => W,
-        title: 'Quel graphique pour chaque question ?', placeholder: 'Choisir un visuel', btn: 'Présenter mes choix', plain: true,
-        options: [['card', 'Carte'], ['table', 'Tableau'], ['bar', 'Barres groupées'], ['column', 'Histogramme groupé'], ['stacked', 'Histogramme empilé'], ['stacked100', 'Histogramme empilé 100 %'], ['pie', 'Secteurs']],
-        rows: [{ id: 'q1', label: 'Classer les attractions par nombre de passages' }, { id: 'q2', label: 'Comparer les passages des cinq journées successives' }, { id: 'q3', label: 'Observer le total quotidien et sa composition par attraction' }]
-      });
-      x.app('choix', B.el);
-      x.todo('Fais monter chaque question dans la nacelle de son visuel.');
+      /* Machine à pinces : une peluche par visuel du volet Visualisations, chaque question jugée tout de suite.
+         ERR : libellé d'erreur des textes ; MSG : explication selon la peluche attrapée (textes de la réunion formulation, §2) ; FB : explication par défaut */
       const W = { q1: 'bar', q2: 'column', q3: 'stacked' };
       const ERR = {
         q1: { card: 'Carte pour comparer quatre attractions', table: 'Tableau pour la demande de classement visuel' },
         q2: { pie: 'Graphique en secteurs pour les cinq journées', stacked100: 'Graphique 100 % empilé pour les volumes quotidiens' },
         q3: { column: 'Colonnes simples pour la composition par attraction', stacked100: 'Graphique 100 % empilé pour les volumes quotidiens' }
       };
-      const FB = {
-        q1: 'Pour classer quatre attractions, cherche un visuel où les longueurs se comparent d’un coup d’œil.',
-        q2: 'Cinq journées dans l’ordre : un visuel vertical les aligne de gauche à droite.',
-        q3: 'Il faut lire le total de chaque jour et la part de chaque attraction dans la même colonne.'
+      const CARTE = 'Une carte n’affiche qu’un seul chiffre.';
+      const MSG = {
+        q1: { card: CARTE, table: 'Les chiffres y sont, mais le classement ne saute pas aux yeux.' },
+        q2: { card: CARTE, table: 'Les chiffres y sont, mais l’évolution jour après jour ne saute pas aux yeux.', stacked: 'Empiler sert à montrer une composition. Ici, seul le total de chaque jour compte.', pie: 'Des secteurs mélangent les jours : on ne les lit plus dans leur ordre.' },
+        q3: { card: CARTE, table: 'Les chiffres y sont, mais la composition de chaque jour ne saute pas aux yeux.', bar: 'Des jours se lisent de gauche à droite, et chaque colonne doit montrer sa composition.', pie: 'Des secteurs ne montrent qu’un seul total : ici, il en faut un par jour.' }
       };
+      const FB = {
+        q1: 'Pour classer des noms longs, les barres se lisent mieux.',
+        q2: 'Des jours se lisent de gauche à droite : en colonnes.',
+        q3: 'Côte à côte, on perd le total du jour. Empilé, on voit les deux.'
+      };
+      const B = K.matching({ attr: 'pinces', key: () => W, why: FB,
+        title: 'Quel graphique pour chaque question ?',
+        options: [['card', 'Carte'], ['table', 'Tableau'], ['bar', 'Barres groupées'], ['column', 'Histogramme groupé'], ['stacked', 'Histogramme empilé'], ['stacked100', 'Histogramme empilé 100 %'], ['pie', 'Secteurs']],
+        rows: [{ id: 'q1', label: 'Classer les attractions par nombre de passages' }, { id: 'q2', label: 'Comparer les passages des cinq journées successives' }, { id: 'q3', label: 'Observer le total quotidien et sa composition par attraction' }]
+      });
+      x.app('choix', B.el);
+      x.todo('Attrape la peluche du bon graphique.');
       await x.wait({
         'match.pick': () => {},
         'match.check': ({ values }) => {
-          const ks = Object.keys(W);
-          if (ks.some(k => !values[k])) return x.oops('', 'Choisis un visuel pour chaque question.');
-          const bad = ks.filter(k => values[k] !== W[k]);
-          B.mark(ks.filter(k => !bad.includes(k)), bad);
-          if (!bad.length) { B.lock(); return true; }
-          return K.err(x, (ERR[bad[0]] || {})[values[bad[0]]] || '', FB[bad[0]]);
+          const bad = Object.keys(W).find(k => values[k] !== W[k]);
+          if (!bad) { B.lock(); return true; }
+          const v = values[bad], msg = (MSG[bad] || {})[v];
+          return msg ? x.oops((ERR[bad] || {})[v] || '', msg) : K.err(x, (ERR[bad] || {})[v] || '', FB[bad]);
         }
       });
       await x.ok('Barres pour classer, histogramme pour suivre les jours, histogramme empilé pour voir qui compose chaque journée.');
@@ -872,27 +878,30 @@ const def = {
       }));
       x.guide();
       await x.ok('18, 14, 10 et 8. Nombre comptait les cinq lignes quotidiennes de chaque attraction ; Somme additionne leurs passages.');
-      const B = K.matching({ key: () => W,
-        title: 'Quatre chiffres, quatre significations', intro: 'Chaque indicateur du rapport monte dans la nacelle de sa valeur.', placeholder: 'Choisir', btn: 'Vérifier', plain: true,
-        options: [['20', '20'], ['27', '27'], ['40', '40'], ['50', '50']],
-        rows: [{ id: 'lv', label: 'Lignes de vente', sub: 'Une ligne par vente' }, { id: 'bv', label: 'Billets vendus', sub: 'Toutes les quantités additionnées' }, { id: 'ee', label: 'Entrées enregistrées', sub: 'Billets scannés aux portiques' }, { id: 'pa', label: 'Passages dans les attractions', sub: 'Tours dans les attractions' }]
-      });
+      /* Grand Marteau, sans cloche : les textes de la leçon 110 (réunion formulation, §2), sans la carte Visiteurs ni la graduation 67.
+         Rangée : [id, carte, chiffre, sous-ligne, explication selon la hauteur frappée, explication par défaut] ; LB : libellé d'erreur des textes */
+      const ROWS = [
+        ['lv', 'Lignes de vente', '20', 'Une ligne par vente', { 40: '40, ce sont les billets. Une vente peut en contenir plusieurs.', 27: '27, ce sont les entrées aux portiques. Une vente, c’est une ligne de tBilletterie.', 50: '50, ce sont les passages dans les attractions. Compte plutôt les lignes de tBilletterie.' }, 'Une vente, c’est une ligne de tBilletterie : compte ses lignes.'],
+        ['bv', 'Billets vendus', '40', 'Toutes les quantités additionnées', { 20: '20, c’est le nombre de ventes. Les billets, eux, s’additionnent.', 27: '27, ce sont les entrées : tous les billets n’ont pas servi. Additionne les quantités.', 50: '50, ce sont les passages. Les billets, eux, s’additionnent dans tBilletterie.' }, 'Les billets s’additionnent : la somme des quantités de tBilletterie.'],
+        ['ee', 'Entrées enregistrées', '27', 'Billets scannés aux portiques', { 40: 'Tous les billets n’ont pas servi : compte les entrées aux portiques.', 20: '20, ce sont les ventes. Les entrées viennent du registre des portiques.', 50: '50, ce sont les passages. Une famille entre une fois, puis fait plusieurs attractions.' }, 'Les entrées viennent du registre des portiques : compte ses lignes.'],
+        ['pa', 'Passages dans les attractions', '50', 'Tours dans les attractions', { 27: '27, ce sont les entrées. Une famille fait plusieurs attractions.', 40: '40, ce sont les billets. Avec un billet, on fait plusieurs attractions.', 20: '20, ce sont les lignes : chacune résume une journée. Additionne leurs passages.' }, 'Les passages viennent de la table des attractions : additionne-les.']];
+      const LB = { pa: { 20: 'Total des passages égal à 20' }, ee: { 50: '50 visiteurs uniques' } };
+      const W = Object.fromEntries(ROWS.map(r => [r[0], r[2]]));
+      const B = K.matching({ attr: 'marteau', key: () => W, why: Object.fromEntries(ROWS.map(r => [r[0], r[5]])),
+        title: 'Quel chiffre pour chaque indicateur ?', options: [['20', '20'], ['27', '27'], ['40', '40'], ['50', '50']],
+        rows: ROWS.map(r => ({ id: r[0], label: r[1], sub: r[3] })), scene: { scale: ['20', '27', '40', '50'] } });
       x.app('quatre', B.el);
-      x.todo('Fais monter chaque indicateur dans la nacelle de sa valeur.');
-      const W = { lv: '20', bv: '40', ee: '27', pa: '50' };
+      x.todo('Frappe à la hauteur du bon chiffre.');
       await x.wait({
         'match.pick': () => {},
         'match.check': ({ values }) => {
-          const ks = Object.keys(W);
-          if (ks.some(k => !values[k])) return x.oops('', 'Choisis une valeur pour chaque indicateur.');
-          const bad = ks.filter(k => values[k] !== W[k]);
-          B.mark(ks.filter(k => !bad.includes(k)), bad);
-          if (!bad.length) { B.lock(); return true; }
-          if (values.pa === '20') return x.oops('Total des passages égal à 20');
-          if (values.ee === '50') return x.oops('50 visiteurs uniques');
-          return x.oops('', 'Chaque chiffre a sa source : la billetterie, les portiques ou les attractions.');
+          const r = ROWS.find(r => values[r[0]] !== r[2]);
+          if (!r) { B.lock(); return true; }
+          const v = values[r[0]];
+          return x.oops((LB[r[0]] || {})[v] || '', r[4][v] || r[5]);
         }
       });
+      await x.ok('Chaque chiffre a sa source : la billetterie, les portiques ou les attractions.');
       await x.ask('Victoria propose d’additionner 27 entrées et 50 passages pour obtenir la fréquentation. Est-ce correct ?', [
         { t: 'Oui : 77 visites au total', err: 'Addition de 27 et 50 pour obtenir la fréquentation' },
         { t: 'Non : ce sont deux événements différents, qu’on n’additionne pas', ok: true }

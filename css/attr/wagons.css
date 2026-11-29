@@ -88,3 +88,6 @@
   .attr-wagons-gare{background:none; padding:8px 2px 0}
   .attr-wagons .attr-opts{margin-top:8px}
 }
+
+/* Le compteur « 11/12 » a sa place à droite du texte, même en version compacte */
+.attr-card.attr-wagons-carte{padding-right:56px}

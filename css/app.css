@@ -1584,11 +1584,14 @@ html, body{overscroll-behavior:none}
 .j-train.tight .tr-slot{margin-bottom:4px}
 .j-train.tight .tr-slot > span, .j-train.tight .tr-sign{min-height:40px}
 .j-train.tight .tr-sign{padding-top:6px; padding-bottom:6px}
-.j-train.tight .tr-tk{min-height:42px}
+.j-train.tight .tr-tk{min-height:44px}
 .j-train.tight .tr-tk .tr-t{padding-top:9px; padding-bottom:9px}
 .j-train.tight .tr-tix, .j-train.tight .tr-placed{gap:5px}
 .j-train.tight > .j-help{margin-top:10px}
 .j-train.tighter > p:not(.j-help), .j-train.tighter > .j-help{display:none}
+.j-train.duo .tr-tix{grid-template-columns:repeat(2, minmax(0, 1fr))}
+.j-train.duo .tr-stub{width:22px}
+.j-train.duo .tr-tk .tr-t{padding:8px 10px 8px 9px; font-size:13.5px}
 @media (prefers-reduced-motion: reduce){
   .fw-wheel, .fw-cab, .tr-loco{transition:none !important}
   .fw-cab.no .fw-box, .tr-loco.brake, .fete .rc-gate .j-zt::before, .j-prog i.pop{animation:none !important}

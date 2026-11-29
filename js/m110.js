@@ -559,8 +559,10 @@ const def = {
         ['c9', 'Dragon a enregistré 18 passages, le volume le plus élevé.', 1], ['c10', 'Dragon est l’attraction préférée des visiteurs.', 0, 'Popularité assimilée à la satisfaction'],
         ['c11', 'Sky Tower doit être définitivement fermée.', 0, 'Conclusion causale non démontrée'], ['c12', 'Les entrées réelles du week-end ne sont pas disponibles.', 1]
       ];
-      const board = (title, intro, rows, opts, btn) => K.matching({ title, intro, plain: true, placeholder: 'Choisir', btn, options: opts, rows: rows.map(r => ({ id: r[0], label: fr(r[1]) })) });
-      const bc = board('Construis ta restitution', 'Pour chaque affirmation : démontrée par les données, ou non ?', STAT, [['oui', 'Démontrée'], ['non', 'Non démontrée']], 'Soumettre mes conclusions');
+      /* Montagnes russes réparées (attraction Wagons : un compteur par voie, pas de puces empilées), sans solution (épreuve notée) :
+         on juge au bouton, les wagons faux reviennent sur la pile, marqués « à revoir ». Pas de texte de fin du socle : la scène le dit déjà. */
+      const bc = K.matching({ attr: 'wagons', title: 'Construis ta restitution', intro: 'Pour chaque affirmation : démontrée par les données, ou non ?', btn: 'Soumettre mes conclusions',
+        doneText: '', options: [['oui', 'Démontrée'], ['non', 'Non démontrée']], rows: STAT.map(r => ({ id: r[0], label: fr(r[1]) })) });
       x.app('conclusions', bc.el);
       x.todo('Envoie chaque affirmation sur sa voie : démontrée ou non.');
       const e0 = x.errors;
@@ -575,18 +577,24 @@ const def = {
       const eC = x.errors - e0, eR0 = x.errors;
       await x.ok('Six conclusions démontrées, six affirmations écartées.');
       /* Recommandations */
-      const REC = [['r1', 'Préparer l’accueil à partir des billets déjà vendus', 1], ['r2', 'Approfondir les performances commerciales du Web', 1], ['r3', 'Fermer Sky Tower dès la semaine prochaine', 0, 'Conclusion causale non démontrée'], ['r4', 'Examiner la capacité et les besoins de Dragon', 1], ['r5', 'Actualiser les registres des entrées et des passages', 1], ['r6', 'Augmenter les prix du Web, puisqu’il est le plus rentable', 0, 'Confusion entre montant TTC et bénéfice'], ['r7', 'Collecter les coûts et les données de satisfaction', 1]];
-      const br = board('Tes recommandations', 'Lesquelles les données permettent-elles de proposer ?', REC, [['oui', 'À proposer'], ['non', 'À écarter']], 'Soumettre mes recommandations');
-      x.app('recos', br.el);
-      x.todo('Envoie chaque recommandation sur sa voie : à proposer ou à écarter.');
-      await x.wait({ 'match.pick': () => {}, 'match.check': ({ values }) => {
-        const miss = REC.filter(r => !values[r[0]]); if (miss.length) return x.oops('', `Il reste ${miss.length === 1 ? 'une recommandation' : miss.length + ' recommandations'} à classer.`);
-        const bad = REC.filter(r => (values[r[0]] === 'oui') !== !!r[2]);
-        br.mark(REC.filter(r => !bad.includes(r)).map(r => r[0]), bad.map(r => r[0]));
-        if (!bad.length) { br.lock(); return true; }
-        const w = bad.find(r => !r[2] && r[3]) || bad[0];
-        return K.err(x, w[3] || '', `« ${w[1]} » : relis-la, elle découle de ce qu’on a mesuré.`);
-      } });
+      /* Montgolfière : chaque recommandation est un sac ; on lâche celles que les données ne justifient pas (jugées tout de suite).
+         Rangée : [id, recommandation, 1 à proposer | 0 à écarter, libellé d'erreur, explication si on la lâche à tort] */
+      const REC = [
+        ['r1', 'Préparer l’accueil à partir des billets déjà vendus', 1, '', 'Les 9 billets vendus pour le week-end sont mesurés : une base pour préparer l’accueil.'],
+        ['r2', 'Approfondir les performances commerciales du Web', 1, '', 'Le Web génère 646 € TTC et 20 billets : de quoi l’approfondir, sans conclure trop vite.'],
+        ['r3', 'Fermer Sky Tower dès la semaine prochaine', 0, 'Conclusion causale non démontrée'],
+        ['r4', 'Examiner la capacité et les besoins de Dragon', 1, '', 'Dragon a 18 passages, le plus haut volume : on peut examiner, pas encore trancher.'],
+        ['r5', 'Actualiser les registres des entrées et des passages', 1, '', 'Les entrées du week-end manquent : actualiser les registres découle de ce constat.'],
+        ['r6', 'Augmenter les prix du Web, puisqu’il est le plus rentable', 0, 'Confusion entre montant TTC et bénéfice'],
+        ['r7', 'Collecter les coûts et les données de satisfaction', 1, '', 'Sans coûts ni satisfaction, rien ne dit ce qui est rentable : il faut les collecter.']];
+      /* Panneau du bas : la consigne (masquée pendant une question) devient l'énoncé de la montgolfière ; le rapport reste au-dessus */
+      x.app('pbi');
+      const keep = REC.filter(r => r[2]).map(r => r[0]);
+      await x.multi('Lâche les recommandations que les données ne justifient pas.', REC.map(r => ({ v: r[0], t: r[1] })), sel => {
+        const w = REC.find(r => sel.includes(r[0]) !== !!r[2]);
+        if (!w) return true;
+        return w[2] ? ['', w[4]] : [w[3], `« ${fr(w[1])} » : les données ne permettent pas de la proposer.`];
+      }, 'Valider', { attr: 'montgolfiere', key: keep, why: Object.fromEntries(REC.filter(r => r[2]).map(r => [r[0], r[4]])) });
       const eR = x.errors - eR0;
       const model = K.lesson('Restitution modèle', 'Environ 90 secondes', `<div class="speech">${['Notre extraction du 6 juin contient vingt ventes, soit quarante billets pour 1 310 € TTC. Le montant moyen par vente est de 65,50 €.', 'Les billets adultes génèrent le montant le plus élevé, 480 € TTC. Le Web est notre principal canal dans cet échantillon : vingt billets et 646 € de ventes.', 'Pour le week-end, neuf billets étaient déjà vendus pour les visites des 6 et 7 juin, soit 276 € TTC. Ce sont des visites prévues, pas des entrées effectives.', 'Du 1er au 5 juin, nous avons enregistré vingt-sept entrées et cinquante passages dans les attractions. Dragon arrive en tête avec dix-huit passages.', 'Je recommande d’actualiser les données du week-end et de compléter nos sources avec les coûts, les temps d’attente et la satisfaction des visiteurs, pour analyser les performances sans conclusion prématurée.'].map(p => `<p>${esc(fr(p))}</p>`).join('')}</div>`);
       x.app('restitution', model);

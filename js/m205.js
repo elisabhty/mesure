@@ -205,8 +205,11 @@ const def = {
         }
       });
       await x.pixel('Trois lignes. Pour chaque date : format français, format ISO, ou ni l’un ni l’autre ?');
-      const B = K2.sorter({ key: () => SOL, title: 'Lecture selon le contrat', intro: 'Valeurs relevées dans la vue temporaire.', btn: 'Vérifier', options: [['fr', 'Français'], ['iso', 'ISO'], ['non', 'Non accepté']],
-        rows: [['a', '28/05/2026', 'M0055 · Date_Demande'], ['b', '2026-05-14', 'M0055 · Date_Intervention'], ['c', '12/31/2026', 'M0550 · Date_Intervention'], ['d', '03/04/2026', 'M0650 · Date_Demande']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
+      /* Frappe des médailles : la date est la pièce, chaque lecture un moule (trois moules et le bac). La médaille montre la date lue selon le contrat ;
+         un moule qui ne reconnaît pas la forme rend la pièce telle quelle, et 31 lu comme un mois donne une erreur. */
+      const B = K2.sorter({ attr: 'medailles', key: () => SOL, title: 'Lecture selon le contrat', intro: 'Valeurs relevées dans la vue temporaire.', btn: 'Vérifier', options: [['fr', 'Français'], ['iso', 'ISO'], ['non', 'Non accepté']],
+        rows: [['a', '28/05/2026', 'M0055 · Date_Demande'], ['b', '2026-05-14', 'M0055 · Date_Intervention'], ['c', '12/31/2026', 'M0550 · Date_Intervention'], ['d', '03/04/2026', 'M0650 · Date_Demande']].map(r => ({ id: r[0], t: `${r[2]} : ${r[1]}` })),
+        scene: { stamp: { a: { fr: '28 mai 2026' }, b: { iso: '14 mai 2026' }, c: { fr: 'Erreur' }, d: { fr: '3 avril 2026' } } } });
       x.app('fmt205', B.el);
       const SOL = { a: 'fr', b: 'iso', c: 'non', d: 'fr' };
       x.todo('Classe les quatre valeurs.');
@@ -425,7 +428,11 @@ const def = {
         if (!sel.includes('M0650')) return ['M0650 oublié'];
         if (!sel.includes('M0120')) return ['', 'M0120 a deux dates lisibles, mais dans le mauvais ordre.'];
         return ['', 'M0040, M0550 et M1005 ont une date qui ne se convertit pas : lis leurs contrôles.'];
-      });
+      /* Solution connue : chaque taupe est jugée tout de suite, une explication par dossier tapé à tort */
+      }, { attr: 'taupe', key: ['M0055', 'M0120', 'M0650'], why: {
+        M0040: 'La demande de M0040 tombe un 31\u00a0février : sa date ne se convertit pas.',
+        M0550: 'L’intervention de M0550 est datée 12/31/2026 : hors de notre contrat, elle ne se convertit pas.',
+        M1005: 'La demande de M1005 tombe un 29\u00a0février, et 2026 n’est pas bissextile : sa date ne se convertit pas.' } });
       await K2.ask(x, 'M0550 n’a pas de date d’intervention convertie. Reste-t-il dans la liste ?', [{ t: 'Oui : son état de lecture impose une investigation', ok: true }, { t: 'Non, il n’est pas évaluable', err: 'M0550 ignoré parce que non convertible' }]);
       EX7r(P());
       await x.ok('Six dossiers, un par ligne : deux dates impossibles, un format non accepté, une demande hors période, deux chronologies inversées. La préparation garde ses 1 099 lignes.');

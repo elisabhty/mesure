@@ -22,6 +22,10 @@ const ICON = t => {
   if (/date\/heure/.test(s)) return CALH;
   if (/^date/.test(s)) return CAL;
   if (/vrai|faux/.test(s)) return VF;
+  /* Formats de date (205 ex. 2) : le moule montre la forme qu'il accepte */
+  if (/^fran[cç]ais/.test(s)) return '<b>JJ/MM</b>';
+  if (s === 'iso') return '<b>AAAA-MM</b>';
+  if (/^non/.test(s)) return '<b>?</b>';
   return `<b>${esc(String(t).slice(0, 3))}</b>`;
 };
 

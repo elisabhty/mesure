@@ -225,7 +225,7 @@ const def = {
       await K2.num(x, 'Lis le regroupement.', [{ id: 'k', label: 'Clés distinctes' }, { id: 'n', label: 'Lignes pour EQ04' }], v => v.k === 5 && v.n === 2 ? true : v.k === 6 ? ['', 'Une ligne par clé : lis la barre d’état du regroupement.'] : ['', 'Lis la barre d’état et la ligne EQ04.']);
       await x.pixel('Compare les deux lignes EQ04 dans le référentiel.');
       await K2.work(x, { cur: R, next: () => K2.shown(x, R) ? true : K2.showTodo(x, R), tries: cleTries(R) });
-      const B = K2.sorter({ key: () => SOL, title: 'Quatre situations', intro: 'Ce que montrent les clés, avant toute fusion.', btn: 'Vérifier', options: [['evt', 'Plusieurs événements'], ['conc', 'Descriptions concurrentes'], ['abs', 'Clé absente'], ['inc', 'Code à vérifier']],
+      const B = K2.sorter({ attr: 'anneaux', key: () => SOL, title: 'Quatre situations', intro: 'Ce que montrent les clés, avant toute fusion.', btn: 'Vérifier', options: [['evt', 'Plusieurs événements'], ['conc', 'Descriptions concurrentes'], ['abs', 'Clé absente'], ['inc', 'Code à vérifier']],
         rows: [['a', 'EQ01 deux fois', 'Interventions J001 et J005'], ['b', 'EQ04 deux fois', 'Référentiel : Malik, puis Lina'], ['c', 'J008', 'Code_Equipement vide'], ['d', 'J007', 'Code EQ99']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
       x.app('cles209', B.el);
       const SOL = { a: 'evt', b: 'conc', c: 'abs', d: 'inc' };

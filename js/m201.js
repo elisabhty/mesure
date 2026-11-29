@@ -234,7 +234,7 @@ const def = {
         tries: p => p.kind === 'add' ? x.oops(p.op === 'filter' ? 'Filtre appliqué' : '', 'Aujourd’hui, on observe : ferme le filtre sans le valider.') : undefined
       });
       await x.ok('Le bas du fichier apparaît : TOTAL PROVISOIRE et FIN EXPORT. Sans Charger plus, ils restaient invisibles.');
-      const B = K2.sorter({ key: () => SOL, title: 'Que contient chaque ligne ?', intro: 'Parasite : une note ou un total glissé dans les données.', btn: 'Vérifier mon classement',
+      const B = K2.sorter({ attr: 'anneaux', key: () => SOL, title: 'Que contient chaque ligne ?', intro: 'Parasite : une note ou un total glissé dans les données.', btn: 'Vérifier mon classement',
         options: [['ctx', 'Contexte'], ['hdr', 'En-têtes'], ['int', 'Donnée'], ['par', 'Parasite']],
         rows: [{ id: 'l1', t: 'WONDERLAND — extrait maintenance mai 2026', sub: 'Ligne 1' }, { id: 'l5', t: '(ligne vide)', sub: 'Ligne 5' }, { id: 'l6', t: 'ID_Intervention · Attraction · Date_Demande…', sub: 'Ligne 6' },
           { id: 'l7', t: 'M0001 · Pirates · 02/05/2026…', sub: 'Ligne 7' }, { id: 'l507', t: 'COMMENTAIRE ATELIER', sub: 'Ligne 507' }, { id: 'l1108', t: 'TOTAL PROVISOIRE', sub: 'Ligne 1108' }] });
@@ -304,7 +304,7 @@ const def = {
       const pbi = x.pbi;
       await x.say('victoria', 'Je veux une liste claire : ce qui est faux à coup sûr, et ce qu’il faudra vérifier avec les équipes.');
       await x.pixel('Voici le registre des anomalies. Pour chacune : est-elle prouvée par le fichier seul, ou faut-il enquêter ?');
-      const B = K2.sorter({ key: () => Object.fromEntries(K2.REG.map(r => [r.id, r.cert ? 'cert' : 'inv'])), title: 'Registre des anomalies', intro: 'Douze constats relevés dans l’export.', btn: 'Vérifier le registre',
+      const B = K2.sorter({ attr: 'wagons', key: () => Object.fromEntries(K2.REG.map(r => [r.id, r.cert ? 'cert' : 'inv'])), title: 'Registre des anomalies', intro: 'Douze constats relevés dans l’export.', btn: 'Vérifier le registre',
         options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
         rows: K2.REG.map(r => ({ id: r.id, t: r.t, sub: r.ids.length ? r.ids.join(', ') : r.c })) });
       x.app('reg201', B.el);
@@ -320,7 +320,7 @@ const def = {
       EX7(pbi.P);
       await x.ok('Sept anomalies certaines, cinq cas à investiguer. Le registre est rangé dans Maintenance, à côté de l’export : Registre_Qualite_Maintenance.xlsx.');
       await x.pixel('Aujourd’hui, on a fait l’inventaire. Pour nettoyer, dans quel ordre avancer, pour tout rejouer au prochain export ?');
-      const O = K.ordering({ key: ['iso', 'str', 'dia', 'cor'], title: 'Stratégie de nettoyage', intro: 'Du fichier reçu au fichier propre.', btn: 'Valider la stratégie', start: ['str', 'cor', 'iso', 'dia'],
+      const O = K.ordering({ attr: 'train', key: ['iso', 'str', 'dia', 'cor'], title: 'Stratégie de nettoyage', intro: 'Du fichier reçu au fichier propre.', btn: 'Valider la stratégie', start: ['str', 'cor', 'iso', 'dia'],
         items: [['iso', 'Isoler la préparation, sans la charger'], ['str', 'Retrouver la structure : en-têtes et lignes parasites'], ['dia', 'Diagnostiquer chaque colonne, sans corriger'], ['cor', 'Corriger seulement avec une règle ou une preuve']] });
       x.app('ordre201', O.el);
       x.todo('Pose les quatre gares dans l’ordre du trajet.');
@@ -330,7 +330,9 @@ const def = {
         const k = order.findIndex((v, i) => v !== want[i]);
         if (k < 0) { O.lock(); return true; }
         O.flag([k]);
-        return x.oops(order[0] !== 'iso' ? 'Préparation non isolée' : order.indexOf('cor') < order.indexOf('dia') ? 'Correction avant diagnostic' : '', 'La structure se règle avant d’examiner les valeurs : sans en-têtes, impossible de nommer les colonnes.');
+        /* Une explication par gare mal placée : le message de textes2.js quand il existe */
+        const lab = order[0] !== 'iso' ? 'Préparation non isolée' : order.indexOf('cor') < order.indexOf('dia') ? 'Correction avant diagnostic' : '';
+        return lab ? x.oops(lab) : x.oops('', 'La structure se règle avant d’examiner les valeurs : sans en-têtes, impossible de nommer les colonnes.');
       } });
       await x.ok('Isoler, structurer, diagnostiquer, puis corriger avec des preuves. C’est le programme des prochaines missions.');
       x.app('pbi');

@@ -51,7 +51,9 @@ J.register('wagons', S => {
   const voie = v => voies.find(b => b.dataset.v === String(multi ? (toBool(v) ? 'oui' : 'non') : v)) || null;
 
   /* 2. Le wagon en cours (sa place est celle du plus grand : rien ne saute d'un wagon à l'autre) */
-  const cardHtml = (r, k) => `<b>${esc(fr(r.t))}</b>${r.sub ? `<small>${esc(fr(r.sub))}</small>` : ''}<em class="attr-k" aria-hidden="true">${k}/${N}</em><span class="attr-wagons-tag" aria-hidden="true"></span>`;
+  /* Un mot composé (« au-dessus ») ne se coupe pas au trait d'union */
+  const nbh = t => String(t).replace(/(\p{L})-(\p{L})/gu, '$1\u2011$2');
+  const cardHtml = (r, k) => `<b>${esc(nbh(fr(r.t)))}</b>${r.sub ? `<small>${esc(fr(r.sub))}</small>` : ''}<em class="attr-k" aria-hidden="true">${k}/${N}</em><span class="attr-wagons-tag" aria-hidden="true"></span>`;
   function measure() {
     if (!carte.offsetWidth) return;
     const m = document.createElement('div'); m.className = 'attr-measure'; m.setAttribute('aria-hidden', 'true'); carte.parentNode.appendChild(m);

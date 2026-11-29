@@ -142,35 +142,32 @@ const def = {
     { async run(x) {
       await x.pixel('Regarde ce que les différents services nous ont envoyé.');
       await x.pixel('Excel, CSV, bases de données… chaque service a son format. On fait le tri ?');
-      const B = K.matching({ key: () => want,
-        title: 'Les sources de Wonderland', intro: 'Regarde l’extension ou la nature de chaque source.',
-        rows: [
-          { id: 'xlsx', label: 'Billetterie.xlsx', sub: 'Envoyé par la billetterie' },
-          { id: 'csv', label: 'Frequentation.csv', sub: 'Export des portiques d’entrée' },
-          { id: 'db', label: 'Maintenance_DB', sub: 'Serveur du service technique' },
-          { id: 'pdf', label: 'Enquete_Satisfaction.pdf', sub: 'Rapport du service marketing' },
-          { id: 'dir', label: 'Caisses_Restaurants', sub: 'Un fichier par restaurant, réunis au même endroit' },
-          { id: 'web', label: 'meteo.wonderland.fr', sub: 'Prévisions publiées sur Internet' }
-        ],
+      /* Machine à pinces : une peluche par format, chaque source jugée tout de suite.
+         Rangée : [id, source, format, sous-ligne, explication par défaut] ; ERR : libellé d'erreur des textes selon le format choisi ('*' : tout autre) */
+      const SRC = [
+        ['xlsx', 'Billetterie.xlsx', 'excel', 'Envoyé par la billetterie', 'Observe l’extension .xlsx : c’est celle d’un classeur.'],
+        ['csv', 'Frequentation.csv', 'csv', 'Export des portiques d’entrée', 'Observe l’extension .csv : un fichier texte, valeurs séparées.'],
+        ['db', 'Maintenance_DB', 'sql', 'Serveur du service technique', 'Ici, les données sont stockées dans une base, sur un serveur.'],
+        ['pdf', 'Enquete_Satisfaction.pdf', 'pdf', 'Rapport du service marketing', 'Observe l’extension .pdf : un document mis en page.'],
+        ['dir', 'Caisses_Restaurants', 'dir', 'Un fichier par restaurant, réunis au même endroit', 'Un dossier peut contenir plusieurs fichiers.'],
+        ['web', 'meteo.wonderland.fr', 'web', 'Prévisions publiées sur Internet', 'C’est une adresse Internet, pas un fichier ni une base.']
+      ];
+      const ERR = { xlsx: { csv: 'Excel classé en CSV' }, csv: { excel: 'CSV classé en Excel' }, db: { '*': 'SQL classé en fichier' }, pdf: { excel: 'PDF classé en Excel' }, dir: { '*': 'Dossier classé en fichier unique' }, web: { sql: 'URL classée en base SQL' } };
+      const want = Object.fromEntries(SRC.map(r => [r[0], r[2]]));
+      const B = K.matching({ attr: 'pinces', key: () => want, why: Object.fromEntries(SRC.map(r => [r[0], r[4]])),
+        title: 'Quel format pour chaque source ?', intro: 'Regarde l’extension ou la nature de chaque source.',
+        rows: SRC.map(r => ({ id: r[0], label: r[1], sub: r[3] })),
         options: [['excel', 'Excel'], ['csv', 'CSV'], ['sql', 'SQL Server'], ['pdf', 'PDF'], ['dir', 'Dossier'], ['web', 'Web']]
       });
       x.app('m1', B.el);
-      x.todo('Fais monter chaque source dans la nacelle de son format.');
-      const want = { xlsx: 'excel', csv: 'csv', db: 'sql', pdf: 'pdf', dir: 'dir', web: 'web' };
+      x.todo('Attrape la peluche du format de chaque source.');
       await x.wait({
-        'match.pick': () => { B.mark(); },
+        'match.pick': () => {},
         'match.check': ({ values: v }) => {
-          const bad = Object.keys(want).filter(k => v[k] && v[k] !== want[k]);
-          B.mark(null, bad);
-          if (v.xlsx === 'csv') return x.oops('Excel classé en CSV');
-          if (v.csv === 'excel') return x.oops('CSV classé en Excel');
-          if (v.db && v.db !== 'sql') return x.oops('SQL classé en fichier');
-          if (v.pdf === 'excel') return x.oops('PDF classé en Excel');
-          if (v.dir && v.dir !== 'dir') return x.oops('Dossier classé en fichier unique');
-          if (v.web === 'sql') return x.oops('URL classée en base SQL');
-          if (bad.length) return x.oops('Association incorrecte restante');
-          if (Object.keys(want).some(k => !v[k])) return x.oops('Source oubliée');
-          B.mark(Object.keys(want)); B.lock(); return true;
+          const bad = SRC.find(r => v[r[0]] !== r[2]);
+          if (!bad) { B.lock(); return true; }
+          const e = ERR[bad[0]] || {};
+          return K.err(x, e[v[bad[0]]] || e['*'] || '', bad[4]);
         }
       });
       await x.ok('Les six sources sont identifiées : Excel, CSV, SQL, PDF, dossier et Web.');
@@ -379,7 +376,7 @@ const def = {
     /* 8 — Prêt à devenir Data Analyst ? */
     { async run(x) {
       await x.say('victoria', 'Avant de te confier les données de la billetterie, explique-moi comment tu comptes transformer nos fichiers en informations utiles.');
-      const B = K.ordering({ key: () => want,
+      const B = K.ordering({ attr: 'train', key: () => want,
         title: 'Le processus d’analyse', btn: 'Valider le processus',
         items: [['report', 'Créer les rapports'], ['clean', 'Nettoyer les données'], ['publish', 'Publier et partager'], ['connect', 'Se connecter aux sources'], ['calc', 'Calculer les indicateurs'], ['model', 'Organiser le modèle']]
       });
