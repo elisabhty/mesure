@@ -553,6 +553,12 @@ function dart(b) {
   setTimeout(() => { d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }); setTimeout(() => d.remove(), 160); }, 560);
 }
 
+/* Ballon qui éclate, clochette qui sonne : la marque de la réponse touchée s'anime (rien en mouvement réduit) */
+function ring(b) {
+  if (reduced || window.PBQ_FAST) return;
+  b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+}
+
 /* Cibles */
 let targets = [];
 function target(...els) { untarget(); targets = els.flat().filter(Boolean); targets.forEach(e => e.classList.add('is-target')); }
@@ -792,14 +798,16 @@ function makeCtx(m, t, exIndex, pbi) {
     ask(q, options) {
       scr('question', { q: fr(q || ''), options: options.map(o => ({ t: fr(o.t), ok: !!o.ok, msg: o.msg ? fr(o.msg) : undefined })) });
       return new Promise((resolve, reject) => {
-        const el = h(`<div class="tir">${window.J ? window.J.tag('eclair') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="choices"></div></div>`);
-        options.forEach(o => {
-          const b = h(`<button class="choice">${esc(fr(o.t))}</button>`);
+        /* Question éclair : trois habillages qui alternent d'une question à la suivante (fléchettes, ballons, clochette), même geste */
+        const sk = ['dart', 'ballon', 'cloche'][((ctx._askN = (ctx._askN || 0) + 1) - 1) % 3];
+        const el = h(`<div class="tir sk-${sk}">${window.J ? window.J.tag('eclair') : '<span class="lbl">À toi de répondre</span>'}${q ? `<p class="q">${esc(fr(q))}</p>` : ''}<div class="choices"></div></div>`);
+        options.forEach((o, k) => {
+          const b = h(`<button class="choice" style="--k:${k % 4}">${esc(fr(o.t))}</button>`);
           b.addEventListener('click', () => {
             if (t !== run || el.dataset.done) return;
             /* Stand de tir : la fléchette part vers la cible de la réponse choisie */
             const J = window.J && window.J.fx; if (J) J.buzz(o.ok ? 'ok' : 'no');
-            dart(b);
+            if (sk === 'dart') dart(b); else ring(b);
             /* Bonne réponse : la cible tombe, la carte passe au vert, puis la question se referme */
             if (o.ok) { el.dataset.done = '1'; b.classList.add('yes'); announce('Bonne réponse.'); if (J) setTimeout(() => J.win($('.dart', b) || b), reduced ? 0 : 170); $$('.choice', el).forEach(c => { if (c !== b) c.classList.add('fade'); }); setTimeout(() => { if (t !== run) return; closeAnswer(); resolve(o); }, window.PBQ_FAST ? 30 : 760); return; }
             ctx.oops(o.err || '', o.msg); b.classList.add('no'); b.setAttribute('aria-label', fr(o.t) + ' : réponse fausse'); shake(b);
