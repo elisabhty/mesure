@@ -668,7 +668,22 @@ function order(spec) {
     loco.style.top = y + 'px';
   };
   const sizeRail = () => { const r = $('.tr-rail', line), a = $('.tr-dep', line), b = $('.tr-arr', line); r.style.top = (a.offsetTop + a.offsetHeight / 2) + 'px'; r.style.height = Math.max(0, b.offsetTop + b.offsetHeight / 2 - a.offsetTop - a.offsetHeight / 2) + 'px'; };
-  const refresh = () => { slot.hidden = !tray.length; sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0); };
+  /* Tout le trajet tient dans le cadre, sans défiler : si la place manque, les gares se resserrent (tight),
+     puis l'intro et l'aide s'effacent (tighter) — la consigne du bas dit déjà quoi faire. On repart large quand la place revient. */
+  let lvl = 0, room = 0, hostObs = null;
+  const fitTrain = () => {
+    const sc = root.classList.contains('board') ? root : root.closest('.lesson-card'), host = sc && sc.parentElement;
+    if (!sc || !host || !sc.clientHeight) return;
+    if (!hostObs && window.ResizeObserver) { hostObs = new ResizeObserver(() => requestAnimationFrame(fitTrain)); hostObs.observe(host); }
+    const avail = host.clientHeight;
+    if (avail > room + 2) lvl = 0;
+    room = avail;
+    const set = () => { root.classList.toggle('tight', lvl >= 1); root.classList.toggle('tighter', lvl >= 2); };
+    set();
+    while (lvl < 2 && sc.scrollHeight > sc.clientHeight + 1) { lvl++; set(); }
+    sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0);
+  };
+  const refresh = () => { slot.hidden = !tray.length; fitTrain(); sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0); };
   if (window.ResizeObserver) new ResizeObserver(() => { sizeRail(); placeLoco(root.classList.contains('arrive') ? $('.tr-arr', line) : null, 0); }).observe(line);
   /* Plateau qui défile : la prochaine gare (ou l'arrivée) reste en vue */
   const reveal = el => {

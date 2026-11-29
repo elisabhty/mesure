@@ -393,6 +393,9 @@ async function playCine(steps, t, opts = {}) {
       if (s.wait) await sleep(s.wait, t);
       const el = cineItem(s);
       if (el) {
+        /* Une seule bulle à la fois : la précédente s'efface, puis la suivante arrive */
+        const prev = $$('.c-item:not(.out)', cineStack);
+        if (prev.length) { prev.forEach(e => e.classList.add('out')); await sleep(260, t, true); prev.forEach(e => e.remove()); if (skipped) return; }
         cineStack.appendChild(el);
         trimStack();
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));

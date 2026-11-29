@@ -1575,6 +1575,20 @@ html, body{overscroll-behavior:none}
 .tr-tk.no{background:#FFF1F0; box-shadow:inset 0 0 0 1.5px var(--alerte)}
 .tr-gare.new .tr-sign{box-shadow:0 0 0 1.5px var(--or), 0 6px 16px rgba(242,200,17,.25)}
 .j-train.arrive .j-help, .j-train.j-locked .j-help{visibility:hidden}
+/* L'aide respire sous les billets ; place comptée (tight, tighter : voir fitTrain dans jeux.js) */
+.j-train > .j-help{margin:14px 0 2px}
+.j-train.tight h3{font-size:15.5px; margin-bottom:2px}
+.j-train.tight > p:not(.j-help){margin-bottom:8px}
+.j-train.tight .tr-line{margin-bottom:8px}
+.j-train.tight .tr-st{min-height:26px}
+.j-train.tight .tr-slot{margin-bottom:4px}
+.j-train.tight .tr-slot > span, .j-train.tight .tr-sign{min-height:40px}
+.j-train.tight .tr-sign{padding-top:6px; padding-bottom:6px}
+.j-train.tight .tr-tk{min-height:42px}
+.j-train.tight .tr-tk .tr-t{padding-top:9px; padding-bottom:9px}
+.j-train.tight .tr-tix, .j-train.tight .tr-placed{gap:5px}
+.j-train.tight > .j-help{margin-top:10px}
+.j-train.tighter > p:not(.j-help), .j-train.tighter > .j-help{display:none}
 @media (prefers-reduced-motion: reduce){
   .fw-wheel, .fw-cab, .tr-loco{transition:none !important}
   .fw-cab.no .fw-box, .tr-loco.brake, .fete .rc-gate .j-zt::before, .j-prog i.pop{animation:none !important}
