@@ -86,13 +86,44 @@ const def = {
     await x.ok('Le niveau de détail change, mais le total reste le même : ce sont les mêmes données.');
     $('[data-sec="2"]', card).style.display = ''; card.firstElementChild.scrollTo({ top: 9999, behavior: 'smooth' });
     await x.pixel('Trier change l’ordre d’affichage. Filtrer change les données prises en compte. Deux opérations différentes.');
-    await K.jeu(x, { app: 'jeu106', title: 'Trier ou filtrer ?', btn: 'Vérifier', todo: 'Envoie chaque demande vers Trier ou vers Filtrer.',
-      options: [['tri', 'Trier'], ['flt', 'Filtrer']],
-      rows: [['a', 'Afficher les ventes du montant le plus élevé au plus bas', 'tri', 'L’ordre change, mais toutes les ventes restent : c’est un tri.'], ['b', 'Ne garder que les ventes du guichet', 'flt', 'Les autres ventes ne comptent plus : c’est un filtre.'], ['c', 'Classer les canaux par ordre alphabétique', 'tri', 'Les canaux changent de place, aucun ne disparaît : c’est un tri.'], ['d', 'Exclure les ventes passées sur Internet', 'flt', 'Des ventes sortent du calcul : c’est un filtre.']] });
-    await x.ok('Trier réorganise, filtrer retire du calcul.');
-    x.app('lecon');
     await x.say('gabriel', 'Si le montant moyen est de 60 € au guichet et de 72 € sur Internet, puis-je faire la moyenne des deux ?');
     await x.pixel('Pas forcément ! Si les canaux n’ont pas le même nombre de ventes, la moyenne globale doit être recalculée sur toutes les lignes.');
+    /* Pêche aux canards (js/attr/canards.js) : les 20 canards sont les ventes de tBilletterie ; après chaque pêche, ils se regroupent
+       en radeaux selon les champs du tableau (un radeau = une ligne). Une explication par canne fausse ; `why` par carte pour le rejeu. */
+    await x.pixel('À toi : combien de lignes aura chaque tableau ? Dans le bassin, les 20 ventes de tBilletterie.');
+    const R106 = [
+      ['a', 'ID_Vente et Montant_TTC', '20', ['4', '20', '1'], { par: ['ID_Vente'] }, [
+        ['4', 'ID_Vente est différent sur chaque ligne : chaque vente reste visible, 20 lignes.'],
+        ['1', 'Avec ID_Vente, rien ne se regroupe : une ligne par vente.']]],
+      ['b', 'Type_Billet et Somme de Quantite', '4', ['20', '40', '4'], { par: ['Type_Billet'] }, [
+        ['20', 'Sans ID_Vente, Power BI regroupe les ventes par catégorie : Adulte, Enfant, Senior, Étudiant.'],
+        ['40', '40, c’est la somme des billets. Les lignes, ce sont les catégories : Adulte, Enfant, Senior, Étudiant.']]],
+      ['c', 'Canal et Somme de Montant_TTC', '3', ['20', '3', '4'], { par: ['Canal'] }, [
+        ['20', 'Un regroupement par canal : Web, Guichet, Partenaire. Trois lignes.'],
+        ['4', 'Quatre, ce sont les types de billets. Ici, on regroupe par canal : Web, Guichet, Partenaire.']]],
+      ['d', 'Type_Billet, Canal et Somme de Quantite', '8', ['12', '8', '20'], { par: ['Type_Billet', 'Canal'] }, [
+        ['12', 'Power BI n’affiche que les couples qui existent : chaque catégorie n’est vendue que par deux canaux.'],
+        ['20', 'Sans ID_Vente, les ventes se regroupent par couple catégorie et canal : 8 couples existent.']]],
+      ['e', 'Quantite seule, en Ne pas résumer', '4', ['40', '4', '20'], { par: ['Quantite'] }, [
+        ['20', 'Ne pas résumer fusionne les valeurs identiques : sans identifiant, les 20 ventes deviennent 4 lignes.'],
+        ['40', '40, c’est la somme. Ne pas résumer garde chaque valeur une fois : 1, 2, 3 et 4.']]],
+      ['f', 'Canal et Moyenne de Montant_TTC', '65.5', ['64.09', '65.5', '1310'], { par: ['Canal'], total: { col: 'Montant_TTC' } }, [
+        ['64.09', 'Le total recalcule la moyenne sur les 20 ventes ; il ne fait pas la moyenne des trois lignes.'],
+        ['1310', '1 310 €, c’est la somme. La ligne Total d’une moyenne reste une moyenne, sur les 20 ventes.']], 'Que vaut la ligne Total ?']
+    ];
+    const peche = window.J.make('canards', { title: 'Combien de lignes aura le tableau ?', ev: 'jeu',
+      options: [['20', '20 lignes'], ['4', '4 lignes'], ['1', '1 ligne'], ['40', '40 lignes'], ['3', '3 lignes'], ['12', '12 lignes'], ['8', '8 lignes'], ['65.5', 'Total : 65,50 €'], ['64.09', 'Total : 64,09 €'], ['1310', 'Total : 1 310 €']],
+      rows: R106.map(r => ({ id: r[0], t: r[1], ...(r[6] ? { sub: r[6] } : {}) })), key: Object.fromEntries(R106.map(r => [r[0], r[2]])),
+      why: Object.fromEntries(R106.map(r => [r[0], r[5][0][1]])),
+      scene: { peche: Object.fromEntries(R106.map(r => [r[0], r[4]])), choices: Object.fromEntries(R106.map(r => [r[0], r[3]])) },
+      rappel: [['Granularité', 'le niveau de détail : une ligne par valeur différente des champs posés.'], ['ID_Vente', 'différent sur chaque vente : rien ne se regroupe.'], ['Ligne Total', 'recalculée sur toutes les ventes.']] });
+    x.app('jeu106', peche.el); x.todo('Pêche le bon nombre de lignes.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = R106.find(r => values[r[0]] !== r[2]);
+      if (!bad) { peche.lock(); return true; }
+      return x.oops('', (bad[5].find(w => w[0] === values[bad[0]]) || bad[5][0])[1]);
+    } });
+    await x.ok('Le nombre de lignes dépend des champs posés : c’est la granularité du tableau.');
     K.ready(x, 'page_001');
     await x.pixel('J’ai resserré les quatre cartes en haut de Vue générale, pour faire de la place aux futurs tableaux.');
   },

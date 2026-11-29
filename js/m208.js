@@ -47,28 +47,46 @@ const def = {
   leconTitre: 'Ajouter n’est pas fusionner',
   async lecon(x) {
     const card = K.lesson('Leçon', 'Empiler ou rapprocher', `
-      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Ajouter des requêtes</b><small>Janvier puis février forment une table plus longue : 8 lignes + 8 lignes = 16 lignes</small></div><div class="flow-box"><b>Fusionner des requêtes</b><small>Deux tables rapprochées par une clé, pour ramener des informations complémentaires</small></div></div>
-      <div data-sec="2" style="display:none; margin-top:14px"></div>`);
+      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Ajouter des requêtes</b><small>Janvier puis février forment une table plus longue : 8 lignes + 8 lignes = 16 lignes</small></div><div class="flow-box"><b>Fusionner des requêtes</b><small>Deux tables rapprochées par une clé, pour ramener des informations complémentaires</small></div></div>`);
     x.app('lecon', card);
-    const sc = card.firstElementChild;
     await x.pixel('Aujourd’hui, on empile les interventions mois par mois. On ne cherche pas de correspondance entre deux tables.');
     await x.say('gabriel', 'Les colonnes doivent donc décrire les mêmes informations.');
-    await x.pixel('Oui. Et les noms doivent être harmonisés avant l’ajout. À toi : que produit chaque situation ?');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Après l’ajout de janvier et février…', btn: 'Vérifier', options: [['ok', 'Aligné'], ['split', 'Deux colonnes'], ['null', 'Complété par null']],
-      rows: [['a', 'Février a les mêmes colonnes, dans un autre ordre', 'Mêmes noms'], ['b', 'Février nomme son coût CoutHT', 'Janvier : Cout_HT'], ['c', 'Février a une colonne Note_Export en plus', 'Janvier n’en a pas']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
-    const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
-    requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
-    const SOL = { a: 'ok', b: 'split', c: 'null' };
-    x.todo('Choisis le résultat de chaque situation.');
-    await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
-      if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis un résultat pour les trois situations.');
-      const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
+    await x.pixel('Oui. Et les noms doivent être harmonisés avant l’ajout. À toi : prédis ce que donne chaque ajout.');
+    /* Tour de chute : un pronostic, puis le mois tombe sur janvier et l'ajout se fait sous nos yeux */
+    const P3 = ['ok', 'split', 'null'];
+    const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const ROWS = [
+      ['a', 'Octobre : mêmes noms, autre ordre', 'ok', 'L’ajout range par nom, pas par position : rien à faire.', 'Janvier sert de modèle'],
+      ['b', 'Septembre appelle son coût CoutHT', 'split', 'Deux noms, deux colonnes à moitié vides : on renomme avant d’ajouter.', 'Janvier : Cout_HT'],
+      ['c', 'Novembre a une colonne en plus', 'null', 'La colonne est créée ; les autres mois la reçoivent vide (null).', 'Note_Export'],
+      ['d', 'Un mois écrit cout_HT', 'split', 'Les noms respectent les majuscules : ce n’est pas le même nom.', 'Avec un c minuscule'],
+      ['e', 'Janvier ajouté deux fois', 'n96', 'Le total de lignes est bon : seul le regroupement par mois montre 16 lignes en janvier, 0 en février.', 'Février oublié'],
+      ['f', 'Un mois sans colonne Cout_TTC', 'null', 'Pas d’erreur : l’ajout remplit de null. D’où le contrôle de la mission 210.', 'Les autres mois l’ont']];
+    /* Explication propre au mauvais pronostic, quand il y en a une (sinon celle de la carte) */
+    const W = { e: { err: 'Aucune erreur : Ajouter empile les douze fichiers, même deux fois le même.' }, f: { ok: 'Il manque une colonne d’un côté : l’ajout la crée et la remplit de null.' } };
+    const B = window.J.make('chute', { title: 'Que donne l’ajout ?', ev: 'jeu',
+      options: [['ok', 'Aligné'], ['split', 'Deux colonnes'], ['null', 'Complété par null'], ['n88', '88 lignes'], ['n96', '96 lignes'], ['err', 'Une erreur']],
+      rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[4] })), key: Object.fromEntries(ROWS.map(r => [r[0], r[2]])), why: Object.fromEntries(ROWS.map(r => [r[0], r[3]])),
+      scene: {
+        base: { name: 'Janvier', cols: ['ID_Intervention', 'Attraction', 'Cout_HT'], row: ['A202501-001', 'Dragon', '115.00'] },
+        drop: {
+          a: { name: 'Octobre', cols: ['ID_Intervention', 'Cout_TTC', 'Cout_HT'], row: ['A202510-001', '246.00', '205.00'], base: { name: 'Janvier', cols: ['ID_Intervention', 'Cout_HT', 'Cout_TTC'], row: ['A202501-001', '115.00', '138.00'] } },
+          b: { name: 'Septembre', cols: ['ID_Intervention', 'Attraction', 'CoutHT'], row: ['A202509-001', 'Dragon', '195.00'] },
+          c: { name: 'Novembre', cols: ['ID_Intervention', 'Cout_HT', 'Note_Export'], row: ['A202511-001', '215.00', 'Export ancien logiciel, champ complémentaire'], base: { name: 'Janvier', cols: ['ID_Intervention', 'Cout_HT'], row: ['A202501-001', '115.00'] } },
+          d: { name: 'Un mois', cols: ['ID_Intervention', 'Attraction', 'cout_HT'], row: ['A202504-001', 'Dragon', '145.00'] },
+          f: { name: 'Un mois', cols: ['ID_Intervention', 'Cout_HT'], row: ['A202504-001', '145.00'], base: { name: 'Janvier', cols: ['ID_Intervention', 'Cout_HT', 'Cout_TTC'], row: ['A202501-001', '115.00', '138.00'] } } },
+        files: { e: { name: 'Fichiers ajoutés', target: 'Requête annuelle', per: 8, list: ['Janvier'].concat(MOIS.filter(m => m !== 'Février')), months: MOIS, short: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] } },
+        choices: { a: P3, b: P3, c: P3, d: P3, e: ['n88', 'n96', 'err'], f: ['ok', 'null', 'err'] } },
+      rappel: [['Ajouter des requêtes :', 'empile les lignes et range les colonnes par leur nom.'], ['Nom différent :', 'une colonne de plus, à moitié vide.'], ['Colonne absente :', 'remplie de null, sans message.']] });
+    x.app('jeu208', B.el); x.todo('Prédis le résultat, puis regarde le mois tomber.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = ROWS.filter(r => values[r[0]] !== r[2]);
+      B.mark(bad.map(r => r[0]));
       if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('a')) return x.oops('', 'L’ajout aligne les colonnes par leur nom : l’ordre ne crée aucun décalage.');
-      if (bad.includes('b')) return x.oops('', 'Deux noms différents donnent deux colonnes, à moitié vides chacune.');
-      return x.oops('', 'Une colonne présente d’un seul côté est conservée, avec null pour les lignes de l’autre table.');
+      const r = bad[0];
+      return x.oops('', (W[r[0]] || {})[values[r[0]]] || r[3]);
     } });
-    await x.ok('Aligné par nom, séparé si les noms diffèrent, complété par null si une colonne manque. D’où l’harmonisation avant l’ajout.');
+    await x.ok('L’ajout range par nom. Un nom différent fait une colonne de plus, sans prévenir.');
   },
   exs: [
     /* 1 — Recenser les douze sources */

@@ -101,6 +101,20 @@ const def = {
       ${[['Maintenance de mai 2026', LIB, '1 099'], ['Archives 2025', ANN, '96'], ['Rapprochement', N.e, '8']].map(r => `<tr><td>${esc(fr(r[0]))}</td><td><small>${esc(r[1])}</small></td><td class="r">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
       <p class="lc-note">${esc(fr('Aucun nouveau justificatif n’arrive pendant la finale : les montants, dates et identités incertains le restent.'))}</p>`);
     x.app('dossier', dossier);
+    /* Grand Huit final : ce que le dossier permet d'affirmer, ou non (échauffement, toujours jugé tout de suite) */
+    await x.pixel('Échauffement avant les défis : six phrases, six wagons. Avec ce dossier, peux-tu les affirmer ?');
+    await K.jeu(x, { attr: 'grandhuit', app: 'jeu210', title: 'Peux-tu l’affirmer ?', todo: 'Envoie chaque wagon sur la bonne voie.',
+      options: [['non', 'Je ne peux pas l’affirmer'], ['oui', 'Je peux l’affirmer']],
+      rappel: [['Mai 2026 :', `${LIB}, 1 099 lignes.`], ['Archives 2025 :', `${ANN}, 96 lignes.`], ['Rapprochement :', `${N.e}, 8 lignes.`], 'Trois jeux de données qu’on n’additionne jamais.'],
+      rows: [
+        ['a', 'Le registre de mai garde 1 099 interventions.', 'oui', `C’est prouvé : ${LIB} compte 1 099 lignes.`],
+        ['b', '1 099 + 96 + 8 = 1 203 interventions au total.', 'non', 'Mai 2026, archives 2025, atelier : trois jeux de données qu’on n’additionne jamais.'],
+        ['c', 'Les archives 2025 comptent 96 lignes.', 'oui', `C’est prouvé : ${ANN} compte 96 lignes, provenance conservée.`],
+        ['d', 'Le coût de M0025 est de 0 €.', 'non', 'Le coût de M0025 est inconnu : laissé vide et signalé, jamais 0 €.'],
+        ['e', 'Le rapprochement de la mission 209 porte sur 8 interventions.', 'oui', `C’est prouvé : ${N.e} garde les 8 interventions.`],
+        ['f', 'M0500 est terminée, puisque sa date est passée.', 'non', 'Une date passée ne prouve pas l’exécution : M0500 reste Planifiée.']] });
+    await x.ok('Tout ce que tu affirmes, tu peux le prouver. Le reste attend une pièce.');
+    x.app('dossier');
     await x.pixel('Je reste disponible si tu as besoin d’un indice. Mais je ne prendrai aucune décision à ta place.');
     await x.pixel(e.mode === 'test' ? 'Mode test technique : le chrono démarre au premier défi. Si tu dépasses 60 minutes, rien ne se bloque.' : 'Mode apprentissage : prends le temps qu’il faut. Seule compte la maîtrise.');
   },

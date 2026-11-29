@@ -43,8 +43,20 @@ const def = {
     x.todo('Touche chacune des cinq cellules.');
     await x.wait({ 'lab.v': i => { draw(i); seen.add(i); if (seen.size === 5) return true; } });
     await x.say('oscar', 'Donc nous devons regarder ce que contient réellement la cellule, pas seulement son apparence.');
-    await K2.ask(x, 'Un coût vaut 0 dans le fichier. C’est…', [{ t: 'Une valeur connue, à justifier', ok: true }, { t: 'Une information manquante', msg: 'Zéro est une valeur renseignée : elle peut être juste ou fausse, mais elle n’est pas absente.' }]);
-    await x.ok('Une valeur connue, donc. On repart des 1 100 interventions préparées en mission 202.');
+    await x.pixel('Qualité de colonne compte chaque cellule Valide, Erreur ou Vide. Où vont les nôtres ? Éclaire-les d’abord.');
+    /* Train fantôme : la lampe montre le vrai contenu, puis la porte de Qualité de colonne (Vide / Valide) */
+    await K.jeu(x, { attr: 'fantome', app: 'jeu203', title: 'Que cache la cellule ?', todo: 'Éclaire chaque cellule, puis choisis sa porte.',
+      options: [['vide', 'Vide'], ['valide', 'Valide']],
+      rows: [
+        ['a', 'M0012 · Technicien', 'vide', 'null, c’est l’absence de valeur : compté Vide. On le garde et on cherche pourquoi.'],
+        ['c', 'M0400 · Technicien', 'valide', 'Trois espaces, c’est du texte : compté Valide. C’est pour ça que M0400 passait inaperçu.'],
+        ['b', 'Un texte vide', 'vide', 'Un texte vide est compté Vide, comme null. Notre règle le change en null.', 'Saisi, mais sans aucun caractère'],
+        ['d', 'M0450 · Coût HT', 'valide', 'N/A est écrit par quelqu’un : compté Valide. On le signale, on ne met pas 0.'],
+        ['e', 'M0600 · Durée (heures)', 'valide', 'Zéro est une valeur renseignée : comptée Valide. Peut-être fausse, mais pas absente.'],
+        ['f', 'M1050 · Coût HT', 'valide', 'C’est du texte : compté Valide. Le montant existe peut-être, il attend une pièce.']],
+      scene: { reveal: { a: null, b: '', c: '   ', d: 'N/A', e: 0, f: 'à confirmer' } },
+      rappel: ['Qualité de colonne compte chaque cellule : Valide, Erreur ou Vide.', ['null :', 'aucune valeur.'], ['"" :', 'un texte de longueur nulle.'], ['"···", "N/A", 0 :', 'des espaces, un texte écrit, un nombre connu.']] });
+    await x.ok('Seuls null et le texte vide comptent Vide. Trois espaces, N/A, 0 : c’est rempli.');
   },
   exs: [
     /* 1 — Ouvrir un atelier de traitement */

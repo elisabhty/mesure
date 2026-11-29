@@ -130,10 +130,40 @@ const def = {
     await x.wait({ 'lab.a': k => { setA(k); if (tried.size >= 3 && tried.has('sum') && tried.has('count')) return true; } });
     x.untarget();
     await x.ok('Somme donne 9 billets, Nombre donne 5 ventes : deux réponses à deux questions différentes.');
-    await K.jeu(x, { app: 'jeu105', title: 'Somme ou Nombre ?', btn: 'Vérifier', todo: 'Envoie chaque question vers Somme ou vers Nombre.',
-      options: [['sum', 'Somme'], ['cnt', 'Nombre']],
-      rows: [['a', 'Combien de billets ont été vendus ?', 'sum', 'Une vente peut contenir plusieurs billets : additionne les quantités.'], ['b', 'Combien de ventes ont eu lieu ?', 'cnt', 'Tu as additionné des billets. Une vente, on la compte : Nombre.'], ['c', 'Combien de quantités sont renseignées ?', 'cnt', 'Nombre compte les valeurs renseignées : une par vente, ici 5.'], ['d', 'Combien de bracelets d’entrée préparer, un par billet ?', 'sum', 'Un bracelet par billet : il faut additionner les quantités.']] });
-    await x.ok('Des billets à additionner : Somme. Des ventes à compter : Nombre.');
+    /* Grande roue réparée (js/attr/roue.js) : 20 nacelles = les 20 ventes de tBilletterie ; on touche « colonne + agrégation », la roue calcule.
+       Une explication par calcul faux (la roue vient d'afficher son résultat) ; `why` par carte sert au rejeu depuis le parc. */
+    await x.pixel('Place à toute la table tBilletterie : 20 ventes sur la grande roue. Touche un calcul, elle compte pour toi.');
+    const R105 = [
+      ['a', 'Combien de billets ont été vendus ?', 'sum:Quantite', ['count:ID_Vente', 'sum:Quantite', 'count:Quantite'], {
+        'count:Quantite': 'Nombre compte les valeurs renseignées : 20, une par vente. Les billets, il faut les additionner.',
+        'count:ID_Vente': 'Tu as compté les ventes : 20. Une vente peut contenir plusieurs billets : additionne Quantite.' }],
+      ['b', 'Combien de ventes ont eu lieu ?', 'count:ID_Vente', ['sum:Quantite', 'countd:Type_Billet', 'count:ID_Vente'], {
+        'sum:Quantite': 'Tu as additionné des billets : 40. Une vente, c’est une nacelle : on la compte.',
+        'countd:Type_Billet': 'Nombre (distinct) garde les valeurs différentes : 4 types de billets, pas 20 ventes.' }],
+      ['c', 'Combien de types de billets différents ?', 'countd:Type_Billet', ['countd:Type_Billet', 'count:Type_Billet', 'count:ID_Vente'], {
+        'count:Type_Billet': 'Nombre donne 20, une valeur par vente. Nombre (distinct) ne garde que les valeurs différentes.',
+        'count:ID_Vente': 'Tu as compté les ventes. Les types de billets, ce sont les couleurs : compte-les sans doublon.' }],
+      ['d', 'Combien rapporte une vente, en moyenne ?', 'avg:Montant_TTC', ['avg:Prix_Unitaire', 'sum:Montant_TTC', 'avg:Montant_TTC'], {
+        'avg:Prix_Unitaire': 'C’est le prix moyen affiché d’un billet, pas ce que rapporte une vente.',
+        'sum:Montant_TTC': '1 310 €, c’est ce que rapportent les 20 ventes ensemble. Pour une seule vente, fais la moyenne.' }],
+      ['e', 'Quel est le montant de la plus grosse vente ?', 'max:Montant_TTC', ['max:Quantite', 'max:Montant_TTC', 'avg:Montant_TTC'], {
+        'max:Quantite': 'La vente qui a le plus de billets n’est pas forcément la plus chère : regarde Montant_TTC.',
+        'avg:Montant_TTC': 'La moyenne donne une vente typique. La plus grosse, c’est la plus grande valeur : Maximum.' }]
+    ];
+    const roue = window.J.make('roue', { title: 'Quel calcul répond à la question ?', ev: 'jeu',
+      options: [['sum:Quantite', 'Somme de Quantite'], ['count:Quantite', 'Nombre de Quantite'], ['count:ID_Vente', 'Nombre de ID_Vente'], ['countd:Type_Billet', 'Nombre (distinct) de Type_Billet'], ['count:Type_Billet', 'Nombre de Type_Billet'],
+        ['avg:Montant_TTC', 'Moyenne de Montant_TTC'], ['avg:Prix_Unitaire', 'Moyenne de Prix_Unitaire'], ['sum:Montant_TTC', 'Somme de Montant_TTC'], ['max:Montant_TTC', 'Maximum de Montant_TTC'], ['max:Quantite', 'Maximum de Quantite']],
+      rows: R105.map(r => ({ id: r[0], t: r[1] })), key: Object.fromEntries(R105.map(r => [r[0], r[2]])),
+      why: Object.fromEntries(R105.map(r => [r[0], Object.values(r[4])[0]])),
+      scene: { choices: Object.fromEntries(R105.map(r => [r[0], r[3]])) },
+      rappel: [['Nombre', 'compte les valeurs renseignées.'], ['Nombre (distinct)', 'compte les valeurs différentes.'], ['Moyenne', 'la somme divisée par le nombre de valeurs.'], ['Maximum', 'la plus grande valeur.']] });
+    x.app('jeu105', roue.el); x.todo('Fais tourner la roue avec le bon calcul.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = R105.find(r => values[r[0]] !== r[2]);
+      if (!bad) { roue.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || Object.values(bad[4])[0]);
+    } });
+    await x.ok('Le calcul dépend de la question : des billets s’additionnent, des ventes se comptent.');
     x.app('lecon');
     await x.pixel('Power BI propose aussi Ne pas résumer : la colonne sert de catégorie, sans calcul. Deux valeurs identiques ne font qu’une ligne.');
     await x.pixel('Les options disponibles dépendent du type : on ne peut pas additionner du texte, mais on peut le compter.');

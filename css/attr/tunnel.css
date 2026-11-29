@@ -1,1 +1,84 @@
-/* Tunnel de l’amour (mission 209) : styles préfixés .attr-tunnel uniquement. Voir js/attr/README.md. */
+/* Tunnel de l'amour (mission 209) : styles préfixés .attr-tunnel uniquement. Voir js/attr/README.md.
+   Sobre : un ciel rose du soir, l'entrée du tunnel en haut, quatre barques sur l'eau, deux ou trois cœurs.
+   Position ≠ état : barques placées par la grille ; survol, erreur, « partie », clignotement = états de la coque et des pastilles. */
+.attr-tunnel-lac{position:relative; height:100%; display:flex; flex-direction:column; gap:6px; padding:0 0 8px; border-radius:22px; overflow:hidden;
+  background:linear-gradient(180deg, #FCEFF3 0%, #F3F0FF 34%, #E2EEFF 62%, #CFE3FB 100%); box-shadow:inset 0 0 0 1px rgba(142,53,87,.1)}
+.attr-tunnel-entree{position:relative; flex:none; height:68px; display:flex; justify-content:center; align-items:flex-end}
+.attr-tunnel-voute{position:relative; width:116px; height:50px; border-radius:58px 58px 0 0; background:linear-gradient(180deg, #A2456A, #6B2443); box-shadow:inset 0 0 0 3px #F7C5D3}
+.attr-tunnel-noir{position:absolute; left:16px; right:16px; bottom:0; height:34px; border-radius:42px 42px 0 0; background:radial-gradient(80% 90% at 50% 100%, #1E1230, #3A1B3C)}
+.attr-tunnel-coeurs{position:absolute; left:50%; top:-14px; display:flex; gap:5px; translate:-50% 0; color:#F06A8C; opacity:.9}
+.attr-tunnel-coeurs svg{width:12px; height:11px}
+.attr-tunnel-coeurs svg:nth-child(2){width:15px; height:14px; margin-top:-4px}
+.attr-tunnel-eau{position:absolute; left:0; right:0; bottom:-4px; height:8px; background:radial-gradient(10px 5px at 10px 0, transparent 9px, rgba(76,155,232,.35) 10px) 0 0 / 20px 8px repeat-x}
+.attr-tunnel-legende{flex:none; display:flex; justify-content:center; flex-wrap:wrap; gap:4px 12px; margin:0; padding:0 8px; font-size:11.5px; line-height:1.3; color:var(--encre-2)}
+.attr-tunnel-legende span{display:inline-flex; align-items:center; gap:4px}
+.attr-tunnel-legende em{font-style:normal; font-weight:600}
+.attr-tunnel-legende b, .attr-tunnel-g b{display:inline-block; width:9px; height:9px; border-radius:50%; background:#F2B705; box-shadow:inset 0 0 0 1px rgba(118,90,0,.35)}
+.attr-tunnel-legende s, .attr-tunnel-g s{display:inline-block; width:9px; height:9px; border-radius:50%; background:#4C9BE8; box-shadow:inset 0 0 0 1px rgba(20,60,120,.3); text-decoration:none}
+/* Les barques : un <button> par jointure */
+.attr-tunnel-quai{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); gap:8px; padding:0 8px}
+.attr-tunnel-quai[hidden], .attr-tunnel-compte[hidden]{display:none}
+.attr-tunnel-barque{display:flex; min-width:44px; min-height:44px; padding:0; border-radius:18px; color:var(--encre); -webkit-tap-highlight-color:transparent}
+.attr-tunnel-barque:focus-visible, .attr-tunnel-nb:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-tunnel-coque{position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; padding:6px 8px 11px;
+  border-radius:16px 16px 44px 44px / 16px 16px 24px 24px; background:linear-gradient(180deg, #FFFFFF, #FFE9F0);
+  box-shadow:inset 0 0 0 1.5px #F2A7BD, 0 4px 0 #E58AA6, 0 8px 14px rgba(120,40,70,.14); transition:box-shadow .2s, background-color .2s, opacity .3s}
+.attr-tunnel-coque .attr-lab{font-size:14px; font-weight:700; line-height:1.2; text-align:center}
+.attr-tunnel-places{display:flex; flex-wrap:wrap; justify-content:center; gap:4px; max-width:100%}
+.attr-tunnel-g{display:inline-flex; align-items:center; gap:1px; padding:2px 3px; border-radius:99px; background:rgba(20,27,60,.06)}
+.attr-tunnel-g.is-trio{background:rgba(242,183,5,.18); box-shadow:inset 0 0 0 1px rgba(180,138,0,.45)}
+.attr-tunnel-g.is-blink{box-shadow:0 0 0 2px var(--alerte); animation:attr-tunnel-blink .32s 3 ease-in-out}
+@keyframes attr-tunnel-blink{50%{opacity:.3}}
+.attr-tunnel-n{font-size:11.5px; line-height:1.2; color:var(--encre-3); font-weight:600}
+.attr-tunnel-qui{display:none; font-style:normal; font-size:11.5px; line-height:1.25; font-weight:650; color:#8E3557; text-align:center}
+.attr-tunnel-barque.is-parti .attr-tunnel-qui{display:block}
+.attr-tunnel-barque.is-parti .attr-tunnel-n{display:none}
+.attr-tunnel-barque.is-parti .attr-tunnel-coque{background:linear-gradient(180deg, #FFF8FA, #F7E6EC)}
+.attr-tunnel-barque.is-parti .attr-tunnel-coque::after{content:"✓"; position:absolute; right:-4px; top:-6px; width:18px; height:18px; box-shadow:0 0 0 2px #fff; border-radius:50%; display:grid; place-items:center; background:#8E3557; color:#fff; font-size:11px; font-weight:800}
+.attr-tunnel-barque.is-over .attr-tunnel-coque{box-shadow:inset 0 0 0 2.5px var(--or), 0 4px 0 #E2B93B, 0 8px 14px rgba(120,40,70,.14)}
+.attr-tunnel-barque.is-no .attr-tunnel-coque{box-shadow:inset 0 0 0 2.5px var(--alerte), 0 4px 0 #C93B40, 0 8px 14px rgba(120,40,70,.14)}
+.attr-tunnel-quai-txt{position:absolute; left:50%; bottom:-6px; translate:-50% 0; z-index:2; padding:1px 8px; border-radius:99px; background:var(--alerte); color:#fff; font-style:normal; font-size:11px; font-weight:700; line-height:16px; white-space:nowrap; opacity:0; transition:opacity .15s; pointer-events:none}
+.attr-tunnel-quai-txt.is-on{opacity:1}
+.attr-tunnel-lac.is-fete .attr-tunnel-coeurs{opacity:1}
+.attr-tunnel-lac.is-fete .attr-tunnel-voute{box-shadow:inset 0 0 0 3px #FFD9E4, 0 0 18px 4px rgba(240,106,140,.35)}
+/* Les cartes « combien ? » : la barque Externe gauche revient et se développe */
+.attr-tunnel-compte{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; padding:0 8px}
+.attr-tunnel-dev{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:8px 8px 12px; border-radius:16px 16px 44px 44px / 16px 16px 24px 24px;
+  background:linear-gradient(180deg, #FFFFFF, #FFE9F0); box-shadow:inset 0 0 0 1.5px #F2A7BD, 0 4px 0 #E58AA6, 0 8px 14px rgba(120,40,70,.14)}
+.attr-tunnel-devt{margin:0; font-size:14px; font-weight:700; text-align:center}
+.attr-tunnel-devt b{margin-left:6px; padding:1px 8px; border-radius:99px; background:#8E3557; color:#fff; font-size:13px}
+.attr-tunnel-places.is-grand{gap:6px}
+.attr-tunnel-places.is-grand .attr-tunnel-g b, .attr-tunnel-places.is-grand .attr-tunnel-g s{width:12px; height:12px}
+.attr-tunnel-lignes{display:grid; grid-template-columns:repeat(3, auto); justify-content:center; gap:3px 4px}
+.attr-tunnel-lignes.is-total{grid-template-columns:repeat(2, auto)}
+.attr-tunnel-lignes i{font-style:normal; font-size:11.5px; line-height:16px; padding:0 6px; border-radius:6px; background:rgba(20,27,60,.05); white-space:nowrap; font-variant-numeric:tabular-nums}
+.attr-tunnel-lignes i.is-dbl{background:rgba(242,183,5,.25); box-shadow:inset 0 0 0 1px rgba(180,138,0,.5); font-weight:650}
+.attr-tunnel-lignes i.is-null{color:var(--encre-3)}
+.attr-tunnel-nombres{display:flex; justify-content:center; gap:8px}
+.attr-tunnel-nb{flex:1 1 0; max-width:130px; display:flex; min-width:44px; min-height:46px; padding:0; border-radius:99px; color:var(--encre); -webkit-tap-highlight-color:transparent}
+.attr-tunnel-nb[hidden]{display:none}
+.attr-tunnel-bouee{flex:1; display:flex; align-items:center; justify-content:center; padding:6px 10px; border-radius:99px; font-size:15px; font-weight:700; background:#fff;
+  box-shadow:inset 0 0 0 4px #fff, inset 0 0 0 6px #F06A8C, 0 3px 10px rgba(120,40,70,.14); transition:box-shadow .2s, background-color .2s, opacity .2s}
+.attr-tunnel-nb.is-over .attr-tunnel-bouee{background:var(--or-3); box-shadow:inset 0 0 0 4px var(--or-3), inset 0 0 0 6px var(--or)}
+.attr-tunnel-nb.is-no .attr-tunnel-bouee{background:#FFF1F0; box-shadow:inset 0 0 0 4px #FFF1F0, inset 0 0 0 6px var(--alerte)}
+.attr-tunnel-nb.is-barre .attr-tunnel-bouee{opacity:.55; text-decoration:line-through; text-decoration-thickness:2px; text-decoration-color:var(--alerte)}
+.attr-tunnel .attr-card{background:linear-gradient(90deg, #F06A8C 0 5px, #fff 5px)}
+
+/* Versions compactes (iPhone SE, rejeu) : on réduit le décor, jamais le texte */
+@container scene (max-height: 300px){
+  .attr-tunnel-lac{gap:4px; padding-bottom:6px; border-radius:20px}
+  .attr-tunnel-entree{height:44px}
+  .attr-tunnel-voute{width:84px; height:30px}
+  .attr-tunnel-noir{left:12px; right:12px; height:20px}
+  .attr-tunnel-coeurs{top:-10px}
+  .attr-tunnel-legende{font-size:11px}
+  .attr-tunnel-quai{gap:6px; padding:0 6px}
+  .attr-tunnel-coque{gap:3px; padding:4px 6px 9px}
+  .attr-tunnel-coque .attr-lab{font-size:13.5px}
+  .attr-tunnel-places{gap:3px}
+  .attr-tunnel-g b, .attr-tunnel-g s{width:8px; height:8px}
+  .attr-tunnel-n, .attr-tunnel-qui{font-size:11px}
+  .attr-tunnel-dev{padding:6px 6px 10px; gap:4px}
+  .attr-tunnel-lignes i{font-size:11px; line-height:15px; padding:0 5px}
+  .attr-tunnel-compte{gap:6px}
+}

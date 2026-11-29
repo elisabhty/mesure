@@ -1,1 +1,116 @@
-/* Tape-taupe (mission 201) : styles préfixés .attr-taupe uniquement. Voir js/attr/README.md. */
+/* Tape-taupe (mission 201, et questions à réponses courtes) : styles préfixés .attr-taupe uniquement. Voir js/attr/README.md. */
+/* Le pré : une grille de trous (la position d'une taupe vient de la grille, jamais d'une classe d'état) */
+.attr-taupe-pre{flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(var(--c), minmax(0, 1fr)); grid-template-rows:repeat(var(--r), minmax(0, 1fr));
+  gap:6px 10px; padding:10px 10px 6px; border-radius:22px;
+  background:radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.7), rgba(255,255,255,0) 60%), linear-gradient(180deg, #EAF6DE, #D2EAC0);
+  box-shadow:inset 0 0 0 .5px rgba(40,90,30,.12)}
+.attr-taupe .attr-scene{display:flex; flex-direction:column}
+.attr-taupe-trou{position:relative; display:block; min-width:44px; min-height:44px; border-radius:16px; container:trou / size; -webkit-tap-highlight-color:transparent}
+.attr-taupe-trou:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-taupe-trou:disabled{cursor:default}
+.attr-taupe-boite{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 1px 5px}
+/* Le trou et sa motte de terre */
+.attr-taupe-sol{position:absolute; left:9%; right:9%; bottom:0; height:20px; border-radius:50%;
+  background:radial-gradient(ellipse 50% 46% at 50% 46%, #3A2A20 0 62%, #8B6A4B 66% 88%, rgba(139,106,75,0) 100%)}
+/* Au-dessus de la pancarte : la taupe (qui passe derrière elle), son « ? », et la place du tampon ou de l'étiquette */
+.attr-taupe-haut{position:relative; z-index:1; flex:1 1 0; min-height:0; margin-bottom:-16px}
+.attr-taupe-bete{position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-end; transform-origin:50% 100%; transition:opacity .2s}
+.attr-taupe-svg{display:block; height:100%; max-height:66px; width:auto; max-width:72%}
+.attr-taupe-svg .tp-corps{fill:#8A6A52}
+.attr-taupe-svg .tp-oreille{fill:#75583F}
+.attr-taupe-svg .tp-ventre{fill:#B08E72}
+.attr-taupe-svg .tp-oeil{fill:#1D1A24}
+.attr-taupe-svg .tp-reflet{fill:#fff}
+.attr-taupe-svg .tp-nez{fill:#F2A0A0}
+.attr-taupe-svg .tp-moust{stroke:#4A3A2E; stroke-width:1; stroke-linecap:round; opacity:.6}
+.attr-taupe-svg .tp-cap{opacity:0; transition:opacity .2s}
+.attr-taupe-svg .tp-cap-f{fill:#B98E55; stroke:#6B4E2A; stroke-width:1.1}
+.attr-taupe-svg .tp-cap-v{fill:none; stroke:#6B4E2A; stroke-width:2.2; stroke-linecap:round}
+.attr-taupe-svg .tp-cap-l{stroke:#8C6A3C; stroke-width:1; opacity:.8}
+.attr-taupe-q{position:absolute; bottom:min(64px, 78%); left:calc(50% + 18px); z-index:2; width:20px; height:20px; border-radius:50%; display:grid; place-items:center;
+  background:#fff; color:#1F5FAF; font-style:normal; font-size:13px; font-weight:800; box-shadow:0 1px 4px rgba(20,27,60,.2); opacity:0; transition:opacity .2s}
+/* La pancarte (le constat) : toujours lisible, jamais coupée */
+.attr-taupe-pancarte{position:relative; z-index:2; display:flex; align-items:center; justify-content:center; min-height:40px; margin:0 3px 6px; padding:8px 8px 7px;
+  border-radius:12px; background:#fff; text-align:center; transition:background-color .2s, box-shadow .2s;
+  box-shadow:0 0 0 1px #E6D5B3, 0 3px 0 #D8BE90, 0 7px 14px rgba(70,48,14,.14)}
+.attr-taupe-pancarte .attr-lab{font-size:14px; font-weight:600; line-height:1.22; color:var(--encre)}
+.attr-taupe-pattes{position:absolute; top:-5px; left:0; right:0; display:flex; justify-content:center; gap:16px; pointer-events:none; transition:opacity .2s}
+.attr-taupe-pattes i{width:13px; height:9px; border-radius:50% 50% 45% 45%; background:#75583F; box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+/* Tampon (tapée) et étiquette (partie chez Oscar) : à la place de la taupe, au-dessus de la pancarte ; icône + mot (pas seulement une couleur) */
+.attr-taupe-pose{position:absolute; left:0; right:0; bottom:24px; display:flex; justify-content:center; pointer-events:none}
+.attr-taupe-tampon, .attr-taupe-etiq{position:absolute; bottom:0; display:inline-flex; align-items:center; gap:3px; height:20px; padding:0 7px 0 5px; border-radius:7px;
+  font-size:11px; font-weight:800; letter-spacing:.02em; white-space:nowrap; opacity:0; transition:opacity .15s; pointer-events:none}
+.attr-taupe-tampon svg, .attr-taupe-etiq svg{width:12px; height:12px; flex:none}
+.attr-taupe-tampon{color:#B42318; background:#FFF4F2; box-shadow:inset 0 0 0 2px #D92D20; transform:rotate(-6deg); text-transform:uppercase}
+.attr-taupe-etiq{color:#1F5FAF; background:#EAF2FD; box-shadow:inset 0 0 0 1.5px #7FAAE3}
+/* Marque de coin (petits trous, quand la taupe ne se voit plus) : coche ou loupe */
+.attr-taupe-marque{position:absolute; z-index:3; top:-5px; right:-4px; width:16px; height:16px; border-radius:50%; display:none; place-items:center; font-style:normal}
+.attr-taupe-marque svg{display:none; width:11px; height:11px}
+/* États (sur les enfants : la taupe ne change jamais de place) */
+.attr-taupe-trou.is-hit .attr-taupe-bete, .attr-taupe-trou.is-hit .attr-taupe-pattes{opacity:0}
+.attr-taupe-trou.is-hit .attr-taupe-tampon{opacity:1}
+.attr-taupe-trou.is-hit .attr-taupe-pancarte{background:#FFFBEB; box-shadow:0 0 0 1.5px #F0B9B2, 0 3px 0 #D8BE90, 0 7px 14px rgba(70,48,14,.14)}
+.attr-taupe-trou.is-cap .tp-cap, .attr-taupe-trou.is-cap .attr-taupe-q, .attr-taupe-trou.is-gone .attr-taupe-etiq{opacity:1}
+.attr-taupe-trou.is-cap .attr-taupe-pancarte{background:#F7F9FD}
+.attr-taupe-trou.is-gone .attr-taupe-bete, .attr-taupe-trou.is-gone .attr-taupe-pattes, .attr-taupe-trou.is-gone .attr-taupe-q{opacity:0}
+.attr-taupe-trou:active:not(:disabled) .attr-taupe-pancarte{background:var(--or-3)}
+.attr-taupe-trou.is-no .attr-taupe-pancarte, .attr-taupe-trou.is-bad .attr-taupe-pancarte{box-shadow:inset 0 0 0 2px var(--alerte), 0 3px 0 #D8BE90, 0 7px 14px rgba(229,72,77,.16)}
+.attr-root.fete .attr-taupe-trou.is-hit .attr-taupe-pancarte{box-shadow:0 0 0 1.5px rgba(242,200,17,.9), 0 0 16px rgba(242,200,17,.4), 0 3px 0 #D8BE90}
+
+/* Avec la solution (et en Tri), la fin se voit dans le pré : la place de la carte du socle n'apparaît jamais (rien ne saute) */
+.attr-taupe.keyed .attr-slot, .attr-taupe.fam-tri .attr-slot{display:none}
+/* Trois colonnes (beaucoup de réponses courtes) : pancartes plus larges */
+.attr-taupe-pre.is-serre{gap:5px 6px; padding-left:6px; padding-right:6px}
+.attr-taupe-pre.is-serre .attr-taupe-pancarte{margin-left:0; margin-right:0; padding-left:3px; padding-right:3px}
+
+/* Bande du bas : compteur de tampons, porte où partent les autres (ou bouton Vérifier sans solution) */
+.attr-taupe-bas{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; margin-top:8px; padding:0 4px}
+.attr-taupe-compte{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--encre-2)}
+.attr-taupe-compte b{font-weight:700; color:#B42318; text-transform:uppercase; letter-spacing:.02em; font-size:11.5px}
+.attr-taupe-slots{display:inline-flex; align-items:center; gap:4px}
+.attr-taupe-slots i{width:14px; height:14px; border-radius:4px; box-shadow:inset 0 0 0 1.5px #E3B5AF; transition:background-color .2s, box-shadow .2s}
+.attr-taupe-slots i.on{background:#D92D20; box-shadow:none}
+.attr-taupe-slots em{font-style:normal; font-weight:700; font-variant-numeric:tabular-nums; margin-left:3px; color:var(--encre)}
+.attr-taupe-porte{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--encre-2)}
+.attr-taupe-porte svg{width:24px; height:28px; flex:none}
+.attr-taupe-porte .tp-mur{fill:#E9E4F6; stroke:#B9AEDB; stroke-width:1.2}
+.attr-taupe-porte .tp-cadre{fill:#2E2620}
+.attr-taupe-porte .tp-battant{fill:#2E2620; transition:fill .25s}
+.attr-taupe-porte .tp-poignee{fill:#F2C811; opacity:0; transition:opacity .25s}
+.attr-taupe-porte.is-shut .tp-battant{fill:#C99B5F}
+.attr-taupe-porte.is-shut .tp-poignee{opacity:1}
+.attr-taupe-go{min-height:44px; padding:0 18px; border-radius:14px; background:var(--nuit); color:#fff; font-size:15px; font-weight:650}
+.attr-taupe-go:disabled{opacity:.5}
+
+/* Trous plus petits (iPhone SE, panneau du bas, beaucoup de réponses) : on réduit la taupe, jamais le texte */
+@container trou (max-height: 112px){
+  .attr-taupe-svg{max-height:46px}
+  .attr-taupe-q{bottom:min(46px, 78%); left:calc(50% + 12px)}
+  .attr-taupe-pancarte{padding:7px 6px 6px}
+  .attr-taupe-pancarte .attr-lab{font-size:13.5px}
+}
+@container trou (max-height: 84px){
+  .attr-taupe-svg{max-height:34px}
+  .attr-taupe-q{bottom:min(34px, 78%); left:calc(50% + 8px); width:17px; height:17px; font-size:11.5px}
+  .attr-taupe-sol{height:14px}
+  .attr-taupe-bete{margin-bottom:-12px}
+  .attr-taupe-pancarte{margin-bottom:4px; min-height:36px}
+}
+@container trou (max-height: 66px){
+  .attr-taupe-haut, .attr-taupe-pattes, .attr-taupe-sol{display:none}
+  .attr-taupe-boite{padding:0}
+  .attr-taupe-pancarte{flex:1; margin:0 !important; min-height:0; padding:4px 5px !important}
+  .attr-taupe-pre.is-serre .attr-taupe-pancarte{padding:4px 2px !important}
+  .attr-taupe-pancarte .attr-lab{font-size:13px}
+  .attr-taupe-marque{display:grid}
+  .attr-taupe-trou.is-hit .attr-taupe-marque{background:#D92D20; color:#fff}
+  .attr-taupe-trou.is-hit .attr-taupe-marque svg:first-child{display:block}
+  .attr-taupe-trou.is-cap .attr-taupe-marque{background:#EAF2FD; color:#1F5FAF; box-shadow:inset 0 0 0 1px #7FAAE3}
+  .attr-taupe-trou.is-cap .attr-taupe-marque svg:last-child{display:block}
+  .attr-taupe-trou.is-hit .attr-taupe-pancarte{box-shadow:inset 0 0 0 2px #D92D20}
+}
+@container attr (max-height: 470px){
+  .attr-taupe-pre{padding:8px 8px 4px; gap:4px 8px}
+  .attr-taupe-pre.is-serre{padding:6px 4px 4px; gap:4px}
+  .attr-taupe-bas{min-height:36px; margin-top:6px}
+}

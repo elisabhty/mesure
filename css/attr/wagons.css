@@ -1,1 +1,90 @@
 /* Wagons (exercices) : styles préfixés .attr-wagons uniquement. Voir js/attr/README.md. */
+/* Le quai : la pile de wagons et le wagon en cours, puis l'aiguillage qui part vers les deux voies */
+.attr-wagons-gare{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; border-radius:20px; padding:10px 10px 0;
+  background:linear-gradient(180deg, rgba(238,243,255,.0), #EEF3FF 38%, #F3EFE6 100%)}
+.attr-wagons-quai{position:relative; flex:none; display:grid; min-height:var(--wagons-h, 84px)}
+.attr-wagons-quai > *{grid-area:1 / 1; min-width:0}
+/* L'auvent de la gare et la file des wagons qui attendent (décor) */
+.attr-wagons-auvent{position:absolute; left:0; right:0; top:0; height:18px; border-radius:20px 20px 0 0;
+  background:radial-gradient(circle at 10px 0, transparent 9px, transparent 9.5px) 0 100% / 20px 10px repeat-x,
+             repeating-linear-gradient(90deg, #F2C811 0 20px, #fff 20px 40px); -webkit-mask:radial-gradient(circle at 10px 18px, transparent 0 7px, #000 7.5px) 0 0 / 20px 100%; mask:radial-gradient(circle at 10px 18px, transparent 0 7px, #000 7.5px) 0 0 / 20px 100%; opacity:.9}
+.attr-wagons-file{flex:1 1 0; min-height:0; width:100%; display:block; margin:18px 0 6px}
+.attr-wagons-file .wg-rail{stroke:#B9C0D6; stroke-width:2}
+.attr-wagons-file .wg-w rect{fill:#D6E6FA; stroke:#2D6CB5; stroke-width:1.2; transition:fill .2s, stroke .2s}
+.attr-wagons-file .wg-w circle, .attr-wagons-file .wg-loco circle{fill:var(--nuit)}
+.attr-wagons-file .wg-w{transition:opacity .25s}
+.attr-wagons-file .wg-w.is-cur rect{fill:var(--or); stroke:#B48A00}
+.attr-wagons-file .wg-w.is-parti{opacity:.22}
+.attr-wagons-file .wg-loco path, .attr-wagons-file .wg-loco rect{fill:var(--nuit-3)}
+/* La pile derrière le wagon : deux bords qui dépassent (autant qu'il reste de wagons) */
+.attr-wagons-pile{position:relative; pointer-events:none}
+.attr-wagons-pile i{position:absolute; left:10px; right:10px; top:-6px; bottom:6px; border-radius:16px; background:#fff; box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 2px 6px rgba(20,27,60,.06); opacity:0; transition:opacity .2s}
+.attr-wagons-pile i + i{left:20px; right:20px; top:-11px; bottom:11px; opacity:0}
+.attr-wagons-pile[data-n="1"] i:first-child, .attr-wagons-pile[data-n="2"] i{opacity:1}
+/* Le wagon en cours : carte du socle habillée (liseré bleu, deux roues) */
+.attr-wagons-carte{min-height:var(--wagons-h, 84px); padding:13px 46px 14px 16px; border-radius:16px;
+  box-shadow:inset 0 3px 0 var(--ciel), 0 0 0 .5px rgba(20,27,60,.08), 0 2px 6px rgba(20,27,60,.06), 0 10px 24px rgba(20,27,60,.12)}
+.attr-wagons-carte[hidden]{display:none}
+.attr-wagons-carte b{font-size:15.5px}
+.attr-wagons-carte::after, .attr-wagons-lift::after{content:""; position:absolute; left:24px; right:24px; bottom:-5px; height:10px; pointer-events:none;
+  background:radial-gradient(circle at 5px 5px, var(--nuit) 4px, #fff 4.6px, transparent 5.2px) left center / 10px 10px no-repeat,
+             radial-gradient(circle at 5px 5px, var(--nuit) 4px, #fff 4.6px, transparent 5.2px) right center / 10px 10px no-repeat}
+.attr-measure .attr-wagons-carte::after{display:none}
+.attr-wagons-lift{border-radius:16px; box-shadow:inset 0 3px 0 var(--ciel), 0 0 0 .5px rgba(20,27,60,.08), 0 20px 46px rgba(20,27,60,.24)}
+.attr-wagons-carte.is-no{box-shadow:inset 0 3px 0 var(--alerte), inset 0 0 0 2px var(--alerte), 0 10px 24px rgba(229,72,77,.18)}
+.attr-wagons-carte.is-revue{box-shadow:inset 0 3px 0 var(--alerte), inset 0 0 0 1.5px rgba(229,72,77,.6), 0 10px 24px rgba(20,27,60,.12)}
+.attr-wagons-tag{position:absolute; left:14px; top:-10px; height:20px; padding:0 8px; border-radius:7px; display:inline-flex; align-items:center;
+  font-size:11px; font-weight:800; color:#B42318; background:#FFF4F2; box-shadow:inset 0 0 0 1.5px #E5484D}
+.attr-wagons-tag[hidden]{display:none}
+/* Pile vide : le message de fin (et « Revoir mes choix » sans solution) */
+.attr-wagons-vide{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:var(--wagons-h, 84px); text-align:center}
+.attr-wagons-vide[hidden]{display:none}
+.attr-wagons-vide p{margin:0; font-size:14px; font-weight:600; color:var(--encre-2)}
+.attr-wagons-revoir{min-height:44px; padding:0 14px; border-radius:14px; font-size:13.5px; font-weight:600; color:var(--encre-2); background:rgba(20,27,60,.06)}
+.attr-wagons-revoir[hidden]{display:none}
+/* L'aiguillage (décor) : rouge quand il refuse un wagon */
+.attr-wagons-aig{flex:none; display:block; width:100%; height:22px; margin-top:4px}
+.attr-wagons-aig path{fill:none; stroke:#8C93AE; stroke-width:3; stroke-linecap:round; vector-effect:non-scaling-stroke; transition:stroke .15s}
+.attr-wagons-gare.is-stop .attr-wagons-aig path{stroke:var(--alerte)}
+
+/* Les voies : boutons de 52 pt, flèche vers l'extérieur, rail en bas, compteur de wagons */
+.attr-wagons .attr-opts{gap:10px; margin-top:4px; order:1}
+.attr-wagons .attr-opts[data-n="2"]{grid-template-columns:repeat(2, minmax(0, 1fr))}
+.attr-wagons .attr-slot{order:2}
+.attr-wagons .attr-help{order:3}
+.attr-wagons-voie{position:relative; display:flex; min-width:44px; min-height:52px; border-radius:15px; -webkit-tap-highlight-color:transparent}
+.attr-wagons-boite{position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding:7px 10px 13px;
+  border-radius:15px; background:#fff; color:var(--encre); font-size:14.5px; font-weight:650; line-height:1.2; text-align:center;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.08); transition:background-color .2s, box-shadow .2s}
+.attr-wagons-boite::after{content:""; position:absolute; left:12px; right:12px; bottom:5px; height:5px; border-radius:2px;
+  background:linear-gradient(#9AA1BC, #9AA1BC) 0 0 / 100% 1.4px no-repeat, linear-gradient(#9AA1BC, #9AA1BC) 0 100% / 100% 1.4px no-repeat,
+             repeating-linear-gradient(90deg, #C9CFE3 0 2px, transparent 2px 7px)}
+.attr-wagons-fl{flex:none; width:16px; height:16px; color:#2D6CB5}
+.attr-wagons-n{position:absolute; top:-8px; right:-4px; min-width:22px; height:22px; padding:0 6px; border-radius:99px; display:grid; place-items:center;
+  background:var(--nuit); color:#fff; font-style:normal; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; box-shadow:0 0 0 2px #fff}
+.attr-wagons-voie[data-side="g"] .attr-wagons-n{right:auto; left:-4px}
+.attr-wagons-n[hidden]{display:none}
+.attr-wagons-voie:active .attr-wagons-boite{background:var(--or-3)}
+.attr-wagons-voie.is-over .attr-wagons-boite{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-wagons-voie.is-avant .attr-wagons-boite{box-shadow:inset 0 0 0 1.5px #7FAAE3, 0 3px 10px rgba(20,27,60,.08); background:#F3F8FF}
+.attr-wagons-voie.is-no .attr-wagons-boite{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-wagons-voie:disabled{cursor:default}
+.attr-wagons-voie:focus-visible, .attr-wagons-carte:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-wagons.j-locked .attr-wagons-boite{box-shadow:0 0 0 1.5px rgba(242,200,17,.75), 0 0 14px rgba(242,200,17,.3)}
+/* Avec la solution, la fin se voit sur le quai : la place de fin du socle n'apparaît jamais (rien ne saute) */
+.attr-wagons.keyed .attr-slot{display:none}
+
+/* Version compacte (iPhone SE, panneau du bas) : on réduit le décor, jamais le texte */
+@container attr (max-height: 470px){
+  .attr-wagons-gare{padding:8px 6px 0}
+  .attr-wagons-carte{padding:11px 42px 12px 14px}
+  .attr-wagons-voie{min-height:48px}
+  .attr-wagons-boite{padding:6px 9px 12px; font-size:14px}
+}
+@container scene (max-height: 200px){ .attr-wagons-file{display:none} .attr-wagons-quai{margin-top:14px} }
+@container scene (max-height: 150px){
+  .attr-wagons-aig, .attr-wagons-auvent{display:none}
+  .attr-wagons-quai{margin-top:8px}
+  .attr-wagons-gare{background:none; padding:8px 2px 0}
+  .attr-wagons .attr-opts{margin-top:8px}
+}

@@ -102,12 +102,29 @@ const def = {
     x.pbi.mark('[data-a="cmd:get"]');
     await x.pixel('Obtenir les données y mène aussi, avec la liste de tous les connecteurs.');
     x.pbi.mark();
-    await x.pixel('Ensuite, Power BI demande le fichier et ouvre le Navigateur, la fenêtre où l’on choisit quoi charger.');
-    await K.jeu(x, { app: 'jeu102', title: 'Les étapes de la connexion', intro: 'Pose les gares dans l’ordre du trajet.', btn: 'Vérifier l’ordre', todo: 'Remets les quatre étapes de la connexion dans l’ordre.',
-      items: [['conn', 'Choisir le connecteur Classeur Excel'], ['file', 'Sélectionner le fichier de Lola'], ['nav', 'Choisir le tableau dans le Navigateur'], ['load', 'Charger les lignes dans le modèle']],
-      start: ['load', 'nav', 'conn', 'file'],
-      why: ['Tout commence par le connecteur : c’est lui qui sait lire un classeur Excel.', 'Une fois le connecteur choisi, Power BI demande le fichier.', 'Le Navigateur s’ouvre après le choix du fichier, pour choisir ce qu’on charge.', 'Le chargement vient en dernier.'] });
-    await x.ok('C’est exactement le chemin que tu vas suivre.');
+    await x.pixel('Ensuite, Power BI demande le fichier et ouvre le Navigateur : on y coche ce qu’on veut importer.');
+    await x.pixel('Puis deux boutons : Charger, ou Transformer les données pour passer d’abord par Power Query.');
+    /* Gare de triage : chaque wagon est un objet du Navigateur ; trois convois (Charger, Transformer les données, ne pas importer).
+       objets : [id, nom, convoi, sous-ligne, explication selon le convoi choisi (_ : explication générale, pour le rejeu)] */
+    const objets = [
+      ['ventes', 'Ventes, la feuille entière', 'non', 'Un titre et une ligne vide en haut', { load: 'La feuille amènerait son titre et sa ligne vide, et doublerait les ventes déjà dans tBilletterie.', pq: 'Inutile de la nettoyer : tBilletterie contient les mêmes ventes, déjà propres. Les deux feraient doublon.', _: 'tBilletterie contient les mêmes ventes, propres : la feuille ferait doublon.' }],
+      ['tbl', 'tBilletterie, le tableau', 'load', 'Les ventes, en-têtes propres', { pq: 'Rien à préparer : en-têtes et valeurs sont déjà propres. Un tableau comme ça se charge tel quel.', non: 'Ce sont les ventes de la mission : sans elles, le modèle resterait vide.', _: 'Un tableau propre, et ce sont les ventes de la mission : il se charge tel quel.' }],
+      ['juin', 'Juin, d’un autre fichier', 'pq', 'Deux lignes de titre, aucun tableau', { load: 'Les lignes de titre arriveraient dans le modèle comme des lignes de données : nettoie d’abord la feuille.', non: 'Ces données ne sont nulle part ailleurs : il faut les garder, mais en les nettoyant d’abord.', _: 'Des lignes de titre au-dessus des en-têtes : on nettoie d’abord, dans Power Query.' }],
+      ['lisez', 'LisezMoi', 'non', 'La notice du fichier', { load: 'Une notice se lit, elle ne s’analyse pas : elle n’a rien à faire dans le modèle.', pq: 'Une notice se lit, elle ne s’analyse pas : inutile de la préparer.', _: 'Une notice se lit, elle ne s’analyse pas : elle reste en gare.' }],
+      ['ttarifs', 'tTarifs, le tableau', 'non', 'Les prix, inutiles aujourd’hui', { load: 'Importer au cas où encombre le modèle. On l’ajoutera le jour où on en aura besoin.', pq: 'Pas besoin des prix aujourd’hui : inutile de les préparer. On les ajoutera le jour venu.', _: 'Importer au cas où encombre le modèle : on l’ajoutera le jour où on en aura besoin.' }]
+    ];
+    const gare = window.J.make('triage', { title: 'Charger, transformer ou laisser ?', ev: 'jeu',
+      options: [['load', 'Vers le modèle'], ['pq', 'Vers Power Query'], ['non', 'Reste en gare']],
+      scene: { boutons: { load: 'Charger', pq: 'Transformer les données', non: 'Ne pas importer' } },
+      rows: objets.map(r => ({ id: r[0], t: r[1], sub: r[3] })), key: Object.fromEntries(objets.map(r => [r[0], r[2]])), why: Object.fromEntries(objets.map(r => [r[0], r[4]._])),
+      rappel: [['Charger', 'importe la sélection telle quelle dans le modèle.'], ['Transformer les données', 'ouvre d’abord Power Query pour la nettoyer.'], ['Ne pas cocher', 'ce qui ne sert pas, ou existe déjà ailleurs.']] });
+    x.app('jeu102', gare.el); x.todo('Accroche chaque wagon au bon convoi.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = objets.find(r => values[r[0]] !== r[2]);
+      if (!bad) { gare.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || bad[4]._);
+    } });
+    await x.ok('Un tableau propre se charge tel quel, une feuille brute passe par Power Query, le reste ne s’importe pas.');
   },
 
   exs: [

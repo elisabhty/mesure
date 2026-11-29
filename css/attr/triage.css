@@ -1,1 +1,90 @@
-/* Gare de triage (mission 102) : styles préfixés .attr-triage uniquement. Voir js/attr/README.md. */
+/* Gare de triage (mission 102) : styles préfixés .attr-triage uniquement. Voir js/attr/README.md.
+   Les voies sont placées par la grille ; leur état (survol, erreur, fête) se pose sur les enfants (panneau, train). */
+
+/* Le wagon en cours est dans la scène : la place de la carte par défaut revient aux voies */
+.attr-triage .attr-slot{display:none !important}
+
+/* ───────── La cour de la gare : gravier clair, rails calculés en SVG ───────── */
+.attr-triage-cour{--fan:52px; position:absolute; inset:0; display:grid; grid-template-rows:auto var(--fan) minmax(0, 1fr); column-gap:6px; padding:0 6px 8px;
+  border-radius:22px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(circle at 30% 40%, rgba(80,90,120,.07) 0 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    radial-gradient(circle at 70% 70%, rgba(80,90,120,.06) 0 1px, transparent 1.4px) 0 0 / 19px 19px,
+    linear-gradient(180deg, #F3F1EC, #ECEAE3);
+  box-shadow:inset 0 0 0 .5px rgba(60,60,40,.12)}
+.attr-triage-rails{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; overflow:visible}
+.attr-triage-rails path{fill:none; stroke-linecap:butt; stroke-linejoin:round}
+.attr-triage-traverses{stroke:#C9A57A; stroke-width:18; stroke-dasharray:3.5 6}
+.attr-triage-rail{stroke:#8E95A8; stroke-width:12}
+.attr-triage-entre{stroke:#EEECE5; stroke-width:8}
+.attr-triage-lueur{stroke:var(--or); stroke-width:22; stroke-opacity:0; transition:stroke-opacity .18s}
+.attr-triage-branche.is-on .attr-triage-lueur{stroke-opacity:.42}
+.attr-triage-branche.is-on .attr-triage-rail{stroke:#B48A00}
+.attr-triage-aiguille{fill:#fff; stroke:#8E95A8; stroke-width:2}
+
+/* ───────── Voie d'entrée : le wagon en cours (mêmes textes que la carte par défaut du socle) ───────── */
+.attr-triage-quai{grid-column:1 / -1; grid-row:1; position:relative; z-index:2; padding:14px 14px 22px}
+.attr-triage-wagon{position:relative; z-index:2; flex-direction:row; align-items:center; gap:11px; min-height:var(--wagon-h, 74px); padding:12px 38px 12px 13px; border-radius:14px;
+  background:#fff; box-shadow:inset 0 3px 0 #F2C811, 0 0 0 .5px rgba(20,27,60,.1), 0 2px 4px rgba(20,27,60,.06), 0 10px 22px rgba(20,27,60,.14); touch-action:none}
+/* Bogies et attelage : le wagon est posé sur la voie */
+.attr-triage-wagon::before, .attr-triage-wagon::after{content:""; position:absolute; bottom:-5px; width:30px; height:6px; border-radius:0 0 4px 4px; background:#6B7390}
+.attr-triage-wagon::before{left:22%} .attr-triage-wagon::after{right:22%}
+.attr-triage-wagon.is-done::before, .attr-triage-wagon.is-done::after{display:none}
+.attr-triage-nav{flex:none; width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:#F1F2F7}
+.attr-triage-nav svg{width:21px; height:21px}
+.attr-triage-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.attr-triage-wagon .attr-k{top:10px; right:13px}
+.attr-triage-wagon.is-no{box-shadow:inset 0 0 0 2px var(--alerte), 0 10px 22px rgba(229,72,77,.18)}
+.attr-triage-wagon.is-done{justify-content:center; padding:10px 14px; background:none; box-shadow:none; cursor:default}
+.attr-triage-fin{display:inline-flex; align-items:center; gap:7px; padding:7px 14px 8px 10px; border-radius:18px; background:#FFF7D1; color:var(--or-t); font-size:14px; font-weight:650; text-align:center}
+.attr-triage-fin::before{content:""; flex:none; width:18px; height:18px; border-radius:50%; background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23141B3C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.attr-triage-mesure{position:absolute; left:14px; top:0; visibility:hidden; pointer-events:none}
+.attr-triage-mesure .attr-triage-wagon{min-height:0 !important}
+.attr-triage-lift{border-radius:14px; background:#fff}
+
+/* ───────── Voies : convoi (locomotive ou butoir) et panneau ───────── */
+.attr-triage-voie{grid-row:3; position:relative; z-index:1; display:flex; flex-direction:column; align-items:stretch; min-width:44px; min-height:44px; padding:0; border-radius:16px; -webkit-tap-highlight-color:transparent}
+.attr-triage-train{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; padding:6px 0 6px; transition:opacity .15s}
+.attr-triage-loco{width:30px; height:46px; flex:none; filter:drop-shadow(0 2px 2px rgba(20,27,60,.22))}
+.attr-triage-butoir{width:40px; height:18px; flex:none; margin-top:2px}
+.attr-triage-suite{display:block; width:24px; height:30px; flex:none; visibility:hidden}
+.attr-triage-accroche{display:block; flex:none; line-height:0}
+.attr-triage-mini{position:relative; display:grid; place-items:center; width:24px; height:30px; border-radius:6px; background:#fff;
+  box-shadow:inset 0 3px 0 #F2C811, 0 0 0 1px rgba(20,27,60,.16), 0 2px 3px rgba(20,27,60,.18)}
+.attr-triage-mini svg{width:16px; height:16px}
+.attr-triage-mini i{position:absolute; left:50%; bottom:-4px; width:4px; height:4px; margin-left:-2px; border-radius:1px; background:#4C5372}
+/* Convoi long (rejeu avec beaucoup de cartes) : les wagons se serrent */
+.attr-triage-voie.is-long .attr-triage-train{gap:0}
+.attr-triage-voie.is-long .attr-triage-mini{height:24px}
+.attr-triage-voie.is-parti .attr-triage-train{opacity:0}
+
+.attr-triage-panneau{position:relative; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:max(62px, var(--panneau-h, 0px)); padding:7px 5px 8px; border-radius:14px; text-align:center;
+  background:rgba(255,255,255,.94); box-shadow:inset 0 0 0 .5px rgba(20,27,60,.1), 0 1px 2px rgba(20,27,60,.07), 0 6px 14px rgba(20,27,60,.1); transition:background-color .2s, box-shadow .2s}
+.attr-triage-voie .attr-lab{font-size:13.5px; font-weight:640; line-height:1.18; letter-spacing:-.01em; color:var(--encre); text-wrap:balance}
+/* Le bouton du Navigateur qui fait ce geste : Charger (jaune), Transformer les données (blanc), ne pas importer (case vide) */
+.attr-triage-btn{display:inline-flex; align-items:center; justify-content:center; gap:4px; max-width:100%; min-height:20px; padding:2px 7px; border-radius:5px; font-style:normal; font-size:11px; font-weight:600; line-height:1.15; color:#252423; background:#fff; box-shadow:inset 0 0 0 1px #8A8886}
+.attr-triage-voie.is-model .attr-triage-btn{background:#F2C811; box-shadow:inset 0 0 0 1px #C9A400}
+.attr-triage-voie.is-gare .attr-triage-btn{background:none; box-shadow:none; color:var(--encre-2); padding:2px 2px}
+.attr-triage-voie.is-gare .attr-triage-btn::before{content:""; flex:none; width:11px; height:11px; border-radius:2px; box-shadow:inset 0 0 0 1.3px #605E5C; background:#fff}
+.attr-triage-croix{position:absolute; top:-7px; right:-4px; width:20px; height:20px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; box-shadow:0 0 0 2px #fff}
+.attr-triage-voie:active .attr-triage-panneau{background:var(--or-3)}
+.attr-triage-voie.is-over .attr-triage-panneau{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or), 0 8px 18px rgba(180,138,0,.2)}
+.attr-triage-voie.is-no .attr-triage-panneau{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte), 0 6px 16px rgba(229,72,77,.16)}
+.attr-triage-voie.is-no .attr-triage-croix{opacity:1}
+.attr-triage-voie:focus-visible{outline:none}
+.attr-triage-voie:focus-visible .attr-triage-panneau{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--encre)}
+.attr-root.fete .attr-triage-panneau{box-shadow:inset 0 0 0 1.5px rgba(242,200,17,.85), 0 0 16px rgba(242,200,17,.38)}
+
+/* Le wagon qui roule : placé par une seule animation (translate + rotate), invisible au repos */
+.attr-triage-fantome{position:absolute; left:0; top:0; z-index:4; display:grid; place-items:center; width:24px; height:30px; margin:-15px 0 0 -12px; opacity:0; pointer-events:none}
+
+/* ───────── Version compacte (iPhone SE) : on réduit le décor, jamais le texte ───────── */
+@container scene (max-height: 420px){
+  .attr-triage-cour{--fan:34px; border-radius:18px; padding-bottom:6px}
+  .attr-triage-quai{padding:9px 12px 18px}
+  .attr-triage-wagon{padding:10px 36px 10px 11px; gap:9px}
+  .attr-triage-panneau{min-height:max(56px, var(--panneau-h, 0px)); padding:6px 4px 7px; gap:3px}
+  .attr-triage-loco{width:26px; height:40px}
+  .attr-triage-mini, .attr-triage-suite{width:22px; height:26px}
+  .attr-triage-train{gap:2px; padding:4px 0}
+}

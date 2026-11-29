@@ -1,1 +1,76 @@
 /* Grand Huit (mission 210) : styles préfixés .attr-grandhuit uniquement. Voir js/attr/README.md. */
+/* Scène : ciel en verre clair, la remontée et la chute dessinées en SVG (décor, aria-hidden) */
+.attr-grandhuit-ciel{position:absolute; inset:0; border-radius:22px; overflow:hidden;
+  background:linear-gradient(180deg, #EAF1FF 0%, #F5F3FF 52%, #FFF4CF 100%); box-shadow:inset 0 0 0 .5px rgba(20,27,60,.06)}
+.attr-grandhuit-svg{position:relative; display:block; width:100%; height:100%}
+.attr-grandhuit-fond{position:absolute; inset:0; width:100%; height:100%}
+.attr-grandhuit-fond .gh-far{fill:none; stroke:#DCE1F4; stroke-width:3; stroke-linecap:round}
+.attr-grandhuit-fond .gh-sun{fill:#FFE98F; opacity:.9}
+.attr-grandhuit-fond .gh-cloud{fill:#fff; opacity:.95}
+.attr-grandhuit-svg .gh-legs{fill:none; stroke:#C3CAE0; stroke-width:1.6; stroke-linecap:round}
+.attr-grandhuit-svg .gh-ground{stroke:#E8DDB8; stroke-width:4}
+.attr-grandhuit-svg .gh-ties{fill:none; stroke:#8C93AE; stroke-width:9; stroke-dasharray:1.6 6.4}
+.attr-grandhuit-svg .gh-rail-b{fill:none; stroke:var(--nuit-3); stroke-width:4.4; stroke-linejoin:round}
+.attr-grandhuit-svg .gh-rail{fill:none; stroke:#FFE98F; stroke-width:1.2; stroke-linejoin:round}
+.attr-grandhuit-svg .gh-pole{stroke:var(--nuit-3); stroke-width:1.6}
+.attr-grandhuit-svg .gh-flag{fill:var(--corail)}
+.attr-grandhuit-svg .gh-bulb{fill:#E7E9F2; stroke:#BFC5DA; stroke-width:1; transition:fill .25s, stroke .25s}
+.attr-grandhuit-svg .gh-bulb.on{fill:var(--or); stroke:#C99A00}
+.attr-grandhuit-svg .gh-signal path{stroke:#8C93AE; stroke-width:2}
+.attr-grandhuit-svg .gh-signal rect{fill:var(--nuit)}
+.attr-grandhuit-svg .gh-lamp{fill:var(--menthe); transition:fill .15s}
+.attr-grandhuit-svg .gh-signal.is-stop .gh-lamp{fill:var(--alerte)}
+.attr-grandhuit-svg .gh-p path:first-child, .attr-grandhuit-svg .gh-p circle{opacity:.9}
+.attr-grandhuit-svg .gh-p0{fill:var(--violet); stroke:var(--violet)}
+.attr-grandhuit-svg .gh-p1{fill:var(--ciel); stroke:var(--ciel)}
+.attr-grandhuit-svg .gh-p2{fill:var(--corail); stroke:var(--corail)}
+.attr-grandhuit-svg .gh-up{fill:none; stroke-width:2.6; stroke-linecap:round; opacity:0; transition:opacity .3s}
+/* Le train (positionné par sa propre transformation, jamais par une classe) */
+.attr-grandhuit-svg .gh-car{fill:var(--or); stroke:var(--nuit); stroke-width:1.1}
+.attr-grandhuit-svg .gh-rim{fill:#fff; opacity:.55}
+.attr-grandhuit-svg .gh-head{fill:var(--nuit-2)}
+.attr-grandhuit-svg .gh-arms{fill:none; stroke:var(--nuit-2); stroke-width:1.6; stroke-linecap:round; opacity:0; transition:opacity .3s}
+.attr-grandhuit-svg .gh-wheel{fill:var(--nuit)}
+.attr-grandhuit-svg .gh-hitch{stroke:var(--nuit); stroke-width:1.4}
+/* Fin : ampoules allumées, bras levés (fondu, aucun déplacement) */
+.attr-grandhuit-ciel.is-done .gh-up, .attr-grandhuit-ciel.is-done .gh-arms{opacity:1}
+
+/* Le wagon en cours : la carte du socle, habillée en voiture de grand huit (liseré doré, deux roues) */
+.attr-grandhuit .attr-card, .attr-grandhuit-lift{border-radius:18px;
+  box-shadow:inset 0 4px 0 var(--or), 0 0 0 .5px rgba(20,27,60,.08), 0 2px 6px rgba(20,27,60,.06), 0 12px 28px rgba(20,27,60,.12)}
+.attr-grandhuit .attr-card::after, .attr-grandhuit-lift::after{content:""; position:absolute; left:26px; right:26px; bottom:-5px; height:10px; pointer-events:none;
+  background:radial-gradient(circle at 5px 5px, var(--nuit) 4px, #fff 4.6px, transparent 5.2px) left center / 10px 10px no-repeat,
+             radial-gradient(circle at 5px 5px, var(--nuit) 4px, #fff 4.6px, transparent 5.2px) right center / 10px 10px no-repeat}
+.attr-grandhuit .attr-measure .attr-card::after{display:none}
+.attr-grandhuit .attr-card.is-no{box-shadow:inset 0 4px 0 var(--alerte), inset 0 0 0 2px var(--alerte), 0 10px 26px rgba(229,72,77,.18)}
+.attr-grandhuit .attr-slot{margin-top:10px}
+
+/* Les deux voies : boutons de 56 pt, flèche vers l'extérieur, rail en bas, compteur de wagons */
+.attr-grandhuit .attr-opts{gap:10px; margin-top:14px}
+.attr-grandhuit-voie{position:relative; display:flex; min-width:44px; min-height:58px; border-radius:16px; -webkit-tap-highlight-color:transparent}
+.attr-grandhuit-boite{position:relative; flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; padding:8px 10px 15px;
+  border-radius:16px; background:#fff; color:var(--encre); font-size:14px; font-weight:650; line-height:1.2; text-align:center;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.08); transition:background-color .2s, box-shadow .2s}
+.attr-grandhuit-boite::after{content:""; position:absolute; left:12px; right:12px; bottom:6px; height:5px; border-radius:2px;
+  background:linear-gradient(#9AA1BC, #9AA1BC) 0 0 / 100% 1.4px no-repeat, linear-gradient(#9AA1BC, #9AA1BC) 0 100% / 100% 1.4px no-repeat,
+             repeating-linear-gradient(90deg, #C9CFE3 0 2px, transparent 2px 7px)}
+.attr-grandhuit-fl{flex:none; width:17px; height:17px; color:var(--or-t)}
+.attr-grandhuit-voie .attr-lab{min-width:0}
+.attr-grandhuit-n{position:absolute; top:-8px; right:-4px; min-width:22px; height:22px; padding:0 6px; border-radius:99px; display:grid; place-items:center;
+  background:var(--nuit); color:#fff; font-style:normal; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; box-shadow:0 0 0 2px #fff}
+.attr-grandhuit-voie[data-side="g"] .attr-grandhuit-n{right:auto; left:-4px}
+.attr-grandhuit-n[hidden]{display:none}
+.attr-grandhuit-voie:active .attr-grandhuit-boite{background:var(--or-3)}
+.attr-grandhuit-voie.is-over .attr-grandhuit-boite{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-grandhuit-voie.is-no .attr-grandhuit-boite{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-grandhuit-voie:disabled{cursor:default}
+.attr-grandhuit-voie:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-grandhuit.j-locked .attr-grandhuit-boite{box-shadow:0 0 0 1.5px rgba(242,200,17,.75), 0 0 14px rgba(242,200,17,.3)}
+
+/* Version compacte (iPhone SE) : on réduit le décor et les marges, jamais le texte */
+@container attr (max-height: 470px){
+  .attr-grandhuit .attr-opts{margin-top:12px; gap:8px}
+  .attr-grandhuit-voie{min-height:54px}
+  .attr-grandhuit-boite{padding:7px 9px 14px; font-size:13.5px}
+}
+@container scene (max-height: 130px){ .attr-grandhuit-fond{display:none} }

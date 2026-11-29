@@ -1,1 +1,83 @@
-/* Palais des glaces (mission 204) : styles préfixés .attr-glaces uniquement. Voir js/attr/README.md. */
+/* Palais des glaces (mission 204) : styles préfixés .attr-glaces uniquement. Voir js/attr/README.md.
+   Position ≠ état : la paire et la galerie sont placées par la grille ; = / ≠, fêlures, tampons et clignotements sont des états d'enfants (opacité, couleurs). */
+.attr-glaces-salle{height:100%; display:flex; flex-direction:column; justify-content:center; gap:6px; min-height:0; border-radius:20px; padding:6px 2px 4px;
+  background:radial-gradient(90% 70% at 50% 0%, rgba(150,175,235,.20), rgba(150,175,235,0) 70%)}
+.attr-glaces-salle[data-mode="vide"], .attr-glaces-salle[data-mode="texte"]{background:none}
+.attr-glaces-question{flex:none; margin:0; font-size:13.5px; font-weight:650; line-height:1.3; color:var(--encre-2); text-align:center}
+
+/* Deux miroirs face à face : valeurs de part et d'autre, nom du champ au milieu (avec = ou ≠ après comparaison) */
+.attr-glaces-paire{position:relative; flex:none; display:grid; width:100%; padding:0; border-radius:20px; text-align:center; color:var(--encre); -webkit-tap-highlight-color:transparent;
+  grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows:22px repeat(var(--r), auto) 9px}
+.attr-glaces-paire:focus-visible{outline:2px solid var(--encre); outline-offset:3px}
+.attr-glaces-cadre{position:relative; grid-row:1 / -1; border-radius:60px 60px 14px 14px / 26px 26px 14px 14px; overflow:hidden;
+  background:linear-gradient(160deg, #F7FAFF 0%, #DDE7F8 42%, #F1F5FD 58%, #D5E0F3 100%);
+  box-shadow:inset 0 0 0 3px #E2B93B, inset 0 0 0 4.5px #FFF4CC, 0 4px 14px rgba(20,27,60,.12); transition:opacity .3s}
+.attr-glaces-cadre.g{grid-column:1}
+.attr-glaces-cadre.d{grid-column:3}
+.attr-glaces-crete{position:absolute; top:5px; left:50%; width:30px; margin-left:-15px; color:#D4A72C; line-height:0}
+.attr-glaces-crete svg{width:100%; height:auto}
+.attr-glaces-reflet{position:absolute; inset:0; opacity:0; pointer-events:none; background:linear-gradient(105deg, transparent 28%, rgba(255,255,255,.95) 48%, transparent 68%)}
+.attr-glaces-v{position:relative; z-index:1; margin:0 5px; padding:1px 4px; border-radius:6px; font-size:14px; line-height:20px; font-weight:500; white-space:nowrap; transition:background-color .2s, box-shadow .2s, opacity .3s}
+.attr-glaces-v.g{grid-column:1}
+.attr-glaces-v.d{grid-column:3}
+.attr-glaces-f{grid-column:2; display:flex; align-items:center; justify-content:center; gap:3px; padding:0 4px; font-size:12px; line-height:20px; color:var(--encre-3); white-space:nowrap; transition:color .2s, opacity .3s}
+.attr-glaces-f em{font-style:normal; font-weight:600}
+.attr-glaces-f i{display:inline-block; width:11px; font-style:normal; font-weight:800; font-size:13px; opacity:0; transition:opacity .2s}
+.attr-glaces-salle.is-cmp .attr-glaces-f i{opacity:1}
+.attr-glaces-salle.is-cmp .attr-glaces-f:not(.is-diff) i{color:var(--menthe-t)}
+.attr-glaces-salle.is-cmp .attr-glaces-f.is-diff{color:#B4232A}
+.attr-glaces-salle.is-cmp .attr-glaces-v.is-diff{background:rgba(229,72,77,.13); box-shadow:inset 0 -1.5px 0 rgba(229,72,77,.55)}
+.attr-glaces-v.is-off, .attr-glaces-f.is-off{opacity:.36}
+.attr-glaces-paire.is-copie .attr-glaces-cadre.d, .attr-glaces-paire.is-copie .attr-glaces-v.d,
+.attr-glaces-paire.is-gone .attr-glaces-cadre.d, .attr-glaces-paire.is-gone .attr-glaces-v.d{opacity:.45}
+.attr-glaces-fele{position:absolute; inset:0; z-index:2; opacity:0; pointer-events:none; transition:opacity .25s;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M62 40L42 6M62 40L90 22M62 40L70 96M62 40L24 64M62 40L98 60M42 6L36 0M24 64L2 78M70 96l-4 4M48 52l-8-14' stroke='%23596486' stroke-width='1.3' fill='none' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat}
+.attr-glaces-paire.is-gone .attr-glaces-fele, .attr-glaces-duo.is-gone .attr-glaces-fele{opacity:1}
+/* Tampon : posé sur les reflets quand la réponse est juste (texte + couleur) */
+.attr-glaces-tampon{position:absolute; z-index:4; left:50%; top:50%; translate:-50% -50%; padding:3px 10px 4px; border:2.5px solid currentColor; border-radius:9px;
+  background:rgba(255,255,255,.86); color:#B4232A; font-size:15px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap;
+  transform:rotate(-8deg); opacity:0; pointer-events:none; transition:opacity .15s}
+.attr-glaces-salle.is-done .attr-glaces-tampon:not(:empty){opacity:1}
+.attr-glaces-tampon[data-v="col"]{color:#A04E00}
+.attr-glaces-tampon[data-v="leg"], .attr-glaces-tampon[data-v="reste"]{color:var(--menthe-t)}
+/* Erreur : les champs (ou les paires) qui comptent clignotent ; en mouvement réduit, un contour fixe */
+.attr-glaces-salle .is-blink{box-shadow:0 0 0 2px var(--alerte); animation:attr-glaces-blink .32s 3 ease-in-out}
+@keyframes attr-glaces-blink{50%{opacity:.35}}
+
+/* Galerie : les paires du fichier, une par rangée ; les colonnes non comparées pâlissent */
+.attr-glaces-galerie{position:relative; flex:none; display:grid; grid-template-rows:repeat(var(--n), auto); gap:6px}
+.attr-glaces-duo{position:relative; display:grid; grid-template-columns:minmax(0, 1fr) 24px minmax(0, 1fr); border-radius:14px}
+.attr-glaces-mini{position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; padding:5px 6px; border-radius:13px; overflow:hidden;
+  background:linear-gradient(160deg, #F7FAFF 0%, #DDE7F8 42%, #F1F5FD 58%, #D5E0F3 100%); box-shadow:inset 0 0 0 2px #E2B93B, 0 3px 9px rgba(20,27,60,.1); transition:opacity .3s}
+.attr-glaces-l{display:block; font-size:13px; line-height:17px; font-weight:500; text-align:center; white-space:nowrap; transition:opacity .3s}
+.attr-glaces-l:first-child{font-weight:700}
+.attr-glaces-l.is-off{opacity:.34}
+.attr-glaces-signes{display:flex; flex-direction:column; justify-content:center; align-items:center; border-radius:8px}
+.attr-glaces-signes i{display:block; font-style:normal; font-size:13px; line-height:17px; font-weight:800; color:var(--menthe-t)}
+.attr-glaces-signes i.is-diff{color:#B4232A}
+.attr-glaces-signes i.is-off{opacity:.3}
+.attr-glaces-duo.is-gone .attr-glaces-mini.d{opacity:.3}
+.attr-glaces-moins{position:absolute; right:-3px; top:-7px; z-index:3; padding:0 7px; border-radius:99px; background:var(--alerte); color:#fff; font-size:12px; line-height:18px; font-weight:700; opacity:0; transition:opacity .2s}
+.attr-glaces-duo.is-gone .attr-glaces-moins{opacity:1}
+.attr-glaces-galerie .attr-glaces-tampon{top:100%; translate:-50% -35%}
+
+/* Étiquettes : des plaques dorées ; état sur la boîte intérieure (socle) */
+.attr-glaces .attr-opt > .attr-box{background:linear-gradient(165deg, #FFFDF6, #FFF3D2); box-shadow:inset 0 0 0 1.5px #E2B93B, 0 3px 10px rgba(20,27,60,.08)}
+.attr-glaces .attr-opt.is-over > .attr-box{background:var(--or-3); box-shadow:inset 0 0 0 2.5px var(--or)}
+.attr-glaces .attr-opt.is-no > .attr-box{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-glaces .attr-card{background:linear-gradient(90deg, #E2B93B 0 5px, #fff 5px)}
+
+/* Versions compactes (iPhone SE) : on réduit le décor, jamais le texte */
+@container scene (max-height: 270px){
+  .attr-glaces-salle{gap:4px; padding:2px 0 2px}
+  .attr-glaces-question{font-size:12.5px}
+  .attr-glaces-paire{grid-template-rows:16px repeat(var(--r), auto) 6px}
+  .attr-glaces-crete{top:3px; width:24px; margin-left:-12px}
+  .attr-glaces-v{font-size:12px; line-height:15px; margin:0 4px; padding:0 3px}
+  .attr-glaces-f{font-size:10.5px; line-height:15px}
+  .attr-glaces-galerie{gap:5px}
+  .attr-glaces-mini{padding:3px 5px}
+  .attr-glaces-l{font-size:11.5px; line-height:13.5px}
+  .attr-glaces-signes i{line-height:13.5px; font-size:12.5px}
+  .attr-glaces-tampon{font-size:13.5px}
+}

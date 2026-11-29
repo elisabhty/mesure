@@ -86,11 +86,29 @@ const def = {
     light(1); await x.pixel('Power Query les importe et les nettoie.');
     light(2); await x.pixel('Le modèle relie les tables entre elles, et le langage DAX calcule les indicateurs.');
     light(3); await x.pixel('Les rapports montrent les résultats.');
-    light(4); await x.pixel('Et le service Power BI, en ligne, les partage.');
-    await K.jeu(x, { app: 'jeu101', pairs: true, title: 'De la source au rapport', btn: 'Vérifier', todo: 'Fais monter chaque outil dans la nacelle de son rôle.',
-      rows: [['pq', 'Power Query', 'pq', 'Power Query prépare les données, avant tout le reste.'], ['dax', 'Modèle et DAX', 'dax', 'Le modèle relie les tables et DAX calcule. Ce n’est ni le nettoyage ni l’affichage.'], ['rap', 'Rapports', 'rap', 'Le rapport montre les chiffres. On ne répare pas une donnée dans un graphique.'], ['svc', 'Service Power BI', 'svc', 'Le service Power BI partage le rapport en ligne : c’est la dernière étape.']],
-      options: [['rap', 'Visualiser et explorer'], ['svc', 'Publier et partager'], ['pq', 'Importer et nettoyer'], ['dax', 'Relier et calculer']] });
-    await x.ok('Importer, relier et calculer, visualiser, puis partager : c’est tout le parcours.');
+    light(4); await x.pixel('Et le service Power BI, en ligne, les partage et les remet à jour.');
+    /* Rivière sauvage : chaque barque porte un geste concret ; les pontons sont les outils, dans l'ordre du courant.
+       Une erreur : ce que fait le ponton choisi, puis ce dont le geste a besoin (rows : [id, geste, ponton, besoin, sous-ligne]) */
+    const ROLE = { pq: 'Power Query prépare les données.', dax: 'Le modèle relie, DAX calcule.', rap: 'Le rapport montre les résultats.', svc: 'Le service Power BI partage en ligne.' };
+    const gestes = [
+      ['dates', 'Corriger des dates mal écrites', 'pq', 'Une date mal écrite se corrige avant tout le reste.', 'Dans le fichier de la billetterie'],
+      ['mois', 'Choisir un mois, voir les graphiques changer', 'rap', 'Des graphiques qui réagissent se construisent là où on les dessine.', 'Victoria veut explorer elle-même'],
+      ['relier', 'Relier deux tables entre elles', 'dax', 'Les liens entre tables se posent juste après la préparation.', 'Les billets avec les entrées'],
+      ['envoyer', 'Envoyer le rapport à Victoria', 'svc', 'Pour l’ouvrir sur son téléphone, il lui faut un rapport publié en ligne.', 'Elle l’ouvrira sur son téléphone'],
+      ['calcul', 'Calculer le chiffre d’affaires du mois', 'dax', 'Un calcul réutilisable s’écrit une fois, avant d’être affiché.', 'Une fois pour toutes, réutilisable'],
+      ['matin', 'Mettre les chiffres à jour chaque matin', 'svc', 'Une mise à jour sans toi se fait en ligne, sur le rapport publié.', 'Sans que tu aies à t’en occuper']
+    ];
+    const riv = window.J.make('riviere', { title: 'Où se fait chaque geste ?', ev: 'jeu',
+      options: [['pq', 'Power Query'], ['dax', 'Modèle et DAX'], ['rap', 'Rapport'], ['svc', 'Service Power BI']],
+      rows: gestes.map(r => ({ id: r[0], t: r[1], sub: r[4] })), key: Object.fromEntries(gestes.map(r => [r[0], r[2]])), why: Object.fromEntries(gestes.map(r => [r[0], r[3]])),
+      rappel: [['Power Query', 'importe et nettoie les fichiers.'], ['Modèle et DAX', 'relie les tables et calcule les indicateurs.'], ['Rapport', 'montre les résultats en graphiques.'], ['Service Power BI', 'partage le rapport en ligne et le remet à jour.']] });
+    x.app('jeu101', riv.el); x.todo('Envoie chaque barque au bon ponton.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = gestes.find(r => values[r[0]] !== r[2]);
+      if (!bad) { riv.lock(); return true; }
+      return x.oops('', `${ROLE[values[bad[0]]] || ''} ${bad[3]}`.trim());
+    } });
+    await x.ok('Chaque geste a son ponton, et les pontons se suivent toujours dans le même ordre.');
     x.app('lecon');
     $$('.flow-box', card).forEach(b => b.classList.remove('hot'));
 

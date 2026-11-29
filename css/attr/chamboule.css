@@ -1,1 +1,103 @@
-/* Chamboule-tout (mission 202) : styles préfixés .attr-chamboule uniquement. Voir js/attr/README.md. */
+/* Chamboule-tout (mission 202) : styles préfixés .attr-chamboule uniquement. Voir js/attr/README.md.
+   Les balles sont placées par la grille du comptoir ; leur état (lancée, erreur) se pose sur l'enfant .attr-chamboule-box. */
+
+/* Le résultat s'affiche dans le stand : la place de fin par défaut (sous la scène) reste au jeu */
+.attr-chamboule .attr-slot{display:none !important}
+
+.attr-chamboule-foire{position:absolute; inset:0; display:flex; flex-direction:column; gap:10px}
+
+/* ───────── Le stand : le fichier reçu, rangée par rangée ───────── */
+.attr-chamboule-stand{position:relative; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-evenly; gap:6px; padding:20px 10px 10px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(180deg, #FFF8E8, #F7EBD2); box-shadow:inset 0 0 0 .5px rgba(120,80,20,.18), inset 0 -10px 0 #E3C79A}
+.attr-chamboule-store{position:absolute; left:0; right:0; top:0; height:12px; border-radius:0 0 8px 8px; background:repeating-linear-gradient(90deg, #F07A5C 0 18px, #fff 18px 36px); box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.attr-chamboule-rang{position:relative; display:flex; align-items:center; gap:8px; min-height:26px; transition:opacity .2s}
+.attr-chamboule-cap{flex:none; width:64px; font-style:normal; font-size:10.5px; font-weight:650; color:var(--encre-3); line-height:1.15}
+.attr-chamboule-boites{flex:1; display:flex; gap:5px}
+.attr-chamboule-boite{position:relative; flex:1; display:grid; place-items:center; min-width:0; height:28px; border-radius:6px 6px 4px 4px; background:linear-gradient(180deg, #fff, #EEF1F6);
+  box-shadow:inset 0 0 0 1px rgba(20,27,60,.14), inset 0 4px 0 rgba(76,155,232,.25), 0 2px 3px rgba(20,27,60,.1)}
+.attr-chamboule-boite s{display:block; width:55%; height:3px; border-radius:2px; background:#C9CEDA; text-decoration:none}
+.attr-chamboule-boite b{font-size:10px; font-weight:700; color:var(--encre-2); letter-spacing:.01em; white-space:nowrap; overflow:hidden; max-width:100%; padding:0 4px}
+.attr-chamboule-boite.is-titre{flex:1.8}
+.attr-chamboule-boite.is-promu{box-shadow:inset 0 0 0 2px var(--alerte), 0 2px 3px rgba(20,27,60,.1); background:#FFF1F0}
+.attr-chamboule-planche{position:relative; flex:1; display:flex; align-items:center; min-width:0; height:28px; padding:0 10px; border-radius:6px; background:linear-gradient(180deg, #E9D2AE, #DDBF91); box-shadow:inset 0 0 0 1px rgba(120,80,20,.25), 0 2px 3px rgba(20,27,60,.1)}
+.attr-chamboule-planche b{font-size:11.5px; font-weight:650; color:#5A3D14; white-space:nowrap; overflow:hidden}
+.attr-chamboule-rang.is-pied{padding-left:72px; gap:5px}
+.attr-chamboule-boite.is-mot{height:30px}
+.attr-chamboule-boite.is-mot b{font-size:10.5px; white-space:normal; text-align:center; line-height:1.1}
+
+/* Numéros de ligne (Ligne_Source) : des étiquettes dorées, visibles une fois la colonne d'index ajoutée */
+.attr-chamboule-n{position:absolute; top:-8px; right:-4px; z-index:1; min-width:18px; height:16px; padding:0 4px; border-radius:99px; background:var(--or); color:var(--encre); font-style:normal; font-size:10px; font-weight:750; line-height:16px; text-align:center; font-variant-numeric:tabular-nums;
+  opacity:0; transition:opacity .2s; box-shadow:0 0 0 1.5px #fff}
+.attr-chamboule-foire.is-num .attr-chamboule-n{opacity:1}
+.attr-chamboule-n.is-faux{background:var(--alerte); color:#fff}
+
+/* Ce qui est tombé : il reste une trace en pointillés (l'état final ne dépend jamais d'une animation) */
+.attr-chamboule-rang.is-bas .attr-chamboule-boite, .attr-chamboule-rang.is-bas .attr-chamboule-planche{opacity:0}
+.attr-chamboule-rang.is-bas::after{content:""; position:absolute; left:72px; right:0; top:50%; height:0; border-top:2px dashed rgba(120,80,20,.28)}
+.attr-chamboule-rang.is-bas .attr-chamboule-cap{opacity:.45; text-decoration:line-through}
+.attr-chamboule-rang.is-fantome .attr-chamboule-boite{opacity:.3}
+.attr-chamboule-rang.is-tremble .attr-chamboule-boite{box-shadow:inset 0 0 0 2px var(--alerte), 0 2px 3px rgba(20,27,60,.1)}
+
+/* La caisse des interventions : un petit aperçu de l'éditeur Power Query */
+.attr-chamboule-caisse{position:relative; padding:6px 6px 5px; border-radius:10px; background:#fff; box-shadow:inset 0 0 0 1.5px #C9A57A, 0 3px 8px rgba(120,80,20,.15)}
+.attr-chamboule-apercu{width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; line-height:1.25}
+.attr-chamboule-apercu th, .attr-chamboule-apercu td{padding:3px 5px; text-align:left; white-space:nowrap; overflow:hidden; border-bottom:1px solid #E1DFDD; transition:background-color .2s, color .2s}
+.attr-chamboule-apercu th{font-weight:650; color:#252423; background:#F3F2F1}
+.attr-chamboule-apercu td{color:#252423; font-family:var(--police)}
+.attr-chamboule-apercu .is-plus{width:22px; color:#8A8886; text-align:center}
+.attr-chamboule-apercu .is-index{display:none; width:30%; text-align:right; position:relative}
+.attr-chamboule-foire.has-index .attr-chamboule-apercu .is-index{display:table-cell}
+.attr-chamboule-apercu th.is-or{background:var(--or-3); color:var(--or-t); box-shadow:inset 0 0 0 1.5px var(--or)}
+.attr-chamboule-apercu th.is-faux{background:#FFF1F0; color:#B4232A; box-shadow:inset 0 0 0 1.5px var(--alerte)}
+.attr-chamboule-apercu td .attr-chamboule-n{position:static; display:inline-block}
+.attr-chamboule-compte{display:block; margin-top:3px; font-size:10.5px; font-weight:600; color:var(--encre-3); text-align:right}
+/* Le résultat s'écrit à la place du pied, une fois celui-ci tombé */
+.attr-chamboule-fin{position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); margin:0; text-align:center; font-size:13px; font-weight:650; line-height:1.25; color:var(--or-t); opacity:0; transition:opacity .2s; pointer-events:none}
+.attr-chamboule-rang.is-pied.is-bas::after{opacity:0}
+.attr-chamboule-foire.is-fini .attr-chamboule-fin{opacity:1}
+.attr-chamboule-foire.is-fini .attr-chamboule-caisse{box-shadow:inset 0 0 0 1.5px var(--or), 0 0 18px rgba(242,200,17,.35)}
+
+/* ───────── Le comptoir : une balle par étape ───────── */
+.attr-chamboule-comptoir{flex:none; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px}
+.attr-chamboule-lancer{display:flex; min-width:44px; min-height:50px; border-radius:15px; text-align:left; -webkit-tap-highlight-color:transparent}
+.attr-chamboule-lancer:last-child:nth-child(odd){grid-column:1 / -1; justify-self:center; width:calc(50% - 3.5px)}
+.attr-chamboule-box{position:relative; flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:6px 10px 6px 7px; border-radius:15px; background:#fff;
+  box-shadow:inset 0 0 0 .5px rgba(20,27,60,.1), 0 2px 4px rgba(20,27,60,.06), 0 6px 14px rgba(20,27,60,.1); transition:background-color .2s, box-shadow .2s, opacity .2s}
+.attr-chamboule-bille{flex:none; width:26px; height:26px; filter:drop-shadow(0 2px 2px rgba(20,27,60,.2))}
+.attr-chamboule-lancer .attr-lab{flex:1; font-size:13px; font-weight:620; line-height:1.2; color:var(--encre)}
+.attr-chamboule-rg{display:none; flex:none; width:22px; height:22px; border-radius:50%; background:var(--or); color:var(--encre); font-size:12px; font-weight:750; place-items:center}
+.attr-chamboule-lancer.is-lance .attr-chamboule-bille{display:none}
+.attr-chamboule-lancer.is-lance .attr-chamboule-rg{display:grid}
+.attr-chamboule-lancer.is-lance .attr-chamboule-box{background:var(--or-3); box-shadow:inset 0 0 0 1px rgba(242,200,17,.6)}
+.attr-chamboule-lancer:disabled{cursor:default}
+.attr-chamboule-croix{position:absolute; top:-7px; right:-5px; width:20px; height:20px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; box-shadow:0 0 0 2px #fff}
+.attr-chamboule-lancer:not(:disabled):active .attr-chamboule-box{background:var(--or-3)}
+.attr-chamboule-lancer.is-over .attr-chamboule-box{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-chamboule-lancer.is-no .attr-chamboule-box{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-chamboule-lancer.is-no .attr-chamboule-croix{opacity:1}
+.attr-chamboule-lancer:focus-visible{outline:none}
+.attr-chamboule-lancer:focus-visible .attr-chamboule-box{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--encre)}
+.attr-chamboule-stand.is-over{box-shadow:inset 0 0 0 2px var(--or), inset 0 -10px 0 #E3C79A}
+/* Double de la balle pendant un glisser : posé hors de la scène par le socle */
+.attr-chamboule-lift{border-radius:15px}
+
+/* La balle qui vole */
+.attr-chamboule-vol{position:absolute; left:0; top:0; z-index:5; width:26px; height:26px; margin:-13px 0 0 -13px; opacity:0; pointer-events:none}
+.attr-chamboule-vol svg{width:100%; height:100%; display:block}
+
+/* ───────── Version compacte (iPhone SE) : on réduit le décor, jamais le texte ───────── */
+@container scene (max-height: 420px){
+  .attr-chamboule-foire{gap:7px}
+  .attr-chamboule-stand{padding:16px 8px 12px; gap:4px}
+  .attr-chamboule-boite, .attr-chamboule-planche{height:24px}
+  .attr-chamboule-boite.is-mot{height:26px}
+  .attr-chamboule-cap{width:56px}
+  .attr-chamboule-rang.is-pied{padding-left:64px}
+  .attr-chamboule-rang.is-bas::after{left:64px}
+  .attr-chamboule-apercu th, .attr-chamboule-apercu td{padding:2px 4px}
+  .attr-chamboule-comptoir{gap:6px}
+  .attr-chamboule-lancer{min-height:46px}
+  .attr-chamboule-box{padding:5px 8px 5px 6px; gap:6px}
+  .attr-chamboule-bille{width:22px; height:22px}
+}

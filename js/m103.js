@@ -99,9 +99,40 @@ B003;1</div>
     x.untarget();
     await x.ok('Avec UTF-8, « Entrée » retrouve son accent.');
     await x.pixel('Dans Power BI, le connecteur Texte/CSV permet de régler l’origine du fichier, le délimiteur et la détection des types.');
-    await K.jeu(x, { app: 'jeu103', title: 'Quel réglage corriger ?', btn: 'Vérifier', todo: 'Envoie chaque symptôme vers le réglage à corriger.',
-      options: [['delim', 'Délimiteur'], ['enc', 'Origine du fichier']],
-      rows: [['a', 'Toutes les valeurs arrivent dans une seule colonne', 'delim', 'Les accents vont bien : c’est le découpage en colonnes qui manque.'], ['b', '« EntrÃ©e » s’affiche au lieu de « Entrée »', 'enc', 'Les colonnes sont bien séparées : seuls les accents sont abîmés.'], ['c', 'Les montants et les dates restent collés dans la même cellule', 'delim', 'Deux valeurs dans une même case : c’est le découpage qui cloche.'], ['d', 'Les noms des attractions perdent leurs accents', 'enc', 'Les colonnes sont en place : ce sont les accents qui sont mal lus.']] });
+    /* Orgue de foire (js/attr/orgue.js) : six aperçus de Frequentation_Wonderland.csv, calculés comme dans la boîte Texte/CSV.
+       Le mauvais levier laisse l'aperçu cassé ; une explication par commande fausse, `why` par carte pour le rejeu depuis le parc. */
+    const R103 = [
+      ['a', 'Export du lundi 1er juin', 'delim', { enc: 65001, delim: ',', lignes: ['E001'] }, {
+        enc: 'Les accents allaient bien : tout est dans une seule colonne, c’est le découpage qui manque.',
+        ok: 'Chargé ainsi, tout tient dans une seule colonne : change d’abord le délimiteur.' }],
+      ['b', 'Export du mardi 2 juin', 'enc', { enc: 1252, delim: ';', lignes: ['E004', 'E008'] }, {
+        delim: 'Les colonnes étaient bien séparées : seuls les accents sont abîmés. Regarde l’origine du fichier.',
+        ok: '« EntrÃ©e » partirait tel quel dans le modèle : corrige d’abord l’origine du fichier.' }],
+      ['c', 'Export du mercredi 3 juin', 'delim', { enc: 65001, delim: ' ', lignes: ['E009'] }, {
+        ok: 'L’espace coupe « Entrée Sud » en deux : c’est le mauvais délimiteur.',
+        enc: 'Les accents vont bien : c’est l’espace qui coupe « Entrée Sud » en deux. Change de délimiteur.' }],
+      ['d', 'Export du jeudi 4 juin', 'delim', { enc: 65001, delim: ':', lignes: ['E013'] }, {
+        enc: 'Les deux-points des heures servent de séparateur : change de délimiteur.',
+        ok: 'L’heure est coupée en trois colonnes : les deux-points ne sont pas le bon délimiteur.' }],
+      ['e', 'Export du vendredi 5 juin', 'enc', { enc: 20127, delim: ';', lignes: ['E020', 'E021'] }, {
+        ok: 'Le point d’interrogation remplace la lettre accentuée : corrige l’origine du fichier avant de charger.',
+        delim: 'Les colonnes sont en place : le point d’interrogation remplace la lettre accentuée. Mauvais encodage.' }],
+      ['f', 'Export de toute la semaine', 'ok', { enc: 65001, delim: ';', lignes: ['E001', 'E027'] }, {
+        delim: 'Tout était en place : ne change pas un réglage qui marche.',
+        enc: 'Les accents étaient lisibles : ne change pas un réglage qui marche.' }]
+    ];
+    const orgue = window.J.make('orgue', { title: 'Quel réglage corriger ?', ev: 'jeu',
+      options: [['delim', 'Délimiteur'], ['enc', 'Origine du fichier'], ['ok', 'Charger']],
+      rows: R103.map(r => ({ id: r[0], t: r[1] })), key: Object.fromEntries(R103.map(r => [r[0], r[2]])),
+      why: Object.fromEntries(R103.map(r => [r[0], Object.values(r[4])[0]])),
+      scene: { apercu: Object.fromEntries(R103.map(r => [r[0], r[3]])) },
+      rappel: [['Délimiteur', 'le caractère qui sépare les colonnes.'], ['Origine du fichier', 'l’encodage : il dit comment lire les accents.'], ['Charger', 'quand l’aperçu est juste, on ne touche à rien.']] });
+    x.app('jeu103', orgue.el); x.todo('Tire le bon levier, ou charge si tout va bien.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = R103.find(r => values[r[0]] !== r[2]);
+      if (!bad) { orgue.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || Object.values(bad[4])[0]);
+    } });
     await x.ok('Colonnes mal coupées : le délimiteur. Accents abîmés : l’origine du fichier.');
   },
 

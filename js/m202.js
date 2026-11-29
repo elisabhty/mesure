@@ -55,8 +55,29 @@ const def = {
     await x.ok('La référence part du résultat de la requête brute : une seule source à entretenir, et un lien visible entre les deux.');
     $('[data-sec="2"]', card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }));
     await x.pixel('Dans la référence, on va retrouver la structure. Et seulement la structure : les valeurs douteuses restent visibles.');
-    await K2.ask(x, 'Quand ajouter la colonne Ligne_Source ?', [{ t: 'Avant de retirer la moindre ligne', ok: true }, { t: 'À la fin, une fois les lignes nettoyées', msg: 'Après les retraits, M0001 porterait le numéro 1 au lieu de 7 : l’adresse Excel serait perdue.' }]);
-    await x.ok('Avant tout retrait : chaque intervention gardera son numéro de ligne dans le fichier reçu.');
+    /* Chamboule-tout : chaque balle est une étape ; une balle lancée trop tôt montre sa conséquence, puis Pixel dit pourquoi.
+       Renommer et Écarter peuvent s'échanger (les deux supposent la promotion faite) : les deux ordres sont acceptés. */
+    const ETAPES = [['num', 'Colonne d’index, à partir de 1'], ['top', 'Supprimer les 5 lignes du haut'], ['head', 'Promouvoir les en-têtes'], ['ren', 'Renommer 6 en Ligne_Source'], ['excl', 'Écarter la note et le pied']];
+    const TROP_TOT = {
+      top: 'Numérote d’abord : après ce retrait, M0001 porterait le numéro 2 au lieu de 7.',
+      head: 'Le haut du fichier est encore là : la ligne du titre deviendrait les noms de colonnes.',
+      ren: 'La colonne ne s’appelle pas encore 6 : c’est la promotion qui lui donne ce nom.',
+      excl: 'Avant la promotion, la colonne s’appelle encore Column1 : ta règle viserait un nom provisoire.'
+    };
+    const POSE = ['On numérote avant tout retrait : sinon M0001 perd son adresse Excel, la ligne 7.', 'Le haut du fichier part avant la promotion : sinon le titre deviendrait les noms de colonnes.', 'Le haut parti, la ligne 6 donne les noms de colonnes : c’est la promotion.', 'Après la promotion, la colonne d’index s’appelle 6 : on la renomme Ligne_Source.', 'Les marqueurs s’écartent une fois les colonnes nommées : la règle vise ID_Intervention.'];
+    const valide = o => o.slice(0, 3).join() === 'num,top,head' && o.slice(3).sort().join() === 'excl,ren';
+    const stand = window.J.make('chamboule', { family: 'ordre', title: 'Dans quel ordre préparer le fichier ?', items: ETAPES, start: ['head', 'excl', 'num', 'ren', 'top'], key: ETAPES.map(e => e[0]), why: POSE });
+    x.app('jeu202', stand.el); x.todo('Lance les balles dans le bon ordre.');
+    await x.wait({ 'order.change': () => {}, 'order.check': ({ order }) => {
+      if (valide(order)) { stand.lock(); return true; }
+      const k = order.findIndex((id, i) => id !== ETAPES[i][0] && !(i >= 3 && (id === 'ren' || id === 'excl')));
+      return x.oops('', TROP_TOT[order[k]] || POSE[k]);
+    } });
+    await x.ok('1 100 interventions, chacune avec son adresse d’origine.');
+    x.app('lecon', card);
+    await K2.ask(x, `Tu as dupliqué ${BRUT}. Oscar déplace le fichier Excel. Combien de requêtes à corriger ?`, [{ t: 'Deux : la copie garde son propre chemin', ok: true }, { t: 'Une seule : la copie suit la brute', msg: 'La copie a sa propre étape Source : elle garde l’ancien chemin. Avec une référence, tu n’en corriges qu’une.' }]);
+    await K2.ask(x, `Tu ajoutes un filtre dans ${BRUT}. Que voit la référence ${NAME} ?`, [{ t: 'Rien ne change pour elle', msg: 'Une référence part du résultat de la brute : ce que tu y changes se répercute. On ne touche donc plus à la brute.' }, { t: 'Le filtre s’applique aussi', ok: true }]);
+    await x.ok('Une seule source à entretenir : c’est tout l’intérêt de la référence.');
   },
   exs: [
     /* 1 — Construire une branche de préparation */

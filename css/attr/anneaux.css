@@ -1,1 +1,104 @@
-/* Lancer d’anneaux (mission 207) : styles préfixés .attr-anneaux uniquement. Voir js/attr/README.md. */
+/* Lancer d’anneaux : styles préfixés .attr-anneaux uniquement. Voir js/attr/README.md.
+   Position ≠ état : chaque bouteille (<button data-v>) est placée par la grille ; survol, erreur et anneaux se posent sur ses enfants. */
+.attr-anneaux-stand{--aw:26px; --ct:64px; --pad:6px; --pl:9px; --lb:46px; --bois:#C98A4B; --bois-2:#A8682F; --bois-c:#E9BC7F;
+  position:relative; display:grid; grid-template-rows:var(--aw) minmax(0, 1fr) var(--ct); height:100%; border-radius:22px;
+  background:radial-gradient(120% 70% at 50% 0%, #FFF4D6 0%, #FFF9EC 55%, #FDF1DC 100%); box-shadow:inset 0 0 0 .5px rgba(150,100,20,.18)}
+.attr-anneaux-stand.no-sub{--lb:34px}
+
+/* Auvent rayé à festons, avec des ampoules qui s’allument à la fin */
+.attr-anneaux-auvent{position:relative; display:flex; justify-content:space-around; align-items:flex-end; padding:0 8% 1px; border-radius:22px 22px 0 0;
+  background:repeating-linear-gradient(90deg, #E5484D 0 22px, #FFF6F2 22px 44px); box-shadow:inset 0 -1px 0 rgba(160,40,40,.18)}
+.attr-anneaux-auvent::after{content:""; position:absolute; left:0; right:0; top:100%; height:8px;
+  background:radial-gradient(circle at 11px 0, #E5484D 0 10.5px, transparent 11px) 0 0 / 44px 8px repeat-x, radial-gradient(circle at 11px 0, #FFF6F2 0 10.5px, transparent 11px) 22px 0 / 44px 8px repeat-x}
+.attr-anneaux-auvent i{position:relative; z-index:1; width:7px; height:7px; margin-bottom:-11px; border-radius:50%; background:#F6E7B0; box-shadow:0 0 0 1px rgba(150,110,0,.25); transition:background-color .3s, box-shadow .3s}
+.attr-root.fete .attr-anneaux-auvent i{background:#FFE15A; box-shadow:0 0 0 1px rgba(200,150,0,.35), 0 0 8px 2px rgba(255,214,60,.75)}
+
+/* Lots suspendus au fond du stand : seulement s’il reste de la place au-dessus des bouteilles */
+.attr-anneaux-lots{position:absolute; left:0; right:0; top:var(--aw); height:64px; pointer-events:none}
+.attr-anneaux-lots i{position:absolute; top:0; left:var(--l); width:26px; margin-left:-13px; display:flex; flex-direction:column; align-items:center}
+.attr-anneaux-lots i::before{content:""; width:1.5px; height:calc(10px + var(--d)); background:rgba(120,80,20,.35)}
+.attr-anneaux-lots svg{width:26px; height:26px; filter:drop-shadow(0 2px 2px rgba(80,50,10,.2))}
+.attr-anneaux-stand[data-rows="2"] .attr-anneaux-lots{display:none}
+@container scene (max-height: 350px){ .attr-anneaux-lots{display:none} }
+
+/* Caisse : rangées de bouteilles posées sur une planche ; les étiquettes pendent sous la planche */
+.attr-anneaux-caisse{--row:calc(var(--pad) + var(--bh) + var(--pl) + var(--lb));
+  --bh:clamp(46px, calc(100cqh - var(--aw) - var(--ct) - var(--pad) - var(--pl) - var(--lb) - 14px), 128px);
+  align-self:end; margin-bottom:4px; display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:var(--row); column-gap:6px; padding:0 8px;
+  background:linear-gradient(to bottom, transparent calc(var(--pad) + var(--bh)), var(--bois-c) calc(var(--pad) + var(--bh)), var(--bois) calc(var(--pad) + var(--bh) + 3px), var(--bois-2) calc(var(--pad) + var(--bh) + var(--pl)), transparent calc(var(--pad) + var(--bh) + var(--pl))) 0 0 / 100% var(--row) repeat-y}
+.attr-anneaux-stand[data-rows="2"] .attr-anneaux-caisse{--bh:clamp(38px, calc((100cqh - var(--aw) - var(--ct) - 10px) / 2 - var(--pad) - var(--pl) - var(--lb)), 96px)}
+.attr-anneaux-cible{position:relative; display:flex; flex-direction:column; align-items:center; min-width:44px; min-height:44px; padding:var(--pad) 0 0; border-radius:14px;
+  color:var(--encre); -webkit-tap-highlight-color:transparent}
+.attr-anneaux-cible:focus-visible{outline:2px solid var(--encre); outline-offset:-2px}
+.attr-anneaux-b{position:relative; isolation:isolate; flex:none; display:block; height:var(--bh); width:calc(var(--bh) * .4); margin-bottom:var(--pl); transition:filter .2s}
+.attr-anneaux-verre{display:block; width:100%; height:100%; overflow:visible; transform-origin:50% 97%}
+.attr-anneaux-ombre{fill:rgba(80,50,10,.22)}
+.attr-anneaux-corps{fill:var(--t); fill-opacity:.62; stroke:var(--t); stroke-width:1.2; stroke-opacity:.95}
+.attr-anneaux-col{fill:var(--t); stroke:rgba(20,27,60,.25); stroke-width:.6}
+.attr-anneaux-reflet{fill:none; stroke:#fff; stroke-opacity:.6; stroke-width:2.4; stroke-linecap:round}
+.attr-anneaux-etiq{fill:#FFFDF6; stroke:rgba(20,27,60,.12); stroke-width:.6}
+.attr-anneaux-ic{fill:none; stroke:var(--t); stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round}
+.attr-anneaux-pastille{fill:var(--t); fill-opacity:.85}
+/* Anneaux sur le goulot : arc arrière derrière le verre, arc avant devant ; on les allume un par un */
+.attr-anneaux-ar{fill:none; stroke:#F07A5C; stroke-width:3.2; stroke-linecap:round; opacity:0; transition:opacity .15s}
+.attr-anneaux-avant .attr-anneaux-ar{stroke:#E2593A}
+.attr-anneaux-cible[data-r="1"] .r1, .attr-anneaux-cible[data-r="2"] :is(.r1, .r2), .attr-anneaux-cible[data-r="3"] :is(.r1, .r2, .r3){opacity:1}
+/* Compteur (sans solution, ou au-delà de trois anneaux) */
+.attr-anneaux-n{position:absolute; z-index:3; top:-2px; left:calc(100% - 4px); min-width:24px; height:20px; padding:0 6px; border-radius:99px; display:grid; place-items:center;
+  background:#fff; color:var(--encre-2); font-style:normal; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; box-shadow:0 0 0 .5px rgba(20,27,60,.14), 0 2px 6px rgba(20,27,60,.12)}
+.attr-anneaux-n[hidden]{display:none}
+/* Cadenas « Preuve exigée » accroché quand l’anneau tombe sur la bouteille qui le porte */
+.attr-anneaux-cad{position:absolute; z-index:3; left:50%; top:36%; display:flex; flex-direction:column; align-items:center; gap:1px; translate:-50% 0; opacity:0; transition:opacity .2s; pointer-events:none}
+.attr-anneaux-cad svg{width:20px; height:20px; padding:2px; border-radius:6px; background:#141B3C; color:#FFD84A; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; box-shadow:0 2px 5px rgba(20,27,60,.3)}
+.attr-anneaux-cad b{display:block; padding:2px 6px; border-radius:5px; background:#FFFDF6; color:var(--encre); font-size:10.5px; font-weight:700; line-height:1.15; white-space:nowrap; text-align:center;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.2), 0 2px 5px rgba(20,27,60,.15)}
+.attr-anneaux-cible.is-full .attr-anneaux-cad{opacity:1}
+/* Étiquette sous la planche */
+.attr-anneaux-tag{flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; width:100%; height:var(--lb); padding:0 2px; text-align:center}
+.attr-anneaux-tag .attr-lab{display:block; max-width:100%; font-size:13px; font-weight:650; line-height:1.18; letter-spacing:-.01em; color:var(--encre)}
+.attr-anneaux-tag .attr-anneaux-sub{font-size:11.5px; font-weight:500; line-height:1.2; color:var(--gris); letter-spacing:0}
+/* États (sur les enfants) : survol pendant un lancer, erreur (contour, croix : pas seulement la couleur), bouteille gagnée */
+.attr-anneaux-cible.is-over .attr-anneaux-b{filter:drop-shadow(0 0 6px rgba(242,200,17,.95)) drop-shadow(0 0 2px rgba(242,200,17,.9))}
+.attr-anneaux-cible.is-over .attr-anneaux-tag .attr-lab{color:var(--or-t)}
+.attr-anneaux-x{position:absolute; z-index:4; left:50%; top:46%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat; box-shadow:0 0 0 2px #fff}
+.attr-anneaux-cible.is-no .attr-anneaux-x{opacity:1}
+.attr-anneaux-cible.is-no .attr-anneaux-tag .attr-lab:first-child{color:#B4232A}
+.attr-root.fete .attr-anneaux-cible.is-full .attr-anneaux-b{filter:drop-shadow(0 0 7px rgba(255,214,60,.85))}
+
+/* Comptoir : l’anneau à lancer au centre, deux anneaux de réserve, la peluche de la fin */
+.attr-anneaux-comptoir{position:relative; display:flex; justify-content:center; align-items:center; border-radius:0 0 22px 22px;
+  background:linear-gradient(to bottom, var(--bois-c) 0 7px, var(--bois) 7px 10px, #B97A3E 10px, #A8682F); box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.attr-anneaux-prise{position:relative; z-index:2; display:grid; place-items:center; width:112px; height:100%; touch-action:none; cursor:grab}
+.attr-anneaux-prise.is-thrown, .attr-anneaux-prise.is-lifted{opacity:0}
+.attr-anneaux-rg{display:block; width:60px; height:26px; overflow:visible; filter:drop-shadow(0 3px 2px rgba(60,30,0,.35))}
+.attr-anneaux-rg .o{fill:none; stroke:#C9452A; stroke-width:7}
+.attr-anneaux-rg .i{fill:none; stroke:#F07A5C; stroke-width:4.4}
+.attr-anneaux-rg .h{fill:none; stroke:#FFD2C2; stroke-width:1.6; stroke-linecap:round}
+.attr-anneaux-stock{position:absolute; right:18px; bottom:calc(50% - 16px); display:flex; flex-direction:column-reverse; pointer-events:none}
+.attr-anneaux-stock .attr-anneaux-rg{width:42px; height:18px; margin-top:-10px}
+.attr-anneaux-peluche{position:absolute; left:16px; bottom:calc(50% - 26px); width:40px; height:47px; opacity:0; pointer-events:none; transition:opacity .15s}
+.attr-anneaux-peluche svg{display:block; width:100%; height:100%; filter:drop-shadow(0 3px 3px rgba(60,30,0,.3))}
+.attr-root.fete .attr-anneaux-peluche{opacity:1}
+/* Anneau en vol (Web Animations seulement) et double qui suit le doigt */
+.attr-anneaux-vol{position:absolute; z-index:6; left:0; top:0; width:60px; height:26px; opacity:0; pointer-events:none; transform-origin:50% 50%}
+.attr-lift.attr-anneaux-lift{display:grid; place-items:center; background:none; box-shadow:none; border-radius:0}
+.attr-lift.attr-anneaux-lift .attr-anneaux-rg{filter:drop-shadow(0 10px 8px rgba(60,30,0,.28))}
+
+/* Carte : espaces rendus visibles */
+.attr-anneaux .attr-card .attr-anneaux-sp{color:var(--or-i); letter-spacing:.06em; font-weight:700}
+
+/* Version compacte (iPhone SE, panneau du bas) : on réduit le décor, jamais le texte */
+@container scene (max-height: 330px){
+  .attr-anneaux-stand{--aw:12px; --ct:50px; --pad:4px; --pl:7px}
+  .attr-anneaux-auvent i{display:none}
+  .attr-anneaux-auvent::after{height:6px}
+  .attr-anneaux-stock{right:12px}
+  .attr-anneaux-peluche{width:34px; height:40px; left:12px; bottom:calc(50% - 22px)}
+}
+@container scene (max-height: 250px){
+  .attr-anneaux-stand{--aw:0px; --ct:44px}
+  .attr-anneaux-auvent{visibility:hidden}
+  .attr-anneaux-auvent::after{display:none}
+  .attr-anneaux-stock{display:none}
+}

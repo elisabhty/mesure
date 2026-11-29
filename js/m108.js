@@ -162,13 +162,35 @@ const def = {
     await x.ok('7 billets seniors, 224 € TTC.');
     await x.pixel('Senior et Étudiant dans un même segment : on garde les ventes de l’une OU l’autre catégorie.');
     await x.pixel('Avec une période dans un deuxième segment, chaque vente doit respecter les deux : c’est ET.');
-    await K.jeu(x, { app: 'jeu108', title: 'OU ou ET ?', btn: 'Vérifier', todo: 'Envoie chaque sélection vers OU ou vers ET.',
-      options: [['ou', 'OU : l’une ou l’autre'], ['et', 'ET : les deux à la fois']],
-      rows: [['a', 'Senior et Étudiant cochés dans le même segment', 'ou', 'Dans un même segment, chaque valeur cochée s’ajoute : OU.'], ['b', 'Web dans le segment Canal, Senior dans le segment Type_Billet', 'et', 'Deux segments différents : chaque vente doit respecter les deux, ET.'], ['c', 'Adulte et Enfant cochés dans le segment Type_Billet', 'ou', 'Deux valeurs d’un même segment : l’une OU l’autre.'], ['d', 'Étudiant dans un segment, une période dans un autre', 'et', 'Un critère par segment : les ventes doivent respecter les deux, ET.']] });
-    await x.ok('Même segment : OU. Segments différents : ET.');
+    /* Portillons du parc : le plan dit la portée (manège = visuel, zone = page, parc = toutes les pages, borne = segment,
+       dépôt de livraison = Power Query) ; l'île des entrées n'a pas de pont (table sans relation).
+       filtres : [id, demande, endroit, sous-ligne, explication selon l'endroit choisi (_ : explication générale, pour le rejeu)] */
+    const LIEUX = ['pq', 'visuel', 'segment', 'page', 'rapport'], PRONO = ['p27', 'pbaisse', 'p0'];
+    const avant = 'Un filtre de rapport cache ces lignes, mais elles restent dans le modèle. Il faut les arrêter avant.';
+    const filtres = [
+      ['adultes', 'Un seul tableau, limité aux adultes', 'visuel', 'Lola garde le reste intact', { page: 'Sur cette page, toutes les cartes passeraient aux adultes. Lola ne veut changer qu’un tableau.', rapport: 'Sur toutes les pages, tout le rapport passerait aux adultes. Lola ne veut changer qu’un tableau.', segment: 'Un segment filtre toute la page, et à la main. Lola veut un seul tableau limité, pour de bon.', pq: 'Dans Power Query, les autres catégories quitteraient le modèle. Lola veut juste un tableau limité.', _: 'Un seul tableau doit changer : le filtre se pose sur ce visuel, pas plus large.' }],
+      ['web', 'Toute la page Vue générale sur le Web', 'page', 'Mais pas la page Détail des ventes', { visuel: 'Sur ce visuel, un seul tableau passerait au Web. Gabriel veut toute la page Vue générale.', rapport: 'Sur toutes les pages, Détail des ventes serait filtrée aussi. Gabriel veut la garder complète.', segment: 'Un segment laisse choisir le canal à la main. Gabriel veut le Web fixé, sans y penser.', pq: 'Dans Power Query, les autres canaux quitteraient le modèle, page Détail des ventes comprise.', _: 'Toute la page, mais pas les autres : le filtre se pose au niveau de la page.' }],
+      ['periode', 'Victoria choisit elle-même la période', 'segment', 'Sans ouvrir le volet Filtres', { visuel: 'Un filtre de visuel est rangé dans le volet Filtres. Victoria veut choisir à la main, sur la page.', page: 'Un filtre de page est caché dans le volet Filtres. Victoria veut un sélecteur posé sur la page.', rapport: 'Un filtre sur toutes les pages est rangé dans le volet. Victoria veut un sélecteur posé sur la page.', pq: 'Dans Power Query, la période serait fixée avant le chargement. Victoria veut la changer elle-même.', _: 'Choisir soi-même, sans ouvrir le volet : c’est le rôle d’un segment, posé sur la page.' }],
+      ['etud', 'Tout le rapport en Étudiant', 'rapport', 'Détail des ventes compris', { visuel: 'Sur ce visuel, un seul tableau changerait. Tout le rapport doit passer en Étudiant, détail compris.', page: 'Sur cette page seulement : Détail des ventes resterait sur tous les billets.', segment: 'Un segment ne filtre que sa page : Détail des ventes resterait sur tous les billets.', pq: 'Dans Power Query, les autres billets quitteraient le modèle pour de bon. Ici, on les écarte du rapport.', _: 'Toutes les pages, détail compris : le filtre se pose sur toutes les pages.' }],
+      ['test', 'Ne plus jamais charger les ventes de test', 'pq', 'Elles n’ont rien à faire dans le modèle', { visuel: avant, page: avant, rapport: avant, segment: 'Un segment cache les ventes de test à la demande : elles restent dans le modèle. Il faut les arrêter avant.', _: 'Un filtre de rapport cache les lignes sans les retirer : pour ne jamais les charger, Power Query.' }],
+      ['entrees', 'Et la carte Entrées ?', 'p27', 'Étudiant, sur toutes les pages', { pbaisse: 'Rien ne baisse : sa table n’est reliée à rien, le filtre ne l’atteint pas. Regarde l’île : aucun pont.', p0: 'Rien ne s’éteint : sa table n’est reliée à rien, le filtre ne l’atteint pas. Regarde l’île : aucun pont.', _: 'Sa table n’est reliée à rien : aucun filtre ne l’atteint. Regarde l’île, sans pont.' }]
+    ];
+    const parc = window.J.make('portillons', { title: 'Où poser chaque filtre ?', ev: 'jeu',
+      options: [['pq', 'Power Query'], ['visuel', 'Sur ce visuel'], ['segment', 'Un segment'], ['page', 'Sur cette page'], ['rapport', 'Sur toutes les pages'], ['p27', 'Reste à 27'], ['pbaisse', 'Baisse'], ['p0', 'Tombe à 0']],
+      scene: { lieux: { pq: 'le dépôt de livraison', visuel: 'le manège', segment: 'la borne', page: 'la porte de la zone', rapport: 'l’entrée du parc' },
+        choices: Object.fromEntries(filtres.map(r => [r[0], PRONO.includes(r[2]) ? PRONO : LIEUX])), ile: { titre: 'Entrées', valeur: '27' } },
+      rows: filtres.map(r => ({ id: r[0], t: r[1], sub: r[3] })), key: Object.fromEntries(filtres.map(r => [r[0], r[2]])), why: Object.fromEntries(filtres.map(r => [r[0], r[4]._])),
+      rappel: [['Sur ce visuel :', 'un seul visuel.'], ['Sur cette page :', 'tous les visuels de la page.'], ['Sur toutes les pages :', 'tout le rapport.'], ['Segment :', 'un filtre posé sur la page, qu’on règle soi-même.'], ['Power Query :', 'les lignes ne sont pas chargées.']] });
+    x.app('jeu108', parc.el); x.todo('Installe chaque filtre au bon endroit du parc.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = filtres.find(r => values[r[0]] !== r[2]);
+      if (!bad) { parc.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || bad[4]._);
+    } });
+    await x.ok('Un filtre agit sur tout ce qui se trouve derrière son portillon, jamais sur une table sans relation.');
     x.app('lecon');
     show(5);
-    await x.pixel('Dernier point : nos trois tables ne sont pas reliées. Un filtre sur la billetterie ne se transmet ni aux entrées ni aux passages.');
+    await x.pixel('Tu l’as vu avec l’île : nos tables ne sont pas reliées. Filtrer les billets ne touche ni les entrées ni les passages.');
     await x.pixel('Les relier, ce sera pour plus tard.');
   },
 

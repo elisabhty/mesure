@@ -943,7 +943,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 async function playArcade(x, a) {
   /* Toutes les attractions passent par le registre (js/attr/) ; un kind non enregistré rejoue l'ancien moteur */
   const J = window.J, mk = (spec) => J.make ? J.make(a.kind, spec) : (spec.items ? J.order(spec) : J.tri(spec));
-  const extra = { ...(a.scene ? { scene: a.scene } : {}), ...(a.rappel ? { rappel: a.rappel } : {}) };
+  const extra = { ...(a.scene ? { scene: a.scene } : {}), ...(a.rappel ? { rappel: a.rappel } : {}), ...(a.rest != null ? { rest: a.rest } : {}), ...(a.seq != null ? { seq: a.seq } : {}) };
   if (a.items) {
     const name = id => fr((a.items.find(i => String(i[0]) === String(id)) || [])[1] || id);
     let start = shuffle(a.key); if (start.join() === a.key.join()) start = start.slice(1).concat(start[0]);

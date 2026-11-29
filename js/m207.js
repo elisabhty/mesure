@@ -40,27 +40,24 @@ const def = {
   leconTitre: 'Remplacer une écriture ou changer un fait ?',
   async lecon(x) {
     const card = K.lesson('Leçon', 'Trois gestes très différents', `
-      <div class="flow-row" style="grid-template-columns:1fr"><div class="flow-box on"><b>Nettoyage</b><small>« dragon » entouré d’espaces → « dragon » : on retire les espaces au début et à la fin</small></div><div class="flow-box on"><b>Écriture officielle</b><small>« dragon » → « Dragon » : la bonne écriture vient de la liste officielle (on dit aussi nomenclature)</small></div><div class="flow-box"><b>Changement d’un fait</b><small>« Planifiée » → « Terminée » : un changement de fait, qui exige une preuve</small></div></div>
-      <div data-sec="2" style="display:none; margin-top:14px"></div>`);
+      <div class="flow-row" style="grid-template-columns:1fr"><div class="flow-box on"><b>Nettoyage</b><small>« dragon » entouré d’espaces → « dragon » : on retire les espaces au début et à la fin</small></div><div class="flow-box on"><b>Écriture officielle</b><small>« dragon » → « Dragon » : la bonne écriture vient de la liste officielle (on dit aussi nomenclature)</small></div><div class="flow-box"><b>Changement d’un fait</b><small>« Planifiée » → « Terminée » : un changement de fait, qui exige une preuve</small></div></div>`);
     x.app('lecon', card);
-    const sc = card.firstElementChild;
     await x.pixel('Une normalisation peut rendre une valeur plus cohérente. Elle ne doit pas décider qu’une intervention est terminée.');
     await x.say('oscar', 'Même si sa date est ancienne ?');
-    await x.pixel('Oui. Une date passée ne prouve pas l’exécution : l’intervention a pu être reportée, ou le statut mis à jour en retard. À toi de classer quatre changements.');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quel geste ?', btn: 'Vérifier', options: [['net', 'Nettoyage'], ['nom', 'Liste officielle'], ['fait', 'Refusé sans preuve']],
-      rows: [['a', '« Wonder Wheel  » → « Wonder Wheel »', 'Espace final retiré'], ['b', '« terminee » → « Terminée »', 'Écriture officielle du statut'], ['c', '« Planifiée » → « Terminée »', 'La date est passée'], ['d', '« dragon » → « Dragon »', 'Écriture de la liste officielle']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
-    const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
-    requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
-    const SOL = { a: 'net', b: 'nom', c: 'fait', d: 'nom' };
-    x.todo('Classe les quatre changements.');
-    await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
-      if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Classe les quatre changements.');
-      const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
-      if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('c')) return x.oops('', 'Passer de Planifiée à Terminée change un fait : il faut une preuve d’exécution.');
-      if (bad.includes('b') || bad.includes('d')) return x.oops('', 'Choisir l’écriture officielle, c’est appliquer la liste officielle.');
-      return x.oops('', 'Retirer un espace en bout de texte ne change que la présentation.');
-    } });
+    await x.pixel('Oui. Une date passée ne prouve pas l’exécution : l’intervention a pu être reportée, ou le statut mis à jour en retard. Six changements t’attendent au stand.');
+    /* Lancer d’anneaux : un anneau par changement ; « · » montre un espace en trop */
+    await K.jeu(x, { app: 'jeu207', attr: 'anneaux', title: 'Quel changement accepter ?', todo: 'Lance l’anneau sur la bonne bouteille.',
+      options: [['net', 'Nettoyage'], ['nom', 'Liste officielle'], ['fait', 'Refusé sans preuve']],
+      rows: [
+        ['a', '« Wonder Wheel·· » → « Wonder Wheel »', 'net', 'On retire juste des espaces au bout : le sens ne change pas.', 'Deux espaces en fin de nom'],
+        ['b', '« dragon » → « Dragon »', 'nom', 'La bonne écriture vient de la liste officielle, pas d’une majuscule automatique.', 'Colonne Attraction'],
+        ['c', '« Planifiée » → « Terminée »', 'fait', 'Ça change un fait : l’intervention a pu être reportée. Il faut une preuve.', 'La date est passée'],
+        ['d', '« terminee » → « Terminée »', 'nom', 'Même statut, sans accent : la liste officielle dit « Terminée ».', 'Colonne Statut'],
+        ['e', '« Dragon Junior » → « Dragon »', 'fait', 'Contenir « Dragon » ne fait pas Dragon : autre manège, ou ancien nom ?', 'Il contient le mot Dragon'],
+        ['f', '« Non terminée » → « Terminée »', 'fait', 'Le statut serait inversé : on compare des valeurs entières, jamais des morceaux.', 'Règle : contient « termin »']],
+      scene: { icon: { net: 'brosse', nom: 'livre', fait: 'cadenas' }, sub: { net: 'même sens', nom: 'bonne écriture', fait: 'un fait change' }, lock: 'fait', lockText: 'Preuve exigée' },
+      rappel: [['Nettoyage :', 'on retire des espaces en trop, le sens ne change pas.'], ['Liste officielle :', 'elle donne la bonne écriture de chaque valeur.'], ['Fait :', 'changer un statut ou une date, ça exige une preuve.']] });
+    await x.ok('On nettoie, on suit la liste officielle, et on refuse ce qui change un fait.');
     await K2.ask(x, 'Remplacer « Correctif » partout où le mot apparaît : bonne idée ?', [{ t: 'Non : on remplace la valeur entière, dans la bonne colonne', ok: true }, { t: 'Oui, c’est plus rapide', msg: 'Un remplacement partiel modifierait aussi des phrases ou des catégories plus longues.' }]);
     await x.ok('La bonne écriture vient de la liste officielle, pas d’une majuscule automatique : Dragon, Wonder Wheel, Préventive, Terminée.');
     await x.pixel('Dans Remplacer les valeurs, c’est l’option Respecter le contenu de la cellule entière. Nous, on va plus loin : une fonction qui compare des valeurs entières, pour plusieurs colonnes à la fois.');

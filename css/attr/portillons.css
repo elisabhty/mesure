@@ -1,1 +1,127 @@
-/* Portillons du parc (mission 108) : styles préfixés .attr-portillons uniquement. Voir js/attr/README.md. */
+/* Portillons du parc (mission 108) : styles préfixés .attr-portillons uniquement. Voir js/attr/README.md.
+   Les endroits sont placés par la grille du plan ; leur état (survol, erreur, filtre posé) se pose sur l'enfant .attr-portillons-pan. */
+
+/* La demande en cours est dans la scène : la place de la carte par défaut revient au plan */
+.attr-portillons .attr-slot{display:none !important}
+
+.attr-portillons-plan{position:absolute; inset:0; display:flex; flex-direction:column}
+.attr-portillons-guichet{flex:none; position:relative; padding:0 0 10px}
+
+/* ───────── La demande de filtre (mêmes textes que la carte par défaut du socle) ───────── */
+.attr-portillons-demande{position:relative; z-index:2; flex-direction:row; align-items:center; gap:11px; min-height:var(--demande-h, 72px); margin:0 4px; padding:12px 38px 12px 12px; border-radius:16px;
+  background:#fff; box-shadow:inset 0 0 0 .5px rgba(20,27,60,.1), 0 2px 4px rgba(20,27,60,.06), 0 10px 22px rgba(20,27,60,.12); touch-action:none}
+.attr-portillons-ico{flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--or-3); color:var(--or-i)}
+.attr-portillons-ico svg{width:15px; height:15px}
+.attr-portillons-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.attr-portillons-demande .attr-k{top:10px; right:12px}
+.attr-portillons-demande.is-no{box-shadow:inset 0 0 0 2px var(--alerte), 0 10px 22px rgba(229,72,77,.18)}
+.attr-portillons-demande.is-done{justify-content:center; padding:10px 14px; background:none; box-shadow:none; cursor:default}
+.attr-portillons-fin{display:inline-flex; align-items:center; gap:7px; padding:7px 14px 8px 10px; border-radius:18px; background:#FFF7D1; color:var(--or-t); font-size:14px; font-weight:650; text-align:center}
+.attr-portillons-fin::before{content:""; flex:none; width:18px; height:18px; border-radius:50%; background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23141B3C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.attr-portillons-mesure{position:absolute; left:4px; top:0; visibility:hidden; pointer-events:none}
+.attr-portillons-mesure .attr-portillons-demande{min-height:0 !important; margin:0}
+.attr-portillons-lift{border-radius:16px; background:#fff}
+
+/* ───────── Le plan : pelouse, parc clôturé, deux zones (pages), étang et île ───────── */
+.attr-portillons-carte{position:relative; flex:1; min-height:0; display:grid; isolation:isolate; padding:8px 6px 6px; border-radius:22px; overflow:hidden;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, .92fr);
+  grid-template-rows:minmax(52px, 1fr) 10px minmax(64px, 1.35fr) 52px 52px;
+  grid-template-areas:"depot depot etang" ". . ." "man borne detail" "pzone pzone detail" "entree entree entree";
+  background:radial-gradient(circle at 25% 35%, rgba(98,160,80,.10) 0 1.5px, transparent 2px) 0 0 / 24px 24px, linear-gradient(180deg, #EAF5E3, #DFEFD5);
+  box-shadow:inset 0 0 0 .5px rgba(60,110,50,.14)}
+.attr-portillons-parc{grid-row:2 / 6; grid-column:1 / 4; margin:0 0 26px; border-radius:18px; background:rgba(255,255,255,.34);
+  box-shadow:inset 0 0 0 2.5px #fff, inset 0 0 0 4px #C7B48F, 0 1px 0 rgba(255,255,255,.6)}
+.attr-portillons-zone{grid-row:3 / 5; margin:8px 6px 26px; border-radius:14px; background:rgba(255,255,255,.42); border:1.5px dashed rgba(180,138,0,.55)}
+.attr-portillons-zone.is-vue{grid-column:1 / 3}
+.attr-portillons-zone.is-detail{grid-column:3 / 4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:16px 4px 4px}
+.attr-portillons-zone.is-detail .attr-portillons-ic{width:26px; height:26px}
+.attr-portillons-tag{position:absolute; left:8px; top:-9px; padding:1px 7px; border-radius:99px; background:#fff; font-size:10.5px; font-weight:650; color:var(--encre-2); line-height:1.5; white-space:nowrap; box-shadow:0 0 0 .5px rgba(20,27,60,.12)}
+.attr-portillons-parc, .attr-portillons-zone{position:relative}
+.attr-portillons-parc > .attr-portillons-tag{left:12px; top:-8px; color:#6A4FE0}
+.attr-portillons-zone.is-detail > .attr-portillons-tag{position:static; white-space:normal; text-align:center; line-height:1.25; padding:2px 6px; order:2}
+/* Étang et île (le bâtiment des entrées) : aucun pont ne la relie au parc */
+.attr-portillons-etang{grid-area:etang; position:relative; margin:2px 0 6px 8px; border-radius:46% 54% 50% 50% / 55% 50% 50% 45%; background:radial-gradient(ellipse at 40% 35%, #C9E8FB, #A9D7F4 70%); box-shadow:inset 0 0 0 2px #F2E5C2; display:grid; place-items:center; transition:box-shadow .2s}
+.attr-portillons-ile{display:flex; flex-direction:column; align-items:center; padding:4px 10px 5px; border-radius:14px; background:#F6EBCB; box-shadow:0 0 0 2px #EADCB4; transition:background-color .2s, box-shadow .2s}
+.attr-portillons-ile b{font-size:17px; font-weight:750; line-height:1.1; color:var(--encre); font-variant-numeric:tabular-nums}
+.attr-portillons-ile small{font-size:10.5px; font-weight:600; color:var(--encre-2); line-height:1.2}
+.attr-portillons-ile.is-ok{background:#FFF7D1; box-shadow:0 0 0 2px var(--or), 0 0 16px rgba(242,200,17,.5)}
+.attr-portillons-pont{position:absolute; left:-12px; bottom:2px; width:22px; height:22px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat; box-shadow:0 0 0 2px #fff}
+.attr-portillons-etang.is-sanspont .attr-portillons-pont{opacity:1}
+.attr-portillons-allee{grid-row:4 / 6; grid-column:1 / 4; justify-self:center; width:16px; margin:24px 0 24px; border-radius:8px; background:#EFE2C2; opacity:.8}
+
+/* ───────── Les endroits (cibles) : un panneau avec l'icône du lieu, le terme Power BI et le lieu du parc ───────── */
+.attr-portillons-lieu{position:relative; z-index:2; display:flex; min-width:44px; min-height:44px; margin:4px; padding:0; border-radius:14px; text-align:left; -webkit-tap-highlight-color:transparent}
+.attr-portillons-lieu:disabled{cursor:default}
+.attr-portillons-pan{position:relative; flex:1; display:flex; align-items:center; gap:7px; min-width:0; padding:6px 9px; border-radius:14px;
+  background:rgba(255,255,255,.95); box-shadow:inset 0 0 0 .5px rgba(20,27,60,.1), 0 1px 2px rgba(20,27,60,.07), 0 5px 14px rgba(40,80,50,.14); transition:background-color .2s, box-shadow .2s, opacity .2s}
+.attr-portillons-ic{flex:none; width:22px; height:22px}
+.attr-portillons-mots{display:flex; flex-direction:column; min-width:0}
+.attr-portillons-lieu .attr-lab{font-size:13.5px; font-weight:650; line-height:1.18; letter-spacing:-.01em; color:var(--encre)}
+.attr-portillons-mots small{font-size:11px; font-weight:500; line-height:1.2; color:var(--gris)}
+/* Manège et borne : icône au-dessus, dans leur case de la zone */
+.attr-portillons-lieu.is-visuel, .attr-portillons-lieu.is-segment{align-self:center; margin:16px 6px 4px}
+.attr-portillons-lieu.is-visuel .attr-portillons-pan, .attr-portillons-lieu.is-segment .attr-portillons-pan{min-height:min(96px, 100%)}
+.attr-portillons-lieu.is-visuel .attr-portillons-pan, .attr-portillons-lieu.is-segment .attr-portillons-pan{flex-direction:column; justify-content:center; text-align:center; gap:3px; padding:6px 5px}
+.attr-portillons-lieu.is-visuel .attr-portillons-mots, .attr-portillons-lieu.is-segment .attr-portillons-mots{align-items:center}
+.attr-portillons-lieu.is-visuel{margin-left:12px} .attr-portillons-lieu.is-segment{margin-right:12px}
+/* Porte de la zone et entrée du parc : à cheval sur la clôture */
+.attr-portillons-lieu.is-page{justify-self:center; align-self:center; width:min(100% - 12px, 200px); margin:0}
+.attr-portillons-lieu.is-rapport{justify-self:center; align-self:center; width:min(100% - 12px, 220px); margin:0}
+.attr-portillons-lieu.is-page .attr-portillons-pan, .attr-portillons-lieu.is-rapport .attr-portillons-pan{min-height:44px}
+.attr-portillons-lieu.is-pq{align-self:center; margin:2px 0 6px}
+.attr-portillons-lieu.is-pq .attr-portillons-pan{min-height:48px}
+
+/* Filtre posé : un entonnoir doré (et leur nombre), à l'angle du panneau */
+.attr-portillons-pose{position:absolute; bottom:-7px; right:-6px; display:none; align-items:center; gap:1px; height:20px; min-width:20px; padding:0 5px; border-radius:99px; background:var(--or); color:var(--encre); box-shadow:0 0 0 2px #fff}
+.attr-portillons-pose svg{width:11px; height:11px}
+.attr-portillons-pose i{font-style:normal; font-size:11px; font-weight:750}
+.attr-portillons-pose i:empty{display:none}
+.attr-portillons-lieu.is-pose .attr-portillons-pose{display:inline-flex}
+.attr-portillons-croix{position:absolute; top:-7px; left:-6px; width:20px; height:20px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; box-shadow:0 0 0 2px #fff}
+button[data-v]:active .attr-portillons-pan{background:var(--or-3)}
+button[data-v].is-over .attr-portillons-pan{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or), 0 8px 18px rgba(180,138,0,.2)}
+button[data-v].is-no .attr-portillons-pan{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte), 0 6px 16px rgba(229,72,77,.16)}
+button[data-v].is-no .attr-portillons-croix{opacity:1}
+button[data-v]:focus-visible{outline:none}
+button[data-v]:focus-visible .attr-portillons-pan{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--encre)}
+.attr-root.fete .attr-portillons-pan{box-shadow:inset 0 0 0 1.5px rgba(242,200,17,.85), 0 0 14px rgba(242,200,17,.35)}
+
+/* ───────── Portée : la partie du parc qu'un filtre posé là atteint (dorée si juste, rouge si faux) ───────── */
+.attr-portillons-portee{position:relative; z-index:1; pointer-events:none; border-radius:14px; opacity:0; transition:opacity .22s}
+.attr-portillons-portee.is-man{grid-area:man; margin:12px 8px 0 8px}
+.attr-portillons-portee.is-borne{grid-area:borne; margin:12px 8px 0 8px}
+.attr-portillons-portee.is-depot{grid-area:depot; margin:0 -2px 4px}
+.attr-portillons-portee.is-pzone{grid-row:3 / 5; grid-column:1 / 3; margin:8px 6px 26px}
+.attr-portillons-portee.is-entree{grid-row:2 / 6; grid-column:1 / 4; margin:0 0 26px; border-radius:18px}
+.attr-portillons-portee.is-ok{opacity:1; background:rgba(242,200,17,.22); box-shadow:inset 0 0 0 2.5px rgba(242,200,17,.9), 0 0 20px rgba(242,200,17,.35)}
+.attr-portillons-portee.is-faux{opacity:1; background:rgba(229,72,77,.13); box-shadow:inset 0 0 0 2.5px rgba(229,72,77,.75)}
+.attr-portillons-etang.is-ok{box-shadow:inset 0 0 0 2px #F2E5C2}
+
+/* ───────── Prédiction : trois réponses posées sur le parc ───────── */
+.attr-portillons-prono{grid-row:3 / 5; grid-column:1 / 4; z-index:3; display:none; align-items:center; justify-content:center; gap:7px; margin:6px 4px 28px; padding:8px; border-radius:16px;
+  background:linear-gradient(165deg, rgba(255,255,255,.9), rgba(255,255,255,.78)); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 8px 20px rgba(20,27,60,.12)}
+.attr-portillons-plan.is-prono .attr-portillons-prono{display:flex}
+.attr-portillons-rep{flex:1 1 0; display:flex; min-width:44px; min-height:52px; border-radius:14px; text-align:center}
+.attr-portillons-rep[hidden]{display:none}
+.attr-portillons-rep .attr-portillons-pan{justify-content:center; padding:6px 6px}
+.attr-portillons-rep .attr-lab{font-size:14px; font-weight:650; line-height:1.2}
+/* Pendant la prédiction, les endroits s'effacent (sauf l'entrée du parc, où le filtre Étudiant est posé) */
+.attr-portillons-plan.is-prono .attr-portillons-lieu:not(.is-rapport) .attr-portillons-pan{opacity:.45}
+
+/* ───────── Version compacte (iPhone SE) : on réduit le décor, jamais le texte ───────── */
+@container scene (max-height: 420px){
+  .attr-portillons-guichet{padding-bottom:7px}
+  .attr-portillons-demande{padding:9px 36px 9px 10px; gap:9px}
+  .attr-portillons-ico{width:26px; height:26px}
+  .attr-portillons-carte{grid-template-rows:minmax(48px, 1fr) 8px minmax(60px, 1.2fr) 48px 48px; padding:6px 5px 4px; border-radius:18px}
+  .attr-portillons-parc, .attr-portillons-portee.is-entree{margin-bottom:24px}
+  .attr-portillons-zone, .attr-portillons-portee.is-pzone{margin:6px 5px 24px}
+  .attr-portillons-lieu.is-visuel, .attr-portillons-lieu.is-segment{margin-top:13px}
+  .attr-portillons-ic{width:20px; height:20px}
+  .attr-portillons-lieu .attr-lab{font-size:13px}
+  .attr-portillons-zone.is-detail .attr-portillons-ic{width:22px; height:22px}
+  .attr-portillons-prono{margin:5px 3px 26px; padding:6px; gap:5px}
+  .attr-portillons-rep{min-height:48px}
+}

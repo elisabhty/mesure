@@ -1,1 +1,57 @@
-/* Labyrinthe des portes (mission 205) : styles préfixés .attr-portes uniquement. Voir js/attr/README.md. */
+/* Labyrinthe des quatre portes (mission 205) : styles préfixés .attr-portes uniquement. Voir js/attr/README.md.
+   Un jardin de haies vu de face : l'allée sablée monte de l'entrée (en bas) vers la porte 4 (en haut).
+   Position ≠ état : les portes sont placées par le flux ; ✓ / ✕, registre et survol se posent sur les enfants (.attr-portes-haie, .attr-portes-grille). */
+.attr-portes-jardin{position:relative; height:100%; display:flex; flex-direction:column; padding:8px 8px 4px; border-radius:22px; overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 0%, #E2F3E5, #F3FAF1 70%); box-shadow:inset 0 0 0 1px rgba(47,122,69,.12)}
+.attr-portes-allee{position:absolute; left:15px; width:42px; top:0; bottom:0; z-index:0;
+  background:linear-gradient(90deg, rgba(222,192,128,.0), #EED9A6 18%, #F6E8C6 50%, #EED9A6 82%, rgba(222,192,128,0))}
+.attr-portes-murs{position:relative; z-index:1; flex:1 1 auto; min-height:0; display:flex; flex-direction:column-reverse; justify-content:center}
+.attr-portes-mur{flex:1 1 0; display:flex; min-height:46px; max-height:68px}
+.attr-portes-pas{flex:0 1 16px; min-height:6px; position:relative}
+.attr-portes-pas::before{content:""; position:absolute; left:30px; top:50%; width:8px; height:8px; margin-top:-2px; border-left:2px solid #B9935A; border-top:2px solid #B9935A; transform:rotate(45deg); opacity:.75}
+.attr-portes-porte{flex:1; display:flex; min-width:44px; min-height:44px; padding:0; border-radius:16px; color:#fff; text-align:left; -webkit-tap-highlight-color:transparent}
+.attr-portes-haie{flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:4px 8px 4px 6px; border-radius:16px;
+  background:radial-gradient(circle at 30% 35%, rgba(255,255,255,.09) 0 2.5px, transparent 3.5px) 0 0 / 13px 11px, linear-gradient(180deg, #4A9C60, #2E7746);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 3px 8px rgba(30,80,45,.22); transition:box-shadow .2s, background-color .2s}
+.attr-portes-porte.is-over .attr-portes-haie{box-shadow:inset 0 0 0 2.5px var(--or), 0 0 0 3px rgba(242,200,17,.4)}
+.attr-portes-porte.is-no .attr-portes-haie{box-shadow:inset 0 0 0 2.5px #FFB0B2, 0 0 0 3px rgba(229,72,77,.55)}
+.attr-portes-porte:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-portes-grille{position:relative; flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#F6E8C6; color:#6E4A26;
+  box-shadow:inset 0 0 0 1.5px rgba(110,74,38,.35); transition:background-color .2s, box-shadow .25s}
+.attr-portes-grille svg{width:24px; height:24px}
+.attr-portes-marque{position:absolute; right:-4px; top:-4px; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:11.5px; font-weight:800; line-height:1; color:#fff; opacity:0; transition:opacity .12s}
+.attr-portes-porte.is-pass .attr-portes-marque{opacity:1; background:var(--menthe-t)}
+.attr-portes-porte.is-pass .attr-portes-grille{background:#DDF3E6}
+.attr-portes-porte.is-stop .attr-portes-marque{opacity:1; background:var(--alerte)}
+.attr-portes-porte.is-stop .attr-portes-grille{background:#FFE3E3; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-portes-txt{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px}
+.attr-portes-txt b{font-size:15px; font-weight:700; line-height:1.2; letter-spacing:-.01em; white-space:nowrap}
+.attr-portes-txt b em{display:inline-grid; place-items:center; width:19px; height:19px; margin-right:2px; border-radius:50%; background:rgba(255,255,255,.24); font-style:normal; font-size:11.5px; font-weight:700; vertical-align:1px}
+.attr-portes-txt small{font-size:12.5px; line-height:1.25; color:#E6F5EA; font-weight:500}
+.attr-portes-registre{flex:none; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:3px}
+.attr-portes-registre i{font-style:normal; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:11px; line-height:16px; padding:0 6px; border-radius:6px; white-space:nowrap;
+  background:#FFF7D1; color:var(--encre); box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.attr-portes-entree{position:relative; z-index:1; flex:none; height:22px; display:flex; align-items:flex-end}
+.attr-portes-entree span{width:58px; margin-left:7px; text-align:center; font-size:11.5px; font-weight:700; color:#8A6431; letter-spacing:.02em}
+.attr-portes-jeton{position:absolute; left:0; top:0; z-index:6; padding:2px 8px; border-radius:99px; background:#fff; color:var(--encre); white-space:nowrap; pointer-events:none; opacity:0;
+  font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:12px; font-weight:600; line-height:16px; box-shadow:0 3px 10px rgba(20,27,60,.28), inset 0 0 0 1.5px var(--or)}
+/* Victoire : les lanternes des portes s'allument */
+.attr-portes-jardin.is-fete .attr-portes-grille{background:#FFF1B8; box-shadow:inset 0 0 0 1.5px rgba(180,138,0,.45), 0 0 14px 2px rgba(242,200,17,.55)}
+.attr-portes .attr-card{background:linear-gradient(90deg, #2E7746 0 5px, #fff 5px)}
+
+/* Versions compactes (iPhone SE, rejeu) : on réduit le décor, jamais le texte */
+@container scene (max-height: 300px){
+  .attr-portes-jardin{padding:5px 6px 2px; border-radius:20px}
+  .attr-portes-allee{left:12px; width:38px}
+  .attr-portes-mur{min-height:44px}
+  .attr-portes-pas{flex-basis:6px; min-height:4px}
+  .attr-portes-pas::before{display:none}
+  .attr-portes-haie{padding:2px 7px 2px 5px; gap:7px}
+  .attr-portes-grille{width:34px; height:34px}
+  .attr-portes-grille svg{width:21px; height:21px}
+  .attr-portes-txt b{font-size:14px}
+  .attr-portes-txt small{font-size:11.5px}
+  .attr-portes-registre i{font-size:10.5px; line-height:14px}
+  .attr-portes-entree{height:16px}
+  .attr-portes-entree span{font-size:10.5px; margin-left:4px}
+}

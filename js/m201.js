@@ -60,11 +60,20 @@ const def = {
     await x.wait({ 'lab.xl': v => { if (v === '6') { $('[data-xl="6"]', card).classList.add('hot'); return true; } return x.oops('', v === '1' ? 'Ligne 1, c’est le titre de l’export, pas un nom de colonne.' : v === '7' ? 'M0001 est la première intervention : les noms sont juste au-dessus.' : 'Cherche la ligne qui nomme les colonnes : ID_Intervention, Attraction…'); } });
     await x.ok('Ligne 6. Au-dessus : un titre, des notes et une ligne vide. Plus bas, un commentaire et un total se glissent parmi les interventions.');
     show(3);
-    await x.pixel('Notre travail du jour : tout recenser, et ranger chaque problème dans la bonne case.');
-    await K.jeu(x, { app: 'jeu201', title: 'Certaine, ou à investiguer ?', btn: 'Vérifier', todo: 'Range chaque constat : anomalie certaine, ou cas à investiguer.',
-      options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']],
-      rows: [['a', 'Une date au 31 février 2026', 'cert', 'Le 31 février n’existe pas : le fichier seul suffit à le prouver.'], ['b', 'Un identifiant présent deux fois', 'inv', 'Deux lignes peuvent décrire deux interventions, ou une copie : seul le bon d’intervention tranche.'], ['c', 'Du texte dans la colonne des coûts', 'cert', 'Un coût s’écrit en chiffres : du texte à cet endroit est une anomalie certaine.'], ['d', 'Un coût négatif', 'inv', 'Un avoir ou une erreur de saisie ? Il faut poser la question au service.']] });
-    await x.ok('Le fichier seul prouve une anomalie certaine. Pour les autres, il faudra demander aux équipes.');
+    await x.pixel('On ne déclare certain que ce que le fichier prouve. Le reste part chez Oscar, qui interrogera les équipes.');
+    /* Tape-taupe des anomalies : on tape seulement les anomalies certaines ; les autres partent chez Oscar (option « inv » par défaut) */
+    await K.jeu(x, { attr: 'taupe', app: 'jeu201', title: 'Certaine, ou à investiguer ?', todo: 'Tape seulement les anomalies certaines.', help: 'Touche une taupe. Les autres iront chez Oscar.',
+      options: [['cert', 'Anomalie certaine'], ['inv', 'À investiguer']], rest: 'inv',
+      scene: { hit: 'cert', rest: 'inv', stamp: 'Certaine', door: 'Bureau d’Oscar' },
+      rappel: [['Anomalie certaine :', 'le fichier seul suffit à la prouver.'], ['À investiguer :', 'la valeur peut être juste ou fausse. Seul le service concerné peut trancher.']],
+      rows: [
+        ['a', '31/02/2026 dans Date_Demande', 'cert', 'Le 31 février n’existe pas : le fichier seul le prouve. La vraie date, elle, reste à trouver.'],
+        ['b', 'M0949 présent deux fois', 'inv', 'Copie, ou deux interventions sous un même numéro ? Seul le bon d’intervention le dira.'],
+        ['c', 'Un coût HT négatif', 'inv', 'C’est peut-être un avoir. Gabriel doit voir la pièce.'],
+        ['d', 'TOTAL PROVISOIRE parmi les lignes', 'cert', 'Un total n’est pas une intervention : le fichier seul suffit à le montrer.'],
+        ['e', '« 1 250,50 € » écrit en texte', 'cert', 'Un montant écrit en texte ne s’additionne pas : le fichier seul le prouve.'],
+        ['f', 'Une durée de 0 h', 'inv', 'Zéro, c’est une valeur. Intervention annulée ou simple contrôle ? Il faut demander.']] });
+    await x.ok('Trois anomalies prouvées par le fichier. Les trois autres partent chez Oscar.');
   },
   exs: [
     /* 1 — Ouvrir sans rien charger */

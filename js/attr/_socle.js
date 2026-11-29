@@ -135,7 +135,7 @@ function build(kind, R, family, spec0) {
   /* Choix par carte (scene.choices = { id: [valeurs] }) : seules ces options sont proposées et acceptées pour cette carte */
   const choices = id => { const c = decor.choices && id != null && decor.choices[id]; return c ? c.map(String).map(optOf).filter(Boolean) : options; };
   const helpTxt = spec0.help || meta.help || HELP[family];
-  const doneTxt = spec0.doneText || meta.doneText || (keyed ? 'Tout est en place.' : family === 'multi' ? '' : 'Tout est placé : vérifie.');
+  const doneTxt = spec0.doneText ?? meta.doneText ?? (keyed ? 'Tout est en place.' : family === 'multi' ? '' : 'Tout est placé : vérifie.');
   const btnTxt = spec0.btn || (family === 'multi' ? 'Valider' : family === 'ordre' ? 'Vérifier l’ordre' : 'Vérifier');
   const rap = spec0.rappel ? [].concat(spec0.rappel) : null;
   if (P.scr) P.scr('jeu', { type: name, attr: kind, family, title: spec0.title || '', intro: spec0.intro || '',
@@ -320,7 +320,7 @@ function build(kind, R, family, spec0) {
 
   /* ───────── Fin : avec la solution, la fête puis la validation ; sans, le bouton apparaît ───────── */
   function harvestNow(key) {
-    const base = { family, title: spec0.title || '', intro: spec0.intro || '', why: spec0.why || null, ...(spec0.scene ? { scene: spec0.scene } : {}) };
+    const base = { family, title: spec0.title || '', intro: spec0.intro || '', why: spec0.why || null, ...(spec0.scene ? { scene: spec0.scene } : {}), ...(spec0.rappel ? { rappel: spec0.rappel } : {}), ...(spec0.rest != null ? { rest: spec0.rest } : {}), ...(spec0.seq != null ? { seq: spec0.seq } : {}) };
     if (family === 'tri') J.harvest(kind, { ...base, options: options.map(o => [o.v, o.t]), rows: rows.map(r => ({ id: r.id, t: r.t, ...(r.sub ? { sub: r.sub } : {}) })), key });
     else if (family === 'ordre') J.harvest(kind, { ...base, items: items.map(i => [i.id, i.t]), key });
   }
@@ -387,7 +387,7 @@ function build(kind, R, family, spec0) {
       if (V.show) V.show(id, N - left.length + 1, N); else if (useCard) renderCard(id);
     } else if (V.show) V.show(null);
     emit('card', current());
-    requestAnimationFrame(budget);
+    requestAnimationFrame(() => requestAnimationFrame(budget));
   }
 
   /* ───────── Rendus par défaut (une attraction peut les remplacer) ───────── */
@@ -478,7 +478,7 @@ function build(kind, R, family, spec0) {
       }
     };
     const rank = b => { const k = placed.indexOf(b.dataset.id); return k >= 0 ? k : 1000 + items.findIndex(i => i.id === b.dataset.id); };
-    on('card', () => { if (family === 'tri' && choices(current()).map(x => x.v).join('|') !== shown) render(); else refresh(); });
+    on('card', () => { if (family === 'tri' && current() != null && choices(current()).map(x => x.v).join('|') !== shown) render(); else refresh(); });
     on('change', refresh);
     render();
     return { el: box, render, refresh };
@@ -540,7 +540,8 @@ function build(kind, R, family, spec0) {
       },
       end: async (e, cancel, v) => {
         let t = over; setOver(null);
-        if (!cancel && v && Math.hypot(v.x, v.y) >= .45) t = (o.fling || 'angle') === 'none' ? null : o.fling === 'sides' ? sides(v) : aim(e, v);
+        /* Geste vif : visé par l'angle ; s'il ne vise rien et que le doigt est déjà sur une cible, c'est elle (fling 'none' : ignoré) */
+        if (!cancel && v && Math.hypot(v.x, v.y) >= .45) { const fl = o.fling || 'angle'; t = fl === 'none' ? null : (fl === 'sides' ? sides(v) : aim(e, v)) || t; }
         const id = o.id ? o.id() : current();
         if (cancel || !t || id == null) { home(); return; }
         const r = await choose(id, valOf(t), { via: 'drag', el: t });

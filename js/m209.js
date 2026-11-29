@@ -80,30 +80,45 @@ const def = {
     const card = K.lesson('Leçon', 'Quatre jointures, quatre résultats', `
       <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Externe gauche</b><small>Toutes les lignes de gauche, avec leurs correspondances à droite, s’il y en a</small></div><div class="flow-box"><b>Interne</b><small>Seulement les lignes qui trouvent une correspondance</small></div></div>
       <div class="flow-row" style="grid-template-columns:1fr 1fr; margin-top:8px"><div class="flow-box"><b>Anti gauche</b><small>Seulement les lignes de gauche qui ne trouvent rien</small></div><div class="flow-box"><b>Externe entière</b><small>Toutes les lignes des deux côtés, appariées quand c’est possible</small></div></div>
-      <p class="lc-note">Il existe aussi Externe droite et Anti droite : les mêmes, en partant de la table de droite.</p>
-      <div data-sec="2" style="display:none; margin-top:14px"></div>`);
+      <p class="lc-note">Il existe aussi Externe droite et Anti droite : les mêmes, en partant de la table de droite.</p>`);
     x.app('lecon', card);
-    const sc = card.firstElementChild;
     await x.pixel('À gauche, les interventions. À droite, le référentiel. Le choix de la jointure dépend de ce qu’on veut garder.');
-    await x.pixel('Pour enrichir sans perdre d’intervention, on partira d’une jointure externe gauche. À toi de trouver la bonne jointure.');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quelle jointure pour ce besoin ?', btn: 'Vérifier', options: [['lo', 'Externe gauche'], ['in', 'Interne'], ['la', 'Anti gauche'], ['fo', 'Externe entière']],
-      rows: [['a', 'Garder les huit interventions et ajouter leur description', 'Même sans correspondance'], ['b', 'Ne garder que les interventions décrites', 'Les autres disparaissent'], ['c', 'Lister les interventions qui ne trouvent rien', 'Codes à vérifier'], ['d', 'Voir aussi les équipements sans intervention', 'Les deux côtés']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
-    const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
-    requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
-    const SOL = { a: 'lo', b: 'in', c: 'la', d: 'fo' };
-    x.todo('Associe chaque besoin à sa jointure.');
-    await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
-      if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis une jointure pour les quatre besoins.');
-      const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
+    await x.pixel('Chaque barque emmène les lignes que garde sa jointure. À toi : quelle barque pour chaque besoin ?');
+    /* Tunnel de l'amour : une barque par jointure, sa population calculée sur les deux CSV ; puis la barque Externe gauche se développe */
+    const J4 = ['lo', 'in', 'la', 'fo'];
+    const ROWS = [
+      ['a', 'Garder les huit interventions', 'lo', 'Avec Interne, J007 et J008 disparaîtraient : 850 € d’interventions perdues.', 'Et ajouter leur description'],
+      ['b', 'Ne garder que les interventions décrites', 'in', 'Externe gauche garde aussi celles qui ne trouvent rien. Ici, on n’en veut pas.', 'Les autres disparaissent'],
+      ['c', 'Lister les interventions qui ne trouvent rien', 'la', 'Seule Anti gauche garde celles qui ne trouvent rien : J007 et J008.', 'Codes à vérifier'],
+      ['d', 'Voir aussi l’équipement jamais réparé', 'fo', 'Externe gauche part des interventions : EQ05 n’en a aucune, il n’apparaîtrait pas.', 'EQ05, le Carrousel'],
+      ['e', 'Externe gauche, puis développement', 'n9', 'J004 trouve deux lignes (Malik et Lina) : le développement le répète.', 'Combien de lignes ?'],
+      ['f', 'Et le total HT après ce développement ?', 'e2450', 'J004 (250 €) compte deux fois. Aucun montant n’a changé, la ligne a été répétée.', 'Au départ : 2 200 €']];
+    /* Explication propre à la barque choisie, quand il y en a une (sinon celle de la carte) */
+    const W = {
+      a: { la: 'Anti gauche ne garde que J007 et J008 : les six autres disparaîtraient.', fo: 'Externe entière ajoute EQ05, qui n’est pas une intervention.' },
+      b: { la: 'Anti gauche garde l’inverse : celles qui ne trouvent rien.', fo: 'Externe entière garde tout : J007, J008 et EQ05 seraient en trop.' },
+      c: { in: 'Interne garde celles qui trouvent. Anti gauche garde les autres.', lo: 'Externe gauche garde tout le monde. Il ne faut que celles qui ne trouvent rien.', fo: 'Externe entière garde tout le monde, des deux côtés. Il ne faut que celles qui ne trouvent rien.' },
+      d: { in: 'Interne ne garde que les couples : EQ05 n’a aucune intervention, il n’y serait pas.', la: 'Anti gauche part des interventions : EQ05 n’y serait pas.' },
+      e: { n7: 'Sept lignes, ce serait Interne. Externe gauche garde aussi J007 et J008, et J004 est répété.' } };
+    const B = window.J.make('tunnel', { title: 'Quelle jointure pour ce besoin ?', ev: 'jeu',
+      options: [['lo', 'Externe gauche'], ['in', 'Interne'], ['la', 'Anti gauche'], ['fo', 'Externe entière'], ['n7', '7 lignes'], ['n8', '8 lignes'], ['n9', '9 lignes'], ['e2200', '2 200 €'], ['e2450', '2 450 €']],
+      rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[4] })), key: Object.fromEntries(ROWS.map(r => [r[0], r[2]])), why: Object.fromEntries(ROWS.map(r => [r[0], r[3]])),
+      scene: {
+        left: [['J001', 'EQ01', 100], ['J002', 'EQ02', 150], ['J003', 'EQ03', 200], ['J004', 'EQ04', 250], ['J005', 'EQ01', 300], ['J006', 'EQ02', 350], ['J007', 'EQ99', 400], ['J008', null, 450]],
+        right: [['EQ01', 'Oscar'], ['EQ02', 'Oscar'], ['EQ03', 'Lina'], ['EQ04', 'Malik'], ['EQ04', 'Lina'], ['EQ05', 'Lina']],
+        join: { lo: 'left', in: 'inner', la: 'leftanti', fo: 'full' },
+        count: { e: { from: 'lo', what: 'lignes' }, f: { from: 'lo', what: 'total' } },
+        choices: { a: J4, b: J4, c: J4, d: J4, e: ['n7', 'n8', 'n9'], f: ['e2200', 'e2450'] } },
+      rappel: [['Externe gauche :', 'toutes les lignes de gauche, avec leurs correspondances.'], ['Interne :', 'seulement les lignes qui trouvent.'], ['Anti gauche :', 'les lignes de gauche qui ne trouvent rien.'], ['Externe entière :', 'tout, des deux côtés.']] });
+    x.app('jeu209', B.el); x.todo('Fais monter chaque besoin dans la bonne barque.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = ROWS.filter(r => values[r[0]] !== r[2]);
+      B.mark(bad.map(r => r[0]));
       if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('a')) return x.oops('', 'Pour garder toutes les interventions, même sans correspondance : externe gauche.');
-      if (bad.includes('b')) return x.oops('', 'Ne garder que les lignes appariées, c’est la jointure interne.');
-      if (bad.includes('c')) return x.oops('', 'Les lignes de gauche qui ne trouvent rien : anti gauche.');
-      return x.oops('', 'Les lignes des deux côtés, appariées ou non : Externe entière.');
+      const r = bad[0];
+      return x.oops('', (W[r[0]] || {})[values[r[0]]] || r[3]);
     } });
-    await x.say('gabriel', 'Avec l’externe gauche, nous aurons forcément huit lignes à la fin ?');
-    await x.pixel('Pas forcément : si un code trouve deux lignes à droite, l’intervention sera doublée.');
-    await x.ok('La jointure choisit les lignes gardées. Le nombre de correspondances dit si une ligne risque d’être doublée.');
+    await x.ok('La jointure choisit qui reste. Compter les correspondances dit qui sera doublé.');
   },
   exs: [
     /* 1 — Préparer les deux tables (les CSV bruts sont déjà importés) */

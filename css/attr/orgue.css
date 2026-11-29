@@ -1,1 +1,66 @@
-/* Orgue de foire (mission 103) : styles préfixés .attr-orgue uniquement. Voir js/attr/README.md. */
+/* Orgue de foire (mission 103) : styles préfixés .attr-orgue uniquement. Voir js/attr/README.md.
+   La fenêtre centrale reprend la boîte Texte/CSV du simulateur (libellés, valeurs, aperçu) ; la façade est un décor SVG.
+   Les commandes sont placées par la grille ; survol et erreur se posent sur l'enfant .attr-orgue-boite. */
+.attr-orgue-sc{--ch:74px; position:absolute; inset:0; display:flex; flex-direction:column; gap:8px}
+.attr-orgue-orgue{position:relative; flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; padding:20px 50px 10px}
+.attr-orgue-fac{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.attr-orgue-fac .arc{fill:#FFF7E0; stroke:#E8C35A; stroke-width:2}
+.attr-orgue-fac .trim{fill:none; stroke:#F2C811; stroke-width:1.2; stroke-dasharray:2 4}
+.attr-orgue-pipe{fill:#D3D8E6; stroke:#AEB6CC; stroke-width:.8; transform-box:fill-box; transform-origin:50% 100%}
+.attr-orgue-pipe.or{fill:#F4D35E; stroke:#C99A00}
+/* Automates à clochette, en haut de la façade */
+.attr-orgue-auto{position:absolute; top:4px; width:26px; height:34px; z-index:1}
+.attr-orgue-auto.g{left:22px} .attr-orgue-auto.d{right:22px}
+.attr-orgue-auto .tete{position:absolute; left:8px; top:0; width:10px; height:10px; border-radius:50%; background:#F4D7B5; box-shadow:inset 0 0 0 1px #C99B6D}
+.attr-orgue-auto .corps{position:absolute; left:6px; top:9px; width:14px; height:16px; border-radius:6px 6px 3px 3px; background:#E0679B}
+.attr-orgue-auto.d .corps{background:#4C9BE8}
+.attr-orgue-auto .cloche{position:absolute; left:15px; top:4px; width:10px; height:9px; border-radius:5px 5px 2px 2px; background:#F2C811; box-shadow:inset 0 -1.5px 0 #C99A00; transform-origin:50% 0}
+.attr-orgue-auto.d .cloche{left:1px}
+/* Fenêtre : la boîte Texte/CSV, en verre clair */
+.attr-orgue-fen{position:relative; z-index:2; width:100%; max-width:330px}
+.attr-orgue-dlg{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; padding:9px 9px 8px; border-radius:14px; background:#fff;
+  box-shadow:0 0 0 1px #E3E6F0, 0 6px 18px rgba(20,27,60,.1); transition:box-shadow .25s}
+.attr-orgue-dlg.is-ok{box-shadow:0 0 0 2px var(--or), 0 0 16px rgba(242,200,17,.3), 0 6px 18px rgba(20,27,60,.1)}
+.attr-orgue-f{display:flex; flex-direction:column; gap:2px; min-width:0}
+.attr-orgue-f span{font-size:10.5px; font-weight:600; color:var(--encre-3)}
+.attr-orgue-f b{display:block; padding:3px 6px; border-radius:6px; box-shadow:inset 0 0 0 1px #D5D9E5; font-size:11.5px; font-weight:600; line-height:1.25; color:var(--encre); overflow-wrap:break-word}
+.attr-orgue-tbw{grid-column:1 / -1; min-width:0}
+.attr-orgue-tb{width:100%; border-collapse:collapse; table-layout:auto; font-size:11px; line-height:1.25; font-variant-numeric:tabular-nums}
+.attr-orgue-tb th, .attr-orgue-tb td{padding:3px 4px; text-align:left; vertical-align:top; overflow-wrap:normal; word-break:normal; border-bottom:1px solid #EEF0F5}
+.attr-orgue-tb th{white-space:nowrap}
+.attr-orgue-tb th{font-weight:650; color:var(--encre-2); background:#F5F6FA}
+.attr-orgue-tb td{color:var(--encre)}
+.attr-orgue-tb .etc{width:16px; padding:3px 2px; text-align:center; color:var(--encre-3)}
+.attr-orgue-tb .sg{white-space:nowrap}
+.attr-orgue-ban{grid-column:1 / -1; margin:0; padding:4px 8px; border-radius:8px; font-size:11.5px; font-weight:650; text-align:center}
+.attr-orgue-ban[hidden]{display:none}
+.attr-orgue-ban.is-ok{background:var(--or-3); color:var(--or-t)}
+.attr-orgue-ban.is-ko{background:#FFF1F0; color:#B4232A}
+/* Notes qui s'envolent (♪, ou ♭ pour une fausse note) */
+.attr-orgue-notes{position:absolute; left:0; right:0; top:6px; height:0; z-index:3; pointer-events:none}
+.attr-orgue-notes i{position:absolute; top:0; font-style:normal; font-size:18px; font-weight:700; color:var(--or-i)}
+.attr-orgue-notes i.is-faux{color:var(--alerte)}
+/* Commandes : deux leviers et la pédale Charger */
+.attr-orgue-cmds{flex:none; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; height:var(--ch)}
+.attr-orgue-cmd{display:flex; min-width:44px; min-height:44px; border-radius:16px; -webkit-tap-highlight-color:transparent}
+.attr-orgue-boite{flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; align-items:center; column-gap:7px; padding:6px 8px; border-radius:16px; background:#fff; text-align:left;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.08); transition:background-color .2s, box-shadow .2s}
+.attr-orgue-boite > .attr-lab{grid-column:2; align-self:end; font-size:13px; font-weight:650; line-height:1.15; color:var(--encre)}
+.attr-orgue-boite > small{grid-column:2; align-self:start; font-size:11px; font-weight:500; line-height:1.2; color:var(--encre-3)}
+.attr-orgue-lev, .attr-orgue-ped{grid-row:1 / 3; position:relative; width:14px; height:44px; border-radius:7px; background:#E6E9F2; box-shadow:inset 0 0 0 1px #D0D5E2}
+.attr-orgue-lev i, .attr-orgue-ped i{position:absolute; left:-3px; top:-2px; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #FF9A85, #E5484D); box-shadow:0 2px 4px rgba(20,27,60,.25)}
+.attr-orgue-ped{width:20px; border-radius:6px}
+.attr-orgue-ped i{left:-1px; width:22px; height:14px; border-radius:5px; background:linear-gradient(180deg, #FFE16B, #D9A900)}
+.attr-orgue-cmd:active .attr-orgue-boite{background:var(--or-3)}
+.attr-orgue-cmd.is-over .attr-orgue-boite{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-orgue-cmd.is-no .attr-orgue-boite{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-orgue-cmd:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+/* iPhone SE : façade plus fine, commandes plus basses ; les textes gardent leur taille */
+@container scene (max-height: 330px){
+  .attr-orgue-sc{--ch:60px; gap:6px}
+  .attr-orgue-orgue{padding:14px 24px 6px}
+  .attr-orgue-auto{display:none}
+  .attr-orgue-dlg{padding:7px 8px 6px; gap:4px 6px}
+  .attr-orgue-lev, .attr-orgue-ped{height:36px}
+  .attr-orgue-boite{column-gap:5px; padding:5px 6px}
+}

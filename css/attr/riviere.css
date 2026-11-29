@@ -1,1 +1,108 @@
-/* Rivière sauvage (mission 101) : styles préfixés .attr-riviere uniquement. Voir js/attr/README.md. */
+/* Rivière sauvage (mission 101) : styles préfixés .attr-riviere uniquement. Voir js/attr/README.md.
+   La position des pontons vient de la grille ; leur état (survol, erreur, fête) se pose sur l'enfant .attr-riviere-quai. */
+
+/* La barque est dans la scène : la place de la carte par défaut (sous la scène) est rendue à la rivière */
+.attr-riviere .attr-slot{display:none !important}
+
+/* ───────── Carte illustrée : rive verte, eau calculée en SVG ───────── */
+.attr-riviere-carte{--lit:38%; --lac:40px; position:absolute; inset:0; display:grid; grid-template-columns:var(--lit) minmax(0, 1fr);
+  border-radius:22px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(circle at 20% 30%, rgba(98,160,80,.10) 0 1.5px, transparent 2px) 0 0 / 26px 26px,
+    radial-gradient(circle at 70% 80%, rgba(98,160,80,.08) 0 1.5px, transparent 2px) 0 0 / 34px 34px,
+    linear-gradient(180deg, #EDF7E6, #E0F0D6);
+  box-shadow:inset 0 0 0 .5px rgba(60,110,50,.14)}
+.attr-riviere-eau{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; overflow:visible}
+.attr-riviere-rive{fill:#F2E5C2; stroke:#F2E5C2}
+.attr-riviere-rive path, .attr-riviere-flot path, .attr-riviere-reflet{fill:none; stroke-linecap:round; stroke-linejoin:round}
+.attr-riviere-flot{fill:#A9D7F4; stroke:#A9D7F4}
+.attr-riviere-flot rect{stroke-width:0}
+.attr-riviere-rive rect{stroke-width:5}
+.attr-riviere-reflet{stroke:#C8E7FA; opacity:.85}
+.attr-riviere-ride{fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; opacity:0; animation:attr-riviere-ride 2.2s linear infinite}
+@keyframes attr-riviere-ride{0%{transform:translateY(-10px); opacity:0} 25%{opacity:.85} 75%{opacity:.85} 100%{transform:translateY(14px); opacity:0}}
+
+/* ───────── Source : la barque attend, des fichiers bruts flottent autour ───────── */
+.attr-riviere-bassin{grid-column:1 / -1; grid-row:1; position:relative; z-index:2; padding:14px 18px 22px}
+.attr-riviere-source{position:absolute; right:18px; bottom:3px; display:inline-flex; align-items:center; gap:3px; height:18px; padding:0 9px 0 6px; border-radius:99px; background:rgba(255,255,255,.7);
+  font-size:11.5px; font-weight:650; letter-spacing:.01em; color:#2B5F8A; box-shadow:inset 0 0 0 .5px rgba(43,95,138,.18); pointer-events:none}
+.attr-riviere-source i{width:9px; height:11px; border-radius:1.5px 4px 1.5px 1.5px; background:#1D7A45}
+.attr-riviere-source i + i{background:#0E8A9A; margin-right:3px}
+
+/* La barque : la carte en cours (mêmes textes que la carte par défaut du socle), avec sa coque */
+.attr-riviere-barque{position:relative; z-index:2; flex-direction:row; align-items:center; gap:11px; min-height:var(--barque-h, 76px); padding:12px 38px 12px 12px; border-radius:18px;
+  background:linear-gradient(180deg, #fff, #FFFDF7); box-shadow:inset 0 0 0 1.5px #E9D2AE, 0 2px 4px rgba(20,27,60,.06), 0 10px 24px rgba(30,80,120,.16); touch-action:none}
+.attr-riviere-barque .attr-riviere-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.attr-riviere-barque .attr-k{top:10px; right:13px}
+.attr-riviere-coque{flex:none; width:24px; height:38px; display:grid; place-items:center}
+.attr-riviere-coque svg{width:22px; height:35px; filter:drop-shadow(0 1px 1px rgba(80,50,20,.25))}
+.attr-riviere-barque.is-done{justify-content:center; padding:10px 14px; cursor:default; background:none; box-shadow:none}
+.attr-riviere-fin{display:inline-flex; align-items:center; gap:7px; padding:7px 14px 8px 10px; border-radius:18px; background:#FFF7D1; color:var(--or-t); font-size:14px; font-weight:650; text-align:center}
+.attr-riviere-fin::before{content:""; flex:none; width:18px; height:18px; border-radius:50%; background:var(--or) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23141B3C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.attr-riviere-barque.is-no{box-shadow:inset 0 0 0 2px var(--alerte), 0 10px 24px rgba(229,72,77,.18)}
+.attr-riviere-mesure{position:absolute; left:18px; top:0; visibility:hidden; pointer-events:none}
+.attr-riviere-mesure .attr-riviere-barque{min-height:0 !important; box-shadow:none}
+/* Double qui suit le doigt (posé hors de la scène par le socle) */
+.attr-riviere-lift{border-radius:18px; background:#fff}
+
+/* ───────── Pontons : un panneau sur la rive, une jetée en planches qui avance dans l'eau ───────── */
+.attr-riviere-ponton{grid-column:2; position:relative; z-index:1; align-self:center; display:flex; min-width:44px; min-height:48px; margin:0 10px 0 10px; border-radius:15px; text-align:left; -webkit-tap-highlight-color:transparent}
+.attr-riviere-quai{position:relative; flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:8px 12px 8px 9px; border-radius:15px;
+  background:rgba(255,255,255,.94); box-shadow:inset 0 0 0 .5px rgba(20,27,60,.1), 0 1px 2px rgba(20,27,60,.07), 0 6px 16px rgba(40,80,50,.13);
+  transition:background-color .2s, box-shadow .2s}
+.attr-riviere-num{flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--or); color:var(--encre); font-size:12.5px; font-weight:750; font-variant-numeric:tabular-nums; box-shadow:inset 0 0 0 .5px rgba(150,110,0,.35)}
+.attr-riviere-ic{flex:none; width:21px; height:21px}
+.attr-riviere-ponton .attr-lab{flex:1; font-size:14.5px; font-weight:620; line-height:1.2; letter-spacing:-.01em; color:var(--encre)}
+.attr-riviere-croix{position:absolute; top:-7px; right:-6px; width:20px; height:20px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat;
+  box-shadow:0 0 0 2px #fff}
+.attr-riviere-ponton:active .attr-riviere-quai{background:var(--or-3)}
+.attr-riviere-ponton.is-over .attr-riviere-quai{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or), 0 8px 18px rgba(180,138,0,.2)}
+.attr-riviere-ponton.is-no .attr-riviere-quai{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte), 0 6px 16px rgba(229,72,77,.16)}
+.attr-riviere-ponton.is-no .attr-riviere-croix{opacity:1}
+.attr-riviere-ponton:focus-visible{outline:none}
+.attr-riviere-ponton:focus-visible .attr-riviere-quai{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--encre)}
+.attr-root.fete .attr-riviere-quai{box-shadow:inset 0 0 0 1.5px rgba(242,200,17,.85), 0 0 16px rgba(242,200,17,.38)}
+.attr-root.fete .attr-riviere-num{background:linear-gradient(165deg, #FFEA70, #F2C811)}
+
+/* Jetée (décor du bouton : la toucher choisit aussi ce ponton) et bateaux amarrés */
+.attr-riviere-jetee{position:absolute; right:100%; top:50%; width:40px; height:15px; margin-top:-7.5px; z-index:-1; border-radius:3px 0 0 3px;
+  background:repeating-linear-gradient(90deg, #DDBA8C 0 6px, #C59A66 6px 7px); box-shadow:0 2px 0 #A97D4C, 0 3px 6px rgba(60,40,10,.18)}
+.attr-riviere-jetee::before, .attr-riviere-jetee::after{content:""; position:absolute; left:3px; width:5px; height:5px; border-radius:50%; background:#8E6337}
+.attr-riviere-jetee::before{top:-3px} .attr-riviere-jetee::after{bottom:-4px}
+.attr-riviere-place{position:absolute; left:6px; bottom:100%; width:15px; height:24px; opacity:0; transition:opacity .15s}
+/* Deuxième bateau : au bout de la jetée, proue contre les planches */
+.attr-riviere-place.is-bas{bottom:auto; left:-20.5px; top:-4.5px; transform:rotate(-90deg)}
+.attr-riviere-place svg{width:100%; height:100%; display:block; filter:drop-shadow(0 1px 1px rgba(40,60,90,.28))}
+.attr-riviere-place.is-on{opacity:1}
+.attr-riviere-plus{position:absolute; left:22px; top:-16px; min-width:20px; height:18px; padding:0 5px; border-radius:99px; background:#fff; color:var(--encre); font-size:11px; font-weight:700; display:grid; place-items:center; box-shadow:0 1px 3px rgba(20,27,60,.2)}
+.attr-riviere-plus[hidden]{display:none}
+
+/* Le bateau qui descend la rivière : placé par une seule animation (translate + rotate), invisible au repos */
+.attr-riviere-esquif{position:absolute; left:0; top:0; z-index:4; width:15px; height:24px; margin:-12px 0 0 -7.5px; opacity:0; pointer-events:none}
+.attr-riviere-esquif svg{width:100%; height:100%; display:block; filter:drop-shadow(0 2px 2px rgba(30,60,100,.3))}
+
+/* ───────── Lac des décisions ───────── */
+.attr-riviere-lac{grid-column:1 / -1; position:relative; z-index:1; display:grid; place-items:center; pointer-events:none}
+.attr-riviere-lac span{display:inline-flex; align-items:center; gap:5px; padding:3px 10px 3px 7px; border-radius:99px; background:rgba(255,255,255,.7);
+  font-size:12px; font-weight:650; letter-spacing:.01em; color:#2B5F8A; box-shadow:inset 0 0 0 .5px rgba(43,95,138,.18)}
+.attr-riviere-lac .attr-riviere-ic{width:15px; height:15px}
+.attr-root.fete .attr-riviere-lac span{background:#FFF7D1; color:var(--or-t); box-shadow:0 0 0 1.5px rgba(242,200,17,.7), 0 0 16px rgba(242,200,17,.4)}
+
+/* ───────── Version compacte (iPhone SE) : on réduit le décor, jamais le texte ───────── */
+@container scene (max-height: 420px){
+  .attr-riviere-carte{--lac:30px; border-radius:18px}
+  .attr-riviere-bassin{padding:9px 14px 21px}
+  .attr-riviere-source{right:14px; bottom:2px; height:17px; font-size:11px}
+  .attr-riviere-barque{padding:10px 36px 10px 10px; gap:9px}
+  .attr-riviere-coque{width:20px; height:32px} .attr-riviere-coque svg{width:19px; height:30px}
+  .attr-riviere-ponton{min-height:44px}
+  .attr-riviere-quai{padding:6px 10px 6px 8px; gap:7px}
+  .attr-riviere-ponton .attr-lab{font-size:14px}
+  .attr-riviere-lac span{font-size:11.5px; padding:2px 9px 2px 6px}
+}
+@container scene (max-height: 340px){
+  .attr-riviere-carte{--lac:24px}
+  .attr-riviere-lac .attr-riviere-ic{display:none}
+}
+/* Hors écran : la boucle des rides s'arrête */
+.app:not(.is-on) .attr-riviere-ride{animation-play-state:paused}

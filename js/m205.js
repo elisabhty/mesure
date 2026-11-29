@@ -131,30 +131,25 @@ const def = {
   ],
   leconTitre: 'Quatre portes pour une date',
   async lecon(x) {
-    const DOORS = [['pres', 'Présence'], ['lect', 'Lecture'], ['peri', 'Période'], ['chrono', 'Chronologie']];
     const card = K.lesson('Leçon', 'Quatre portes pour une date', `
-      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Présence</b><small>Une valeur est-elle renseignée ?</small></div><div class="flow-box on"><b>Lecture</b><small>Format accepté, jour qui existe ?</small></div><div class="flow-box on"><b>Période</b><small>La date tombe-t-elle en mai 2026 ?</small></div><div class="flow-box on"><b>Chronologie</b><small>L’ordre des événements tient-il ?</small></div></div>
-      <div data-sec="2" style="display:none; margin-top:14px"></div>`);
+      <div class="flow-row" style="grid-template-columns:1fr 1fr"><div class="flow-box on"><b>Présence</b><small>Une valeur est-elle renseignée ?</small></div><div class="flow-box on"><b>Lecture</b><small>Format accepté, jour qui existe ?</small></div><div class="flow-box on"><b>Période</b><small>La date tombe-t-elle en mai 2026 ?</small></div><div class="flow-box on"><b>Chronologie</b><small>L’ordre des événements tient-il ?</small></div></div>`);
     x.app('lecon', card);
-    const sc = card.firstElementChild;
     await x.pixel('Quatre portes. Passer une porte ne garantit pas de passer les suivantes.');
     await x.say('gabriel', 'Une date peut donc être correctement convertie, tout en restant inutilisable pour notre analyse de mai.');
-    await x.pixel('Exactement. Et une date techniquement invalide ne doit pas disparaître de notre registre. À toi : à quelle porte chaque cas s’arrête-t-il ?');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Où le contrôle échoue-t-il ?', btn: 'Vérifier', options: DOORS,
-      rows: [['a', 'Date_Demande vide', 'null'], ['b', '31/02/2026', 'Format attendu : JJ/MM/AAAA'], ['c', '03/04/2026', 'Lue à la française : 3 avril 2026'], ['d', 'Intervention 14/05, demande 28/05', 'Deux dates lisibles, en mai']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
-    const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
-    requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
-    const SOL = { a: 'pres', b: 'lect', c: 'peri', d: 'chrono' };
-    x.todo('Choisis une porte pour chacun des quatre cas.');
-    await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
-      if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis une porte pour les quatre cas.');
-      const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
-      if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('c')) return x.oops('', '03/04/2026 se lit très bien à la française : c’est le mois d’avril qui pose problème.');
-      if (bad.includes('d')) return x.oops('', 'Les deux dates existent et tombent en mai : regarde leur ordre.');
-      if (bad.includes('b')) return x.oops('', 'Février 2026 n’a pas de 31 : la lecture échoue.');
-      return x.oops('', 'Sans valeur, aucune autre porte ne peut s’ouvrir.');
-    } });
+    await x.pixel('Exactement. Et une date qui bloque ne disparaît pas : elle reste au registre, avec sa porte. À toi.');
+    /* Labyrinthe des quatre portes : la date franchit les portes dans l'ordre et s'arrête à celle qui la bloque */
+    await K.jeu(x, { attr: 'portes', app: 'jeu205', title: 'Où la date s’arrête-t-elle ?', todo: 'Arrête chaque date à la porte qui la bloque.',
+      options: [['pres', 'Présence'], ['lect', 'Lecture'], ['peri', 'Période'], ['chrono', 'Chronologie']],
+      rows: [
+        ['a', 'Date_Demande vide', 'pres', 'Rien à lire : la première porte ne s’ouvre pas.', 'null'],
+        ['b', '31/02/2026', 'lect', 'La forme est bonne, mais le 31 février n’existe pas : ça bloque à la lecture.', 'Lue en JJ/MM/AAAA'],
+        ['d', '03/04/2026', 'peri', 'Elle se lit bien : 3 avril. C’est le mois qui sort de mai.', 'Lue en JJ/MM/AAAA'],
+        ['c', '12/31/2026', 'lect', 'En JJ/MM/AAAA, le mois serait 31. On ne change pas de règle pour la faire passer.', 'Lue en JJ/MM/AAAA'],
+        ['e', '05/06/2026', 'peri', 'Lue à la française : 5 juin, hors période. La lire « 6 mai » pour qu’elle passe, c’est inventer.', 'Lue en JJ/MM/AAAA'],
+        ['f', 'Intervention le 2026-05-14', 'chrono', 'Les deux dates se lisent et sont en mai : c’est l’ordre qui cloche.', 'Demande le 28/05/2026']],
+      scene: { ask: { pres: 'Renseignée ?', lect: 'Date qui existe ?', peri: 'En mai 2026 ?', chrono: 'Dans l’ordre ?' },
+        chip: { a: 'null', b: '31/02/2026', c: '12/31/2026', d: '03/04/2026', e: '05/06/2026', f: '2026-05-14' } },
+      rappel: [['Présence :', 'une valeur est-elle renseignée ?'], ['Lecture :', 'format accepté (JJ/MM/AAAA ou AAAA-MM-JJ), date qui existe ?'], ['Période :', 'la date tombe-t-elle en mai 2026 ?'], ['Chronologie :', 'l’intervention vient-elle après la demande ?']] });
     await x.say('oscar', 'Dans le registre de la mission 201, M0055 était rangé parmi les formats mélangés.');
     await x.ok('2026-05-14, c’est le format ISO : l’année d’abord. Lue correctement, la date montre autre chose : une intervention le 14 mai pour une demande du 28.');
   },

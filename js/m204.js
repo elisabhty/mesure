@@ -32,26 +32,51 @@ const def = {
   async lecon(x) {
     const card = K.lesson('Leçon', 'Qu’est-ce qui se répète ?', `
       <div class="flow-row" style="grid-template-columns:1fr 1fr 1fr"><div class="flow-box on"><b>Doublon de contenu</b><small>Toutes les colonnes reçues sont identiques.</small></div><div class="flow-box on"><b>Collision d’identifiant</b><small>Même identifiant, contenus différents.</small></div><div class="flow-box on"><b>Répétition légitime</b><small>Même attraction ou même date : deux événements.</small></div></div>
-      <div data-sec="2" style="display:none">
-        <div class="lc-k" style="margin-top:16px">Expérience · Supprimer les doublons, mais sur quelles colonnes ?</div>
-        <div class="seg" data-g="c"><button data-v="id">ID seul</button><button data-v="src">12 colonnes sources</button><button data-v="all">Les 13 colonnes</button></div>
-        <div data-o="c"><p class="lc-note">Choisis les colonnes comparées.</p></div>
-      </div>`);
+      <p class="lc-note">Supprimer les doublons compare seulement les colonnes que tu sélectionnes.</p>`);
     x.app('lecon', card);
-    const sc = card.firstElementChild;
     await x.pixel('Deux interventions sur Dragon le même jour peuvent être parfaitement légitimes.');
     await x.say('oscar', 'Une inspection le matin et une réparation l’après-midi, par exemple.');
-    await K2.ask(x, 'M0949 apparaît deux fois, avec une autre attraction et un autre technicien. C’est…', [{ t: 'Une collision d’identifiant', ok: true }, { t: 'Un doublon de contenu', msg: 'Les contenus diffèrent : ce n’est pas une copie.' }, { t: 'Une répétition légitime', msg: 'Un numéro d’intervention ne devrait servir qu’une fois : c’est l’identifiant qui pose problème.' }]);
-    $('[data-sec="2"]', card).style.display = ''; requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }));
-    const R = { id: ['1 098 lignes', 'Les deux groupes perdent une ligne : une intervention de M0949 disparaîtrait.'], src: ['1 099 lignes', 'Seule la copie de M0899, identique sur les 12 colonnes, est rapprochée.'], all: ['1 100 lignes', 'Ligne_Source diffère toujours : aucune ligne n’est reconnue comme identique.'] };
-    const draw = v => { $$('[data-g="c"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('[data-o="c"]', card).innerHTML = `<div class="flow-box on hot" style="margin-top:4px"><b>${esc(fr(R[v][0]))}</b><small>${esc(fr(R[v][1]))}</small></div>`; };
-    $$('[data-g="c"] button', card).forEach(b => b.addEventListener('click', () => PBQ.act('lab.c', b.dataset.v)));
-    await x.pixel('La commande Supprimer les doublons compare les colonnes que tu sélectionnes. Essaie les trois choix.');
-    const seen = new Set(); x.todo('Touche les trois choix de colonnes.');
-    await x.wait({ 'lab.c': v => { draw(v); seen.add(v); if (seen.size === 3) return true; } });
+    await x.pixel('Trois paires du fichier se ressemblent. Compare leurs reflets, puis prévois ce que Supprimer les doublons en ferait.');
+    /* Palais des glaces : trois paires à qualifier, puis « combien de lignes partent ? » selon les colonnes comparées */
+    const L3 = ['dbl', 'col', 'leg'], N3 = ['0', '1', '2'];
+    const ROWS = [
+      ['a', 'Lignes 906 et 907', 'dbl', 'Les 12 colonnes sources sont identiques : c’est une copie. Reste à savoir d’où elle vient.', 'M0899 deux fois'],
+      ['b', 'Lignes 956 et 957', 'col', 'Même numéro, contenus différents : pas une copie. C’est le numéro qui pose problème.', 'M0949 deux fois'],
+      ['c', 'Lignes 14 et 42', 'leg', 'Deux numéros, deux bons : deux interventions le même jour, c’est normal.', 'M0008 et M0036'],
+      ['d', 'ID_Intervention seul', '2', 'Sur le seul numéro, M0899 et M0949 se répètent : une ligne de chaque part.', 'Une seule colonne comparée'],
+      ['e', 'Les 12 colonnes sources', '1', 'Les deux lignes M0949 diffèrent : seule la copie de M0899 est identique.', 'Toutes, sauf Ligne_Source'],
+      ['f', 'Les 13 colonnes', '0', 'Ligne_Source diffère sur chaque ligne : aucune ligne n’est identique.', 'Ligne_Source comprise'],
+      ['g', '« Dragon » et « dragon »', '0', 'La comparaison respecte les majuscules : « Dragon » et « dragon » sont deux valeurs.', 'Le reste est identique']];
+    /* Explication propre au mauvais choix, quand il y en a une (sinon celle de la carte) */
+    const W = { b: { dbl: 'Les contenus diffèrent : ce n’est pas une copie.', leg: 'Un numéro ne doit servir qu’une fois : c’est le numéro qui pose problème.' },
+      d: { 1: 'Il retire aussi la seconde ligne M0949 : une vraie intervention disparaîtrait.' },
+      e: { 0: 'Sans Ligne_Source, les deux lignes M0899 sont identiques : la copie part.' } };
+    const B = window.J.make('glaces', { title: 'Qu’est-ce qui se répète ?', ev: 'jeu',
+      options: [['dbl', 'Doublon de contenu'], ['col', 'Collision d’identifiant'], ['leg', 'Répétition légitime'], ['0', '0 ligne'], ['1', '1 ligne'], ['2', '2 lignes']],
+      rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[4] })), key: Object.fromEntries(ROWS.map(r => [r[0], r[2]])), why: Object.fromEntries(ROWS.map(r => [r[0], r[3]])),
+      scene: {
+        fields: ['ID_Intervention', 'Attraction', 'Date_Demande', 'Technicien', 'Cout_HT', 'Bon', 'Ligne_Source'],
+        pairs: {
+          a: [['M0899', 'Sky Tower', '04/05/2026', 'N. Robert', '525', 'BT-0899', '906'], ['M0899', 'Sky Tower', '04/05/2026', 'N. Robert', '525', 'BT-0899', '907']],
+          b: [['M0949', 'Pirates', '26/05/2026', 'L. Bernard', '275', 'BT-0949', '956'], ['M0949', 'Wonder Wheel', '27/05/2026', 'S. Petit', '300', 'BT-0950', '957']],
+          c: [['M0008', 'Dragon', '09/05/2026', 'A. Martin', '250', 'BT-0008', '14'], ['M0036', 'Dragon', '09/05/2026', 'A. Martin', '450', 'BT-0036', '42']],
+          g: [['M0016', 'Dragon', '17/05/2026', 'A. Martin', '450', 'BT-0016', ''], ['M0016', 'dragon', '17/05/2026', 'A. Martin', '450', 'BT-0016', '']] },
+        compare: { d: [0], e: [0, 1, 2, 3, 4, 5], f: [0, 1, 2, 3, 4, 5, 6], g: [0, 1, 2, 3, 4, 5] },
+        gallery: ['a', 'b', 'c'], mini: [[0], [1, 4], [6]], miniPrefix: ['', '', 'ligne '],
+        ask: 'Supprimer les doublons : combien de lignes partent ?',
+        stamps: { dbl: 'Copie', col: 'Même numéro', leg: 'Deux interventions' },
+        choices: { a: L3, b: L3, c: L3, d: N3, e: N3, f: N3, g: N3 } },
+      rappel: [['Doublon de contenu :', 'toutes les colonnes reçues sont identiques.'], ['Collision d’identifiant :', 'même identifiant, contenus différents.'], ['Répétition légitime :', 'deux événements qui se ressemblent.'], 'Supprimer les doublons compare seulement les colonnes choisies.'] });
+    x.app('jeu204', B.el); x.todo('Compare les deux reflets, puis choisis l’étiquette.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = ROWS.filter(r => values[r[0]] !== r[2]);
+      B.mark(bad.map(r => r[0]));
+      if (!bad.length) { B.lock(); return true; }
+      const r = bad[0];
+      return x.oops('', (W[r[0]] || {})[values[r[0]]] || r[3]);
+    } });
     await x.say('gabriel', 'Nous devons donc définir ce que signifie « identique » avant d’utiliser la commande.');
-    await x.ok('Exactement. Et même deux lignes identiques demandent de comprendre leur origine avant une suppression définitive.');
-    await x.pixel('Autre piège : la comparaison respecte les majuscules. Pour Supprimer les doublons, « Dragon » et « dragon » sont deux valeurs différentes.');
+    await x.ok('Exactement. Et même une copie, on vérifie d’où elle vient avant de la supprimer.');
   },
   exs: [
     /* 1 — Préparer une branche de traitement */

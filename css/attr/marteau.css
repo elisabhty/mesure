@@ -1,1 +1,103 @@
-/* Grand Marteau (mission 110) : styles préfixés .attr-marteau uniquement. Voir js/attr/README.md. */
+/* Grand Marteau : styles préfixés .attr-marteau uniquement. Voir js/attr/README.md.
+   Position ≠ état : chaque graduation (<button data-v>) est placée par la colonne flexible ; allumage, erreur et compteur se posent sur .attr-marteau-plaque. */
+/* La tour est son propre conteneur : sa hauteur ne change jamais pendant la partie, ses requêtes non plus */
+.attr-marteau-stand{--res:0px; height:calc(100% - var(--res)); container:marteau / size}
+.attr-marteau-in{--pw:106px; --rw:32px; --bh:58px; --fh:58px; --gap:5px;
+  position:relative; display:grid; grid-template-columns:var(--pw) var(--rw) minmax(0, 1fr); grid-template-rows:var(--bh) minmax(0, 1fr);
+  height:100%; padding:0 0 0 2px}
+/* Sans solution : la place du bouton Vérifier est gardée dès le début (la tour ne rétrécit jamais) */
+.attr-root.attr-marteau:not(.keyed):not(.is-end) .attr-marteau-stand{--res:54px}
+.attr-root.attr-marteau.keyed .attr-slot{display:none !important}
+@container attr (max-height: 470px){ .attr-root.attr-marteau:not(.keyed):not(.is-end) .attr-marteau-stand{--res:52px} }
+.attr-root.attr-marteau:not(.keyed) .attr-done{display:none}
+.attr-root.attr-marteau .attr-end-b .cta{min-height:46px}
+
+/* Graduations : une colonne, du bas vers le haut */
+.attr-marteau-grads{grid-column:1; grid-row:2; display:flex; flex-direction:column-reverse; justify-content:space-between; gap:var(--gap); min-height:0; padding:8px 0 16px}
+.attr-marteau-grad{position:relative; flex:1 1 0; display:flex; min-width:44px; min-height:44px; max-height:62px; padding:0; border-radius:13px; -webkit-tap-highlight-color:transparent}
+.attr-marteau-plaque{position:relative; flex:1; display:flex; align-items:center; gap:8px; min-width:0; padding:0 12px 0 11px; border-radius:13px; background:#fff; color:var(--encre);
+  box-shadow:0 0 0 .5px rgba(20,27,60,.12), 0 3px 9px rgba(20,27,60,.09); transition:background-color .2s, box-shadow .2s}
+/* Petit trait qui relie la plaque au rail */
+.attr-marteau-grad .attr-marteau-plaque::after{content:""; position:absolute; left:100%; top:50%; width:calc(var(--rw) / 2 - 3px); height:2px; margin-top:-1px; background:rgba(20,27,60,.16)}
+.attr-marteau-grad .attr-lab{flex:1; text-align:right; font-size:21px; font-weight:750; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.1}
+.attr-marteau-lampe{flex:none; width:12px; height:12px; border-radius:50%; background:#E6E8F0; box-shadow:inset 0 0 0 1px rgba(20,27,60,.12); transition:background-color .2s, box-shadow .2s}
+.attr-marteau-grad.is-lit .attr-marteau-plaque, .attr-marteau-cloche.is-lit .attr-marteau-plaque{background:var(--or-3); box-shadow:0 0 0 1.5px rgba(242,200,17,.8), 0 0 14px rgba(242,200,17,.3)}
+/* Sans solution : une graduation frappée n’est pas « juste » ; seule sa lampe s’allume, la plaque reste blanche */
+.attr-root:not(.keyed):not(.j-locked) .attr-marteau-grad.is-lit .attr-marteau-plaque, .attr-root:not(.keyed):not(.j-locked) .attr-marteau-cloche.is-lit .attr-marteau-plaque{background:#fff; box-shadow:0 0 0 1.5px rgba(20,27,60,.28), 0 3px 9px rgba(20,27,60,.09)}
+.attr-marteau-grad.is-lit .attr-marteau-lampe, .attr-root.fete .attr-marteau-lampe{background:#FFD83A; box-shadow:0 0 0 1px rgba(200,150,0,.4), 0 0 9px 2px rgba(255,214,60,.8)}
+.attr-marteau-grad:focus-visible, .attr-marteau-cloche:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-marteau-grad:active .attr-marteau-plaque{background:var(--or-3)}
+/* Erreur : contour rouge et croix (jamais la couleur seule) */
+.attr-marteau-x{position:absolute; left:-7px; top:50%; width:20px; height:20px; margin-top:-10px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; box-shadow:0 0 0 2px #fff}
+.is-no > .attr-marteau-plaque{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.is-no .attr-marteau-x{opacity:1}
+.attr-marteau-n{position:absolute; left:28px; top:50%; height:20px; min-width:24px; margin-top:-10px; padding:0 6px; border-radius:99px; display:grid; place-items:center; background:var(--craie); color:var(--encre-2); font-style:normal; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums}
+.attr-marteau-n[hidden]{display:none}
+
+/* Cloche : au sommet du rail, la réponse « à part » (ex. Impossible à mesurer) */
+.attr-marteau-cloche{grid-column:1 / 3; grid-row:1; display:flex; min-width:44px; min-height:44px; padding:0 0 4px; border-radius:13px; -webkit-tap-highlight-color:transparent}
+.attr-marteau-cloche .attr-marteau-plaque{display:grid; grid-template-columns:minmax(0, 1fr) var(--rw); gap:0; padding:0 0 0 11px; background:linear-gradient(165deg, #FFFDF4, #FFF6D6)}
+.attr-marteau-cloche .attr-lab{font-size:13px; font-weight:650; line-height:1.2; text-align:right; padding-right:6px}
+.attr-marteau-cl{width:28px; height:28px; justify-self:center; transform-origin:50% 12%; overflow:visible}
+.attr-marteau-cloche .attr-marteau-x{left:-7px}
+.attr-marteau-cloche.is-deco{pointer-events:none}
+.attr-marteau-cloche.is-deco .attr-marteau-plaque{background:none; box-shadow:none}
+.attr-marteau-cloche:active .attr-marteau-plaque{background:var(--or-3)}
+
+/* Rail : tube gradué du vert au rouge, palet, plateau de frappe */
+.attr-marteau-rail{grid-column:2; grid-row:2; position:relative; display:flex; justify-content:center}
+.attr-marteau-tube{position:absolute; top:-2px; bottom:14px; left:50%; width:12px; margin-left:-6px; border-radius:6px;
+  background:linear-gradient(to top, #3FB592, #F2C811 55%, #E5484D); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 0 0 1px rgba(20,27,60,.14)}
+.attr-marteau-palet{position:absolute; bottom:15px; left:50%; width:26px; height:13px; margin-left:-13px; border-radius:5px; background:linear-gradient(180deg, #fff, #D7DBE8); box-shadow:0 0 0 1px rgba(20,27,60,.35), 0 2px 4px rgba(20,27,60,.25)}
+.attr-marteau-socle{position:absolute; bottom:0; left:50%; width:32px; height:14px; margin-left:-16px; border-radius:4px 4px 3px 3px; background:linear-gradient(180deg, #5A6478, #3A4358); box-shadow:0 2px 3px rgba(20,27,60,.25)}
+
+/* Colonne de droite : la carte en cours, au-dessus de Pixel */
+.attr-marteau-droite{position:relative; grid-column:3; grid-row:1 / 3; display:flex; flex-direction:column; justify-content:center; min-width:0; padding:0 0 calc(var(--fh) + 6px) 12px}
+.attr-marteau-carte{position:relative; display:flex; flex-direction:column; justify-content:center; gap:3px; min-height:var(--carte-h, 84px); padding:13px 34px 13px 14px; border-radius:16px; background:#fff;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.07), 0 2px 6px rgba(20,27,60,.06), 0 12px 28px rgba(20,27,60,.12)}
+.attr-marteau-carte b{display:block; overflow-wrap:normal; font-size:16px; font-weight:650; line-height:1.28; letter-spacing:-.01em}
+.attr-marteau-carte small{display:block; font-size:13px; color:var(--gris); line-height:1.3}
+.attr-marteau-k{position:absolute; top:11px; right:12px; font-style:normal; font-size:11.5px; font-weight:600; color:var(--encre-3); font-variant-numeric:tabular-nums}
+.attr-marteau-carte.is-end{align-items:center; padding:13px 12px; background:none; box-shadow:none}
+.attr-marteau-fin{display:inline-flex; align-items:center; gap:7px; padding:7px 13px 8px 10px; border-radius:16px; background:#E4F6EE; color:#0B5A42; font-size:13.5px; font-weight:600; line-height:1.3; text-align:left}
+.attr-marteau-fin::before{content:""; width:18px; height:18px; border-radius:50%; flex:none; background:var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.attr-marteau-mesure{position:absolute; left:12px; right:0; top:0; visibility:hidden; pointer-events:none}
+.attr-marteau-mesure .attr-marteau-carte{min-height:0 !important; box-shadow:none}
+
+/* Enseigne du stand (seulement quand la place le permet) */
+.attr-marteau-enseigne{position:absolute; top:4px; left:12px; right:0; display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 10px 8px; border-radius:14px;
+  background:linear-gradient(165deg, #2C3668, #141B3C); color:#FFE15A; box-shadow:0 6px 16px rgba(20,27,60,.2)}
+.attr-marteau-enseigne b{font-size:15px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:1.1; text-align:center; text-shadow:0 0 8px rgba(255,214,60,.55)}
+.attr-marteau-enseigne span{display:flex; gap:9px}
+.attr-marteau-enseigne i{width:6px; height:6px; border-radius:50%; background:#6B5A1E; transition:background-color .3s, box-shadow .3s}
+.attr-root.fete .attr-marteau-enseigne i{background:#FFE15A; box-shadow:0 0 6px 1px rgba(255,214,60,.8)}
+@container marteau (max-height: 420px){ .attr-marteau-enseigne{display:none} }
+
+/* Pixel et son maillet, au pied du rail ; le ticket « Record » de la fin */
+.attr-marteau-frappeur{position:absolute; bottom:0; left:calc(var(--pw) + var(--rw) / 2 - 6px); width:92px; height:var(--fh); pointer-events:none}
+.attr-marteau-px{position:absolute; right:0; bottom:0; width:46px; height:54px; filter:drop-shadow(0 3px 3px rgba(20,27,60,.18))}
+.attr-marteau-bras{position:absolute; left:0; bottom:9px; width:56px; height:24px; transform-origin:52px 12px; rotate:32deg}
+.attr-marteau-ml{display:block; width:100%; height:100%; filter:drop-shadow(0 2px 2px rgba(20,27,60,.22))}
+.attr-marteau-record{position:absolute; right:4px; bottom:10px; padding:6px 12px 7px; border-radius:8px; background:linear-gradient(165deg, #FFEA70, #F2C811); color:var(--encre); font-size:14px; font-weight:750; letter-spacing:-.01em; opacity:0;
+  box-shadow:0 0 0 1px rgba(180,138,0,.35), 0 6px 14px rgba(214,170,0,.35); transition:opacity .15s; pointer-events:none}
+.attr-marteau-record::before, .attr-marteau-record::after{content:""; position:absolute; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:#fff}
+.attr-marteau-record::before{left:-4px}
+.attr-marteau-record::after{right:-4px}
+.attr-root.fete .attr-marteau-record{opacity:1}
+
+/* Version compacte (iPhone SE, panneau du bas) : on réduit le décor, jamais le texte ni les cibles (44 pt) */
+@container marteau (max-height: 360px){
+  .attr-marteau-in{--bh:50px; --fh:48px; --gap:4px; --rw:30px}
+  .attr-marteau-grads{padding:5px 0 15px}
+  .attr-marteau-grad .attr-lab{font-size:19px}
+  .attr-marteau-px{width:38px; height:45px}
+  .attr-marteau-bras{width:50px; height:22px; transform-origin:46px 11px; bottom:6px}
+  .attr-marteau-carte{padding:11px 32px 11px 12px}
+  .attr-marteau-carte b{font-size:15px}
+  .attr-marteau-cl{width:24px; height:24px}
+}
+@container marteau (max-height: 300px){
+  .attr-marteau-in{--bh:46px; --gap:3px}
+  .attr-marteau-grads{padding:3px 0 14px}
+}

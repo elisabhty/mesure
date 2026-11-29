@@ -226,13 +226,10 @@ const def = {
     const seen = new Set();
     await x.wait({ 'lab.k': () => {}, 'lab.a': m => { drawA(m); seen.add(m); if (seen.has('1') && seen.has('2')) return true; } });
     x.untarget();
-    await K.jeu(x, { app: 'jeu109', title: 'Aligner ou distribuer ?', btn: 'Vérifier', todo: 'Envoie chaque retouche vers Aligner ou vers Distribuer.',
-      options: [['al', 'Aligner'], ['di', 'Distribuer']],
-      rows: [['a', 'Mettre le haut des quatre cartes à la même hauteur', 'al', 'Un même axe pour tous les objets : c’est aligner.'], ['b', 'Laisser le même écart entre chaque carte', 'di', 'Des espaces réguliers entre les objets : c’est distribuer.'], ['c', 'Faire commencer deux tableaux au même bord gauche', 'al', 'Un bord commun : c’est aligner.'], ['d', 'Répartir trois visuels régulièrement sur la largeur de la page', 'di', 'Des écarts égaux sur la largeur : c’est distribuer.']] });
     await x.ok('Aligner place sur un axe, distribuer égalise les espaces.');
-    x.app('lecon');
     await x.pixel('Dans Power BI, chaque objet a une taille (hauteur, largeur) et une position (horizontale, verticale), en pixels. Les changer ne touche jamais aux données.');
     show(3);
+    await x.pixel('Cette charte devient un thème : il habille tout le rapport d’un coup, polices et couleurs.');
     show(4); drawK('0');
     await x.pixel('Un rapport accessible se lit au clavier, avec un lecteur d’écran, ou quand on distingue mal certaines couleurs.');
     await x.pixel('Pour le lecteur d’écran, chaque visuel reçoit un texte de remplacement. Pour le clavier, on règle l’ordre de tabulation.');
@@ -241,6 +238,33 @@ const def = {
     await x.wait({ 'lab.a': m => { drawA(m); }, 'lab.k': m => { drawK(m); if (m === '1') return true; } });
     x.untarget();
     await x.pixel('Notre règle : un contraste d’au moins 4,5 contre 1 pour le texte. Et jamais une info donnée seulement par la couleur.');
+    /* Photo souvenir (js/attr/photo.js) : la page Vue générale en photo, un défaut par carte ; le bon outil la retouche, le mauvais la laisse ratée.
+       Six outils : une explication par outil faux (ce que fait l'outil + ce qui cloche ici) ; `why` par carte pour le rejeu depuis le parc. */
+    await x.pixel('Victoria a pris Vue générale en photo. À toi de la retoucher, défaut par défaut.');
+    const EFF = { al: 'Aligner met les cartes sur un même axe.', di: 'Distribuer égalise les espaces.', th: 'Le thème harmonise polices et couleurs.', alt: 'Le texte de remplacement sert au lecteur d’écran.', tab: 'L’ordre de tabulation règle le parcours au clavier.', ct: 'Le contraste rend le texte lisible.' };
+    const R109 = [
+      ['a', 'Le haut des quatre cartes est décalé', 'al', 'tops', 'di', 'Distribuer égalise les espaces. Ici, c’est le bord haut qui doit être commun.', 'Ici, c’est le bord haut qui doit être commun.'],
+      ['b', 'Les écarts entre les cartes : 10, 30 et 16 px', 'di', 'gaps', 'al', 'Aligner met les cartes sur une ligne, sans égaliser les espaces.', 'Ici, ce sont les écarts qui doivent être égaux.'],
+      ['c', 'Chaque carte a sa police et ses couleurs', 'th', 'theme', 'ct', 'Le thème s’applique à tout le rapport en une fois : polices et couleurs.', 'Ici, chaque carte a sa police : il faut un thème.'],
+      ['d', 'Le lecteur d’écran annonce « Carte », sans plus', 'alt', 'alt', 'th', 'Le lecteur d’écran lit le texte de remplacement : il doit dire à quoi sert le visuel.', 'Ici, le lecteur d’écran ne sait pas quoi dire de la carte.'],
+      ['e', 'La touche Tab passe d’abord par le bandeau', 'tab', 'tab', 'alt', 'Le bandeau est décoratif : retire-le du parcours, c’est l’ordre de tabulation.', 'Ici, Tab passe par un bandeau décoratif.'],
+      ['f', 'Un petit texte doré se lit mal sur le blanc', 'ct', 'contrast', 'th', 'Or sur blanc : 2,45:1, sous l’objectif de 4,5:1. Il faut une couleur plus foncée pour ce texte.', 'Ici, l’or sur blanc ne fait que 2,45:1.']
+    ];
+    /* Explication : celle de l'erreur la plus probable, sinon ce que fait l'outil choisi + ce qui cloche sur cette photo */
+    const why109 = (r, v) => v === r[4] ? r[5] : `${EFF[v]} ${r[6]}`;
+    const photo = window.J.make('photo', { title: 'Quel outil pour cette photo ?', ev: 'jeu',
+      options: [['al', 'Aligner'], ['di', 'Distribuer'], ['th', 'Thème'], ['alt', 'Texte de remplacement'], ['tab', 'Ordre de tabulation'], ['ct', 'Contraste']],
+      rows: R109.map(r => ({ id: r[0], t: r[1] })), key: Object.fromEntries(R109.map(r => [r[0], r[2]])),
+      why: Object.fromEntries(R109.map(r => [r[0], r[5]])),
+      scene: { defaut: Object.fromEntries(R109.map(r => [r[0], r[3]])) },
+      rappel: [['Aligner', 'mettre des objets sur un même axe.'], ['Distribuer', 'égaliser les espaces entre eux.'], ['Thème', 'les polices et couleurs de tout le rapport.'], ['Accessibilité', 'texte de remplacement, ordre de tabulation, contraste 4,5:1.']] });
+    x.app('jeu109', photo.el); x.todo('Retouche la photo avec le bon outil.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = R109.find(r => values[r[0]] !== r[2]);
+      if (!bad) { photo.lock(); return true; }
+      return x.oops('', why109(bad, values[bad[0]]));
+    } });
+    await x.ok('Un rapport bien conçu se lit vite, et par tout le monde.');
   },
 
   exs: [

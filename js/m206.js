@@ -49,22 +49,47 @@ const def = {
     await x.pixel('Fractionner une cellule ne doit pas changer le nombre d’interventions. On va donc fractionner en colonnes.');
     await x.say('oscar', 'Et si nous choisissons « en lignes » ?');
     await x.pixel('Une cellule de trois éléments donnerait trois lignes. Ce n’est pas ce qu’on veut : chaque ligne de l’échantillon doit rester une ligne. À toi : quel geste pour quel besoin ?');
-    const B = K2.sorter({ key: () => SOL, bare: true, title: 'Quel geste pour quel besoin ?', btn: 'Vérifier', options: OPS,
-      rows: [['a', 'Équipement → attraction, zone, type', 'Une cellule, trois champs'], ['b', 'Le texte avant une virgule', 'Martin, Alice → Martin'], ['c', 'Prénom + espace + nom', 'Alice Martin'], ['d', 'Retrouver la zone d’un équipement dans une autre table', 'Deux tables, une clé commune']].map(r => ({ id: r[0], t: r[1], sub: r[2] })) });
-    const sec = $('[data-sec="2"]', card); sec.appendChild(B.el); sec.style.display = '';
-    requestAnimationFrame(() => sc.scrollTo({ top: Math.max(0, sec.offsetTop - 14), behavior: 'smooth' }));
-    const SOL = { a: 'frac', b: 'extr', c: 'fcol', d: 'freq' };
-    x.todo('Associe un geste à chacun des quatre besoins.');
-    await x.wait({ 'k2.pick': () => {}, 'k2.check': ({ values }) => {
-      if (Object.keys(SOL).some(k => !values[k])) return x.oops('', 'Choisis un geste pour les quatre besoins.');
-      const bad = Object.keys(SOL).filter(k => values[k] !== SOL[k]); B.mark(bad);
-      if (!bad.length) { B.lock(); return true; }
-      if (bad.includes('d')) return x.oops('', 'Rapprocher deux tables, c’est Fusionner des requêtes : une autre opération, pour plus tard.');
-      if (bad.includes('c')) return x.oops('', 'Assembler deux champs en un texte, c’est Fusionner les colonnes.');
-      if (bad.includes('b')) return x.oops('', 'On ne garde qu’une partie définie du texte : c’est une extraction.');
-      return x.oops('', 'Un champ réparti en plusieurs colonnes : c’est un fractionnement.');
+    /* Autos tamponneuses : quatre besoins (une commande chacun), puis trois prédictions sur Fractionner (trois résultats par carte).
+       La piste rejoue la commande choisie ; une erreur : ce que fait la commande choisie, et ce dont le besoin a besoin.
+       autos : [id, besoin, réponse, sous-ligne, explication selon le choix (_ : explication générale, pour le rejeu)] */
+    const GESTES = ['frac', 'extr', 'fcol', 'freq'];
+    const ailleurs = 'La zone n’est pas dans la cellule : aucun découpage ne la fera apparaître. Elle est dans une autre table.';
+    const autos = [
+      ['a', 'Une cellule, trois champs', 'frac', 'Attraction, zone, type d’intervention', { extr: 'Extraire ne garde qu’un morceau : il faut les trois, chacun dans sa colonne.', fcol: 'Il n’y a qu’une colonne : rien à fusionner. Il faut au contraire la répartir.', freq: 'Pas besoin d’une autre table : les trois informations sont déjà dans la cellule.', _: 'Une cellule, trois informations : on la répartit en colonnes.' }],
+      ['b', 'Garder seulement le nom', 'extr', 'Martin, Alice → Martin, sans autre colonne', { frac: 'Fractionner crée aussi une colonne Alice. Tu ne veux qu’un morceau, sans colonne en trop.', fcol: 'Fusionner assemble des colonnes. Ici, on ne garde qu’un morceau d’une seule.', freq: 'Martin est déjà dans la cellule : pas besoin d’une autre table.', _: 'Tu ne veux qu’une partie : Extraire la donne directement, sans colonne en trop.' }],
+      ['c', 'Prénom et nom, en un seul texte', 'fcol', 'Pour la liste de Victoria', { frac: 'Fractionner découpe une colonne. Ici, il faut en assembler deux.', extr: 'Extraire garde un morceau d’une colonne. Ici, il faut en assembler deux.', freq: 'Prénom et nom sont dans la même table : pas de rapprochement à faire.', _: 'Deux champs, un texte pour la liste de Victoria : on les assemble.' }],
+      ['d', 'Retrouver la zone d’un équipement', 'freq', 'Elle est dans une autre table', { frac: ailleurs, extr: ailleurs, fcol: 'Fusionner les colonnes assemble des colonnes d’une même table. La zone est dans une autre table.', _: 'Deux tables et un code commun : c’est un rapprochement, pas un découpage.' }],
+      ['e', 'Pirates | Zone Ouest, en 3 colonnes', 'null', 'Que vaut la troisième ?', { zone2: 'Rien n’est recopié : il n’y a que deux morceaux, la troisième case reste vide (null).', err: 'Pas d’erreur : un morceau manquant donne une case vide, null. Rien n’est inventé.', _: 'Il n’y a que deux morceaux : la troisième case reste vide (null), on ne l’invente pas.' }],
+      ['f', 'Quatre morceaux, trois colonnes', 'perdu', 'Où va Urgence ?', { col4: 'Le nombre de colonnes est fixé dans l’étape : pas de quatrième. Le morceau en trop disparaît, sans erreur.', err: 'Aucune erreur ne prévient : le morceau en trop disparaît en silence. D’où le comptage.', _: 'Le nombre de colonnes est fixé dans l’étape : le morceau en trop disparaît en silence. D’où le comptage.' }],
+      ['g', 'Fractionner en lignes', 'x3', 'Une intervention à 150 €', { col3: 'En lignes, chaque morceau prend une ligne : l’intervention apparaît trois fois, son coût aussi.', x1: 'Trois morceaux en lignes : trois lignes, et le coût compté trois fois. Pour garder une ligne : en colonnes.', _: 'Son coût serait compté trois fois. Pour garder une ligne par intervention : en colonnes.' }]
+    ];
+    const piste = window.J.make('autos', { title: 'Quel geste pour quel besoin ?', ev: 'jeu',
+      options: [...OPS, ['null', 'null'], ['zone2', 'Zone Ouest'], ['err', 'Une erreur'], ['perdu', 'Perdu, sans erreur'], ['col4', 'Une 4e colonne'], ['x3', 'La ligne, 3 fois'], ['col3', '3 colonnes'], ['x1', 'Une seule ligne']],
+      scene: {
+        menu: { frac: 'Transformer › Fractionner la colonne', extr: 'Transformer › Extraire', fcol: 'Transformer › Fusionner les colonnes', freq: 'Accueil › Fusionner des requêtes' },
+        cars: {
+          a: { avant: ['Dragon | Zone Nord | Corrective'], apres: ['Dragon', 'Zone Nord', 'Corrective'] },
+          b: { avant: ['Martin, Alice'], apres: ['Martin'] },
+          c: { avant: ['Alice', 'Martin'], apres: ['Alice Martin'] },
+          d: { avant: ['EQ01'], apres: ['EQ01', 'Zone Nord'], autre: 'Table Équipements' },
+          e: { avant: ['Pirates | Zone Ouest'], apres: ['Pirates', 'Zone Ouest', null], op: 'Fractionner en 3 colonnes' },
+          f: { avant: ['Dragon | Zone Nord | Corrective | Urgence'], apres: ['Dragon', 'Zone Nord', 'Corrective'], perdu: 'Urgence', op: 'Fractionner en 3 colonnes' },
+          g: { avant: ['Dragon | Zone Nord | Corrective · 150 €'], apres: ['Dragon · 150 €', 'Zone Nord · 150 €', 'Corrective · 150 €'], lignes: true, op: 'Fractionner en lignes' }
+        },
+        faux: { a: { extr: ['Dragon'] }, b: { frac: ['Martin', 'Alice'] }, e: { zone2: ['Pirates', 'Zone Ouest', 'Zone Ouest'], err: ['Pirates', 'Zone Ouest', 'Error'] }, f: { col4: ['Dragon', 'Zone Nord', 'Corrective', 'Urgence'], err: ['Dragon', 'Zone Nord', 'Error'] }, g: { col3: ['Dragon', 'Zone Nord', 'Corrective'], x1: ['Dragon | Zone Nord | Corrective · 150 €'] } },
+        choices: { a: GESTES, b: GESTES, c: GESTES, d: GESTES, e: ['null', 'zone2', 'err'], f: ['perdu', 'col4', 'err'], g: ['x3', 'col3', 'x1'] }
+      },
+      rows: autos.map(r => ({ id: r[0], t: r[1], sub: r[3] })), key: Object.fromEntries(autos.map(r => [r[0], r[2]])), why: Object.fromEntries(autos.map(r => [r[0], r[4]._])),
+      rappel: [['Fractionner la colonne :', 'une colonne devient plusieurs.'], ['Extraire :', 'on garde un morceau du texte.'], ['Fusionner les colonnes :', 'plusieurs colonnes deviennent un texte.'], ['Fusionner des requêtes :', 'on rapproche deux tables.']] });
+    x.app('jeu206', piste.el); x.todo('Pousse chaque auto vers le bon geste.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = autos.find(r => values[r[0]] !== r[2]);
+      if (!bad) { piste.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || bad[4]._);
     } });
-    await x.ok('Aujourd’hui, on fractionne et on extrait pour lire la structure, puis on fusionne seulement pour présenter. Fusionner des requêtes viendra plus tard.');
+    await x.ok('Chaque commande a son effet. Fractionner fige le nombre de colonnes : on comptera les morceaux avant de couper.');
+    x.app('lecon', card);
+    await x.pixel('Aujourd’hui, on fractionne et on extrait pour lire la structure. Fusionner des requêtes viendra plus tard.');
   },
   exs: [
     /* 1 — Importer l'échantillon sans le mélanger au registre */

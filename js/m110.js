@@ -113,6 +113,30 @@ const def = {
       <p class="lc-note">${esc(fr('Les 67 lignes ne sont pas 67 visiteurs : trois granularités différentes. Extraction du 6 juin, historique jusqu’au 5 juin.'))}</p>
       <div class="flow-row" style="grid-template-columns:repeat(3,1fr); margin-top:12px"><div class="flow-box on"><b class="num">14</b><small>Objets · Vue générale</small></div><div class="flow-box on"><b class="num">5</b><small>Objets · Détail</small></div><div class="flow-box on"><b class="num">7</b><small>Objets · Attractions</small></div></div>`);
     x.app('dossier', dossier);
+    await x.pixel('Les 67 lignes ne sont pas 67 visiteurs. Avant le premier défi, un échauffement : un chiffre par question.');
+    /* Grand Marteau (hors chrono) : chaque question a son chiffre, et la cloche pour ce qui ne se mesure pas.
+       Rangée : [id, carte, chiffre, sous-ligne, explication selon la hauteur frappée, explication par défaut] */
+    const ROWS = [
+      ['lv', 'Ventes', '20', 'lignes de tBilletterie', { 40: '40, ce sont les billets. Une vente peut en contenir plusieurs.', 27: '27, ce sont les entrées aux portiques. Une vente, c’est une ligne de tBilletterie.', 50: '50, ce sont les passages dans les attractions. Compte plutôt les lignes de tBilletterie.', na: 'Ça se mesure : une vente, c’est une ligne de tBilletterie.' }, 'Une vente, c’est une ligne de tBilletterie : compte ses lignes.'],
+      ['bv', 'Billets vendus', '40', 'quantités additionnées', { 20: '20, c’est le nombre de ventes. Les billets, eux, s’additionnent.', 27: '27, ce sont les entrées : tous les billets n’ont pas servi. Additionne les quantités.', na: 'Ça se mesure : additionne les quantités de tBilletterie.' }, 'Les billets s’additionnent : la somme des quantités de tBilletterie.'],
+      ['ee', 'Entrées enregistrées', '27', 'billets scannés aux portiques', { 40: 'Tous les billets n’ont pas servi : compte les entrées aux portiques.', 20: '20, ce sont les ventes. Les entrées viennent du registre des portiques.', na: 'Ça se mesure : le registre des portiques garde chaque entrée.' }, 'Les entrées viennent du registre des portiques : compte ses lignes.'],
+      ['pa', 'Passages', '50', 'tours dans les attractions', { 27: '27, ce sont les entrées. Une famille fait plusieurs attractions.', 40: '40, ce sont les billets. Avec un billet, on fait plusieurs attractions.', na: 'Ça se mesure : additionne les passages de la table des attractions.' }, 'Les passages viennent de la table des attractions : additionne-les.'],
+      ['vu', 'Visiteurs différents venus au parc', 'na', '', {}, 'Aucune table ne dit qui est qui : ce nombre ne se mesure pas.']];
+    const B = window.J.make('marteau', { title: 'Quel chiffre pour chaque question ?', intro: 'Échauffement : le chrono ne tourne pas encore.', ev: 'jeu',
+      options: [['20', '20'], ['27', '27'], ['40', '40'], ['50', '50'], ['67', '67'], ['na', 'Impossible à mesurer']],
+      rows: ROWS.map(r => ({ id: r[0], t: r[1], ...(r[3] ? { sub: r[3] } : {}) })), key: Object.fromEntries(ROWS.map(r => [r[0], r[2]])),
+      scene: { scale: ['20', '27', '40', '50', '67'], bell: 'na' },
+      rappel: [['tBilletterie :', '20 lignes, une par vente.'], ['Frequentation_Wonderland :', '27 lignes, une par entrée.'], ['Frequentation_Attractions :', '20 lignes, une par journée d’attraction.'], 'Total : 67 lignes, trois granularités.'] });
+    x.app('jeu110', B.el);
+    x.todo('Frappe à la hauteur du bon chiffre.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = ROWS.filter(r => values[r[0]] !== r[2]);
+      B.mark(bad.map(r => r[0]));
+      if (!bad.length) { B.lock(); return true; }
+      const r = bad[0], v = values[r[0]];
+      return x.oops('', v === '67' ? '67, c’est le total des lignes des trois tables, pas des personnes.' : (r[4][v] || r[5]));
+    } });
+    await x.ok('Chaque chiffre a son sens. Et ce qui ne se mesure pas, on le dit.');
     await x.pixel('Je reste disponible si tu as besoin d’un indice. Mais je ne prendrai aucune décision à ta place.');
     await x.pixel(e.mode === 'test' ? 'Mode test technique : le chrono démarre au premier défi. Après 30 minutes, il continue de tourner, rien ne se bloque.' : 'Mode apprentissage : prends le temps qu’il faut. Seule compte la maîtrise.');
   },

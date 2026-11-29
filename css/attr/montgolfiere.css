@@ -1,1 +1,76 @@
 /* Montgolfière (exercices) : styles préfixés .attr-montgolfiere uniquement. Voir js/attr/README.md. */
+/* Le ciel : la montgolfière dans la marge de gauche (une corde descend le long des sacs), les sacs à droite */
+.attr-montgolfiere-ciel{position:absolute; inset:0; overflow:hidden; display:grid; grid-template-columns:56px minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto; column-gap:6px;
+  border-radius:20px; padding:6px 6px 6px 0; background:linear-gradient(180deg, #E8F1FF 0%, #F4F0FF 60%, #FFF6DA 100%)}
+.attr-montgolfiere-haut{grid-column:1; grid-row:1 / -1; position:relative; display:flex; flex-direction:column; align-items:center; min-height:0}
+.attr-montgolfiere-haut::after{content:""; position:absolute; left:50%; top:60px; bottom:22px; width:0; border-left:1.5px dashed #B79A6E; opacity:.8}
+.attr-montgolfiere-ballon{position:relative; z-index:1; width:46px; flex:none; transform:translateY(calc(min(var(--k, 0), 5) * -5px)); transform-origin:50% 100%}
+.attr-montgolfiere-svg{display:block; width:100%; height:auto}
+.attr-montgolfiere-svg .mg-env{fill:#F2C811; stroke:#C99A00; stroke-width:1.2}
+.attr-montgolfiere-svg .mg-bande{fill:#fff; opacity:.85}
+.attr-montgolfiere-svg .mg-reflet{fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; opacity:.7}
+.attr-montgolfiere-svg .mg-corde{stroke:#7A5B36; stroke-width:1.2}
+.attr-montgolfiere-svg .mg-nacelle{fill:#A8773F; stroke:#6E4B22; stroke-width:1}
+.attr-montgolfiere-svg .mg-osier{stroke:#6E4B22; stroke-width:.8; opacity:.6}
+.attr-montgolfiere-alt{position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:10.5px; font-weight:600; line-height:1.15; color:var(--encre-3)}
+.attr-montgolfiere-ciel.is-parti .attr-montgolfiere-ballon{opacity:0}
+
+/* Les sacs : un bouton par affirmation, toute la largeur, au moins 44 pt ; le sac de sable est attaché à la corde */
+.attr-montgolfiere-sacs{grid-column:2; grid-row:1 / -1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:5px}
+.attr-montgolfiere-sac{position:relative; flex:none; display:flex; min-height:44px; min-width:44px; border-radius:14px; text-align:left; -webkit-tap-highlight-color:transparent}
+.attr-montgolfiere-boite{flex:1; display:flex; align-items:center; gap:9px; min-width:0; padding:6px 10px 6px 6px; border-radius:14px; background:#fff;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.07); transition:background-color .2s, box-shadow .2s}
+.attr-montgolfiere-sac .attr-lab{flex:1; font-size:14px; font-weight:550; line-height:1.25; color:var(--encre); transition:color .2s}
+.attr-montgolfiere-sac-ic{position:relative; flex:none; width:30px; height:32px; display:grid; place-items:end center; transform-origin:50% 0}
+.attr-montgolfiere-sac-ic::before{content:""; position:absolute; left:3px; right:3px; top:6px; bottom:0; border-radius:42% 42% 40% 40% / 30% 30% 55% 55%;
+  background:linear-gradient(180deg, #E9D3A8, #CFAE76); box-shadow:inset 0 -3px 0 rgba(110,75,34,.18), 0 0 0 1px #B48A55}
+.attr-montgolfiere-sac-ic b{position:relative; margin-bottom:5px; font-size:12px; font-weight:800; color:#6E4B22; font-variant-numeric:tabular-nums}
+.attr-montgolfiere-sac-ic .mg-lien{position:absolute; top:2px; left:50%; width:10px; height:6px; margin-left:-5px; border-radius:3px; background:#8C6A3C}
+.attr-montgolfiere-sac-ic .mg-lien::before{content:""; position:absolute; right:100%; top:2px; width:28px; border-top:1.5px dashed #B79A6E}
+.attr-montgolfiere-etat{flex:none; display:none; height:20px; padding:0 7px; border-radius:7px; align-items:center; font-size:11px; font-weight:800; color:#1F5FAF; background:#EAF2FD; box-shadow:inset 0 0 0 1.2px #7FAAE3}
+/* Sac lâché : le sac est tombé (la corde coupée reste), le texte reste lisible, le mot « Lâché » le dit */
+.attr-montgolfiere-sac.is-lache .attr-montgolfiere-boite{background:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1.2px rgba(20,27,60,.16)}
+.attr-montgolfiere-sac.is-lache .attr-montgolfiere-sac-ic::before, .attr-montgolfiere-sac.is-lache .attr-montgolfiere-sac-ic b{opacity:0}
+.attr-montgolfiere-sac.is-lache .attr-lab{color:var(--encre-2)}
+.attr-montgolfiere-sac.is-lache .attr-montgolfiere-etat{display:inline-flex}
+.attr-montgolfiere-sac:active:not(:disabled) .attr-montgolfiere-boite{background:var(--or-3)}
+.attr-montgolfiere-sac.is-no .attr-montgolfiere-boite, .attr-montgolfiere-sac.is-bad .attr-montgolfiere-boite{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-montgolfiere-sac:focus-visible, .attr-montgolfiere-detail button:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-montgolfiere-sac:disabled{cursor:default}
+.attr-root.fete .attr-montgolfiere-sac:not(.is-lache) .attr-montgolfiere-boite{box-shadow:0 0 0 1.5px rgba(242,200,17,.8), 0 0 14px rgba(242,200,17,.3)}
+
+/* Mise en page « nacelle » (les affirmations ne tiennent pas toutes) : la montgolfière au centre, les sacs numérotés pendus dessous,
+   l'affirmation choisie en grand */
+.attr-montgolfiere-ciel.is-nacelle{grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr) auto auto; padding:6px}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-haut{grid-column:1; grid-row:1; justify-content:flex-end; overflow:hidden}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-haut::after{display:none}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-ballon{width:auto; height:100%; max-height:92px; min-height:0; display:flex; justify-content:center}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-svg{width:auto; height:100%}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-alt{display:none}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sacs{grid-column:1; grid-row:2; flex-direction:row; flex-wrap:wrap; align-content:center; justify-content:center; gap:4px; padding-top:10px}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac{width:44px; min-height:46px}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-boite{justify-content:center; padding:0; background:none; box-shadow:none}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac .attr-lab, .attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-etat{display:none}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac-ic{width:36px; height:40px}
+.attr-montgolfiere-ciel.is-nacelle .mg-lien::before{right:auto; left:50%; top:-12px; width:0; height:12px; border-top:0; border-left:1.5px dashed #B79A6E}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac.is-lache .attr-montgolfiere-sac-ic{border-radius:12px; box-shadow:inset 0 0 0 1.5px #9FB6D8}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac.is-lache .attr-montgolfiere-sac-ic b{opacity:1; color:#1F5FAF; margin-bottom:12px}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac.is-focus .attr-montgolfiere-sac-ic{outline:2.5px solid var(--or); outline-offset:1px; border-radius:12px}
+.attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac.is-no .attr-montgolfiere-sac-ic, .attr-montgolfiere-ciel.is-nacelle .attr-montgolfiere-sac.is-bad .attr-montgolfiere-sac-ic{outline:2.5px solid var(--alerte); outline-offset:1px; border-radius:12px}
+.attr-montgolfiere-detail{grid-column:1 / -1; grid-row:3; display:flex; flex-direction:column; gap:6px; margin:6px 0 0; padding:9px 10px 8px; border-radius:14px; background:#fff; box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.07)}
+.attr-montgolfiere-detail[hidden]{display:none}
+.attr-montgolfiere-texte{margin:0; font-size:14.5px; font-weight:550; line-height:1.3; color:var(--encre)}
+.attr-montgolfiere-texte b{display:inline-block; margin-right:6px; padding:0 6px; border-radius:6px; background:#F2E3C4; color:#6E4B22; font-size:12px; font-weight:800}
+.attr-montgolfiere-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.attr-montgolfiere-actions button{min-height:44px; border-radius:12px; font-size:14.5px; font-weight:650; text-align:center}
+.attr-montgolfiere-actions button[hidden]{display:none}
+.attr-montgolfiere-garder{background:rgba(20,27,60,.06); color:var(--encre)}
+.attr-montgolfiere-lacher{background:var(--or-3); color:var(--or-t); box-shadow:inset 0 0 0 1.5px var(--or)}
+
+/* Version compacte : on réduit le décor, jamais le texte */
+@container attr (max-height: 470px){
+  .attr-montgolfiere-ciel{grid-template-columns:46px minmax(0, 1fr)}
+  .attr-montgolfiere-ballon{width:38px}
+  .attr-montgolfiere-sac .attr-lab{font-size:13.5px}
+}
+@media (prefers-reduced-motion: reduce){ .attr-montgolfiere-ballon{transform:none} }

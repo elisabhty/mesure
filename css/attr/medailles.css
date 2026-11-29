@@ -1,1 +1,88 @@
-/* Frappe des médailles (mission 104) : styles préfixés .attr-medailles uniquement. Voir js/attr/README.md. */
+/* Frappe des médailles (mission 104) : styles préfixés .attr-medailles uniquement. Voir js/attr/README.md.
+   La presse est une boîte au rapport fixe (celui du bâti SVG) dimensionnée par la scène (unités de conteneur) : rien n'est mesuré en JS.
+   Les moules sont placés par la grille ; survol, erreur et réussite se posent sur l'enfant .attr-medailles-boite. */
+.attr-medailles-sc{--vh:30px; --mh:140px; --gap:8px; position:absolute; inset:0; display:flex; flex-direction:column; gap:var(--gap)}
+/* Vitrine : une place par valeur, remplie par l'icône du type choisi */
+.attr-medailles-vit{flex:none; height:var(--vh); display:flex; align-items:center; justify-content:center; gap:7px}
+.attr-medailles-vl{font-size:11.5px; font-weight:650; color:var(--encre-3); margin-right:3px}
+.attr-medailles-slot{position:relative; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; box-shadow:inset 0 0 0 1.5px #D9DDE8; background:#F6F7FB; font-style:normal}
+.attr-medailles-slot span{display:grid; place-items:center; font-size:8.5px; line-height:1; color:#6A4F00}
+.attr-medailles-slot span b{font-weight:800; letter-spacing:-.02em}
+.attr-medailles-slot span sup{font-size:6px}
+.attr-medailles-slot svg{width:15px; height:15px; color:#6A4F00}
+.attr-medailles-slot.is-full{background:radial-gradient(circle at 35% 30%, #FFF2A6, #F2C811 62%, #D9A900); box-shadow:inset 0 0 0 1.5px #C99A00, 0 2px 6px rgba(180,138,0,.3); transition:background-color .2s}
+.attr-medailles-slot.is-shine{box-shadow:inset 0 0 0 1.5px #C99A00, 0 0 0 3px rgba(242,200,17,.35), 0 0 14px rgba(242,200,17,.6)}
+/* Atelier : la presse à gauche, la sortie (médaille, rebut) à droite */
+.attr-medailles-at{--ph:min(calc(100cqh - var(--vh) - var(--mh) - 2 * var(--gap)), calc(56cqw * 120 / 140), 190px); --md:min(calc(var(--ph) * .62), 96px);
+  position:relative; flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; gap:12px}
+.attr-medailles-presse{position:relative; flex:none; width:calc(var(--ph) * 140 / 120); height:var(--ph)}
+.attr-medailles-bati{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.attr-medailles-bati rect{fill:#C6CCE0}
+.attr-medailles-bati rect:first-child{fill:#9AA3BE}
+.attr-medailles-bati .enclume{fill:#7D86A3}
+/* Tête de frappe : seule pièce mobile de la presse (S.anim), posée sous la traverse */
+.attr-medailles-tete{position:absolute; left:32%; width:36%; top:16.7%; height:14%; display:flex; flex-direction:column; align-items:center}
+.attr-medailles-tete::before{content:""; flex:1; width:16%; background:#9AA3BE}
+.attr-medailles-tete i{flex:none; width:100%; height:62%; border-radius:3px 3px 6px 6px; background:linear-gradient(180deg, #F2C811, #D9A900); box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+/* La pièce (le flan) posée sur l'enclume, avec la valeur de la carte */
+.attr-medailles-piece{position:absolute; left:21%; width:58%; bottom:26.7%; height:29%; display:grid; place-items:center; padding:0 4px; border-radius:50%/50%;
+  background:radial-gradient(ellipse at 40% 30%, #F4E3C3, #D8B98A 70%, #C29E68); box-shadow:inset 0 0 0 1.5px #B48A52, 0 2px 4px rgba(20,27,60,.15); transition:opacity .2s}
+.attr-medailles-piece b{display:block; font-size:14px; font-weight:750; line-height:1.1; color:#5A3D12; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.attr-medailles-piece.is-long b{font-size:10px; font-weight:700}
+.attr-medailles-piece.is-gone, .attr-medailles-piece.is-struck{opacity:0}
+/* Sortie : la médaille frappée (valeur stockée + type), et le bac à rebut */
+.attr-medailles-sortie{position:relative; flex:none; width:calc(var(--md) + 24px); height:var(--ph); display:flex; flex-direction:column; align-items:center; justify-content:center}
+.attr-medailles-med{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:var(--md); height:var(--md); border-radius:50%; padding:0 6px; text-align:center;
+  background:radial-gradient(circle at 35% 28%, #FFF4B5, #F2C811 60%, #D4A300); box-shadow:inset 0 0 0 2px #C99A00, inset 0 0 0 5px rgba(255,255,255,.35), 0 4px 12px rgba(180,138,0,.3)}
+.attr-medailles-med[hidden]{display:none}
+.attr-medailles-mv, .attr-medailles-mt{position:relative; z-index:1}
+.attr-medailles-mv{display:block; font-size:17px; font-weight:800; line-height:1.05; color:#4A3500; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.attr-medailles-med.is-long .attr-medailles-mv{font-size:11px}
+.attr-medailles-mt{display:block; font-size:9.5px; font-weight:650; line-height:1.15; color:#6A4F00}
+/* Mauvais moule : médaille d'argent, fêlée si la valeur a changé, rouge si la conversion échoue */
+.attr-medailles-med.is-no, .attr-medailles-med.is-crack{background:radial-gradient(circle at 35% 28%, #FFFFFF, #D9DDE8 62%, #AEB5C8); box-shadow:inset 0 0 0 2px #9AA3BE, 0 4px 12px rgba(20,27,60,.15)}
+.attr-medailles-med.is-no .attr-medailles-mv, .attr-medailles-med.is-crack .attr-medailles-mv{color:var(--encre)}
+.attr-medailles-med.is-no .attr-medailles-mt, .attr-medailles-med.is-crack .attr-medailles-mt, .attr-medailles-med.is-err .attr-medailles-mt{color:var(--encre-2)}
+.attr-medailles-med.is-crack::after{content:""; position:absolute; inset:0; z-index:0; border-radius:50%; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M58 3l-7 14 8 8M50 97l5-12-8-9' fill='none' stroke='%23E5484D' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; opacity:.85}
+.attr-medailles-med.is-err{background:radial-gradient(circle at 35% 28%, #FFFFFF, #FFD9D6 62%, #F3A9A4); box-shadow:inset 0 0 0 2px var(--alerte), 0 4px 12px rgba(229,72,77,.2)}
+.attr-medailles-med.is-err .attr-medailles-mv{color:#B4232A; font-size:14px}
+/* Bac à rebut : la 8e case de la grille, décor */
+.attr-medailles-bac{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:14px; border:1.5px dashed #D5D9E5; font-size:11.5px; font-weight:600; color:var(--encre-3); transition:color .2s, border-color .2s}
+.attr-medailles-bac svg{width:20px; height:20px}
+.attr-medailles-bac.is-hit{border-color:#F3A9A4; color:#B4232A}
+/* Les moules : 4 colonnes, icône du type (comme Power Query) puis son nom */
+.attr-medailles-moules{flex:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; height:var(--mh); align-content:end}
+.attr-medailles-moule{display:flex; min-width:44px; min-height:44px; height:calc((var(--mh) - (var(--rows, 2) - 1) * 6px) / var(--rows, 2)); border-radius:14px; -webkit-tap-highlight-color:transparent}
+.attr-medailles-boite{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:5px 4px; border-radius:14px; background:#fff;
+  box-shadow:0 0 0 .5px rgba(20,27,60,.1), 0 3px 10px rgba(20,27,60,.08); transition:background-color .2s, box-shadow .2s}
+.attr-medailles-ic{display:grid; place-items:center; min-width:26px; height:18px; padding:0 4px; border-radius:6px; background:var(--or-3); color:var(--or-t); font-size:10.5px; line-height:1}
+.attr-medailles-ic b{font-weight:800; letter-spacing:-.02em}
+.attr-medailles-ic sup{font-size:7px}
+.attr-medailles-ic svg{width:15px; height:15px}
+.attr-medailles-moule .attr-lab{font-size:11.5px; font-weight:600; line-height:1.15; text-align:center; color:var(--encre)}
+.attr-medailles-moule:active .attr-medailles-boite{background:var(--or-3)}
+.attr-medailles-moule.is-over .attr-medailles-boite{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-medailles-moule.is-no .attr-medailles-boite{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-medailles-moule:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+/* Une seule rangée de moules (4 au plus) ; trois rangées au-delà de 8 */
+.attr-medailles-sc.r1{--mh:72px}
+.attr-medailles-sc.r3{--mh:204px}
+/* iPhone SE : moules plus bas, vitrine resserrée ; le texte garde sa taille */
+@container scene (max-height: 330px){
+  .attr-medailles-sc{--vh:22px; --mh:116px; --gap:6px}
+  .attr-medailles-sc.r1{--mh:58px}
+  .attr-medailles-sc.r3{--mh:168px}
+  .attr-medailles-slot{width:20px; height:20px}
+  .attr-medailles-slot svg{width:12px; height:12px}
+  .attr-medailles-slot span{font-size:7px}
+  .attr-medailles-vl{font-size:11px}
+  .attr-medailles-ic{height:16px; min-width:24px}
+  .attr-medailles-boite{gap:2px; padding:4px 3px}
+  .attr-medailles-mv{font-size:15px}
+}
+/* iPhone SE : nom long + Rappel + 6 ampoules → les ampoules se resserrent pour rester sur une ligne (voir demandes-C.md, n° 3) */
+@container attr (max-height: 470px){
+  .attr-medailles .attr-prog{flex-wrap:nowrap; gap:3px}
+  .attr-medailles .attr-prog i{width:6px; height:6px}
+}

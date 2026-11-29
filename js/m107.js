@@ -204,6 +204,29 @@ const def = {
     await x.wait({ ...quiet, 'lab.z': m => { drawZ(m); if (m === '1') return true; } });
     x.untarget();
     await x.pixel('Pour les barres et les colonnes de cette mission, l’axe des valeurs commencera toujours à zéro.');
+    await x.pixel('Dernier passage avant de construire : au stand de tir, chaque champ a sa zone.');
+    /* Stand de tir : le schéma du visuel nommé sur la carte, trois zones (Axe X, Axe Y, Légende) ; le visuel se construit champ par champ.
+       Rangée : [id, champ, zone, visuel (sous-ligne), explication selon la zone visée] */
+    const ROWS = [
+      ['a', 'Attraction', 'y', 'Graphique à barres groupées', { x: 'Dans un graphique à barres, les catégories se rangent de haut en bas. L’axe X porte les valeurs.', leg: 'En légende, chaque attraction deviendrait une couleur, sans axe pour les ranger.' }],
+      ['b', 'Somme de Passages', 'x', 'Graphique à barres groupées', { y: 'Les barres s’allongent vers la droite : les valeurs se lisent à l’horizontale.', leg: 'Une somme n’est pas une catégorie : elle donne la longueur des barres, pas des couleurs.' }],
+      ['c', 'Date_Passage', 'x', 'Histogramme groupé', { y: 'Dans un histogramme, les valeurs montent. Les jours, eux, se lisent de gauche à droite.', leg: 'En légende, chaque jour deviendrait une couleur : tu perdrais la suite des jours.' }],
+      ['d', 'Somme de Passages', 'y', 'Histogramme groupé', { x: 'Dans un histogramme, les colonnes montent : les valeurs se lisent à la verticale.', leg: 'Une somme n’est pas une catégorie : elle donne la hauteur des colonnes.' }],
+      ['e', 'Attraction', 'leg', 'Histogramme empilé, par jour', { x: 'Attraction remplacerait les dates : tu perdrais la chronologie. En légende, elle découpe chaque colonne.', y: 'L’axe Y porte déjà la somme des passages. Une catégorie découpe les colonnes en couleurs.' }]];
+    const B = window.J.make('tir', { title: 'Quelle zone pour ce champ ?', ev: 'jeu', options: [['x', 'Axe X'], ['y', 'Axe Y'], ['leg', 'Légende']],
+      rows: ROWS.map(r => ({ id: r[0], t: r[1], sub: r[3] })), key: Object.fromEntries(ROWS.map(r => [r[0], r[2]])),
+      scene: { vis: { a: 'bar', b: 'bar', c: 'column', d: 'column', e: 'stacked' }, deja: { e: { x: 'Date_Passage', y: 'Somme de Passages' } } },
+      rappel: [['Axe X :', 'l’axe horizontal.'], ['Axe Y :', 'l’axe vertical.'], ['Légende :', 'découpe les valeurs en séries, une couleur par catégorie.']] });
+    x.app('jeu107', B.el);
+    x.todo('Vise la zone où poser le champ.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = ROWS.filter(r => values[r[0]] !== r[2]);
+      B.mark(bad.map(r => r[0]));
+      if (!bad.length) { B.lock(); return true; }
+      const r = bad[0];
+      return x.oops('', r[4][values[r[0]]] || Object.values(r[4])[0]);
+    } });
+    await x.ok('Barres : les catégories sur l’axe Y. Histogramme : sur l’axe X. La légende découpe en couleurs.');
   },
 
   exs: [

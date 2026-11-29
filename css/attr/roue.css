@@ -1,1 +1,68 @@
-/* Grande roue (mission 105) : styles préfixés .attr-roue uniquement. Voir js/attr/README.md. */
+/* Grande roue réparée (mission 105) : styles préfixés .attr-roue uniquement. Voir js/attr/README.md.
+   La roue est un SVG à l'échelle de la scène (aucune mesure en JS) ; seule la boucle de rotation de roue.js écrit les positions.
+   Les états (comptée, doublon, maximum) se posent sur l'enfant .attr-roue-cab, jamais sur le groupe positionné .attr-roue-nac. */
+.attr-roue-sc{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px}
+.attr-roue-st{position:relative; flex:none; --w:min(100cqw, calc((100cqh - 50px) * 300 / 312)); width:var(--w); height:calc(var(--w) * 312 / 300)}
+.attr-roue-svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.attr-roue-legs path{fill:none; stroke:#C6CCE0; stroke-width:5; stroke-linecap:round}
+.attr-roue-legs .thin{stroke-width:2.5}
+.attr-roue-legs .ground{stroke:#E0E3ED; stroke-width:4}
+.attr-roue-quai rect{fill:#F2C811}
+.attr-roue-quai path{fill:#B48A00}
+.attr-roue-rim{fill:none; stroke:#C6CCE0; stroke-width:4}
+.attr-roue-rim2{fill:none; stroke:#DADFEB; stroke-width:1.6}
+.attr-roue-spoke{stroke:#D6DBE8; stroke-width:1.3}
+.attr-roue-bulb{fill:#E4E7F0; transition:fill .35s}
+.attr-roue-bulb.is-on, .attr-roue.fete .attr-roue-bulb{fill:#F2C811}
+/* Nacelle : crochet, toit coloré (type de billet), caisse blanche, tickets dorés */
+.attr-roue-cab .hk{stroke:#A9B1C8; stroke-width:1.6; stroke-linecap:round}
+.attr-roue-cab .bd{fill:#fff; stroke:#B9C0D4; stroke-width:1.2; transition:fill .25s, stroke .25s}
+.attr-roue-cab .tk{fill:#F2C811; stroke:#B48A00; stroke-width:.6}
+.attr-roue-cab{transition:opacity .25s}
+.attr-roue-cab.is-on .bd{fill:#FFF1A8; stroke:#E0B400; stroke-width:1.8}
+.attr-roue-cab.is-dup{opacity:.32}
+.attr-roue-cab.is-pass .bd{fill:#F3F5FA}
+.attr-roue-cab.is-max .bd{fill:#FFE16B; stroke:#9A7400; stroke-width:2.6}
+/* Moyeu : le résultat, affiché comme une carte Power BI (valeur, puis « Somme de Quantite ») */
+.attr-roue-hub{position:absolute; left:50%; top:47.44%; width:calc(var(--w) * .56); height:calc(var(--w) * .56); transform:translate(-50%, -50%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0 10px; border-radius:50%; text-align:center;
+  background:radial-gradient(circle at 50% 35%, #fff 0 58%, #F7F8FC 100%); box-shadow:0 0 0 1.5px #DADFEB, 0 6px 18px rgba(20,27,60,.1);
+  transition:box-shadow .25s}
+.attr-roue-hub.is-ok{box-shadow:0 0 0 2.5px var(--or), 0 0 18px rgba(242,200,17,.38), 0 6px 18px rgba(20,27,60,.1)}
+.attr-roue-hub.is-no{box-shadow:0 0 0 2.5px var(--alerte), 0 6px 18px rgba(229,72,77,.16)}
+.attr-roue-val{display:block; font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.05; color:var(--encre); font-variant-numeric:tabular-nums; white-space:nowrap}
+.attr-roue-cap{display:block; max-width:100%; font-size:12px; font-weight:600; line-height:1.2; color:var(--encre-2); text-wrap:balance}
+.attr-roue-note{display:block; min-height:14px; font-size:11.5px; font-weight:600; line-height:1.2; color:var(--or-t); white-space:nowrap; font-variant-numeric:tabular-nums}
+.attr-roue-hub.is-no .attr-roue-note{color:var(--encre-3)}
+.attr-roue-hub.is-no .attr-roue-cap::before, .attr-roue-hub.is-ok .attr-roue-cap::before{display:inline-block; width:13px; height:13px; margin:0 4px -2px 0; border-radius:50%; content:""; background:center/9px no-repeat}
+.attr-roue-hub.is-ok .attr-roue-cap::before{background-color:var(--or); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23141B3C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.attr-roue-hub.is-no .attr-roue-cap::before{background-color:var(--alerte); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 4l6 6M10 4l-6 6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* Légende : les types de billets et la règle de lecture */
+.attr-roue-leg{flex:none; display:flex; flex-wrap:wrap; justify-content:center; gap:3px 12px; max-width:100%; font-size:12px; font-weight:550; line-height:1.25; color:var(--encre-2)}
+.attr-roue-ty, .attr-roue-rule{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.attr-roue-ty i{width:12px; height:8px; border-radius:3px}
+.attr-roue-rule svg{width:20px; height:17px; flex:none}
+.attr-roue-rule:first-of-type{margin-left:2px}
+/* Les calculs : trois boutons sur une ligne, aggrégation puis colonne */
+.attr-roue-opts.attr-opts{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.attr-roue-opts[data-n="2"]{grid-template-columns:repeat(2, minmax(0, 1fr))}
+.attr-roue-cpt{min-height:52px}
+.attr-roue-cpt > .attr-box{flex-direction:column; gap:1px; padding:6px 4px 7px}
+.attr-roue-agg{display:block; max-width:100%; font-size:14px; font-weight:650; line-height:1.2; white-space:nowrap}
+.attr-roue-col{display:block; max-width:100%; font-size:12px; font-weight:500; line-height:1.2; color:var(--encre-2); white-space:nowrap}
+/* Scène basse (iPhone SE) : la légende passe à droite de la roue */
+@container scene (max-height: 300px){
+  .attr-roue-sc{flex-direction:row; gap:10px}
+  .attr-roue-st{--w:min(calc(100cqw - 118px), calc(100cqh * 300 / 312))}
+  .attr-roue-leg{flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:4px; width:108px; font-size:11.5px}
+  .attr-roue-rule{white-space:normal}
+  .attr-roue-rule:first-of-type{margin:4px 0 0}
+  .attr-roue-val{font-size:23px}
+  .attr-roue-cap{font-size:11px}
+  .attr-roue-note{font-size:10.5px; min-height:12px}
+}
+@container attr (max-height: 470px){
+  .attr-roue-cpt{min-height:48px}
+  .attr-roue-cpt > .attr-box{padding:5px 5px 6px}
+}
+.attr-roue.is-end .attr-roue-cpt:disabled > .attr-box{opacity:.5}

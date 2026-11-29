@@ -26,6 +26,8 @@
   font-size:12.5px; font-weight:650; letter-spacing:-.005em; white-space:nowrap; box-shadow:inset 0 0 0 .5px rgba(180,138,0,.28)}
 .attr-name svg{width:18px; height:18px; flex:none}
 .attr-prog{min-height:8px}
+/* Les ampoules restent sur une ligne : l'en-tête ne grandit jamais (nom long + Rappel + 6 cartes) */
+.attr-head .j-prog{flex-wrap:nowrap}
 .attr-prog[hidden]{display:none}
 .attr-title{flex:none; font-size:16.5px; font-weight:650; letter-spacing:-.01em; line-height:1.25; margin:0 0 3px; text-wrap:balance}
 .answer .attr-title.q{font-size:16px; margin:0 0 4px}
@@ -121,6 +123,8 @@
 /* ───────── Version compacte (iPhone SE, panneau du bas) : on réduit le décor, jamais le texte ───────── */
 @container attr (max-height: 470px){
   .attr-head{margin-bottom:5px}
+  .attr-head .j-prog{gap:3px}
+  .attr-head .j-prog i{width:6px; height:6px}
   .attr-title{font-size:15.5px; margin-bottom:2px}
   .attr-intro{font-size:13px; margin-bottom:2px}
   .attr-help{display:none}

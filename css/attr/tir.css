@@ -1,1 +1,78 @@
-/* Stand de tir (mission 107) : styles préfixés .attr-tir uniquement. Voir js/attr/README.md. */
+/* Stand de tir (leçon 107) : styles préfixés .attr-tir uniquement (les questions éclair .tir de core.js ne sont pas touchées). Voir js/attr/README.md.
+   Position ≠ état : chaque zone (<button data-v>) est placée par la grille du cadre ; cible, erreur, champ posé se stylent sur .attr-tir-z. */
+.attr-tir-stand{--fr:12px; --pl:30px; --ct:42px; --yw:84px; --lh:48px; --xh:50px;
+  position:relative; display:grid; grid-template-rows:var(--fr) var(--pl) minmax(0, 1fr) var(--ct); height:100%; padding:0 8px; border-radius:22px;
+  background:radial-gradient(120% 80% at 50% 0%, #2C3668, #1D2652 60%, #141B3C); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+/* Fronton lumineux (s’allume à la fin) */
+.attr-tir-fronton{display:flex; justify-content:space-around; align-items:center; padding:0 10px}
+.attr-tir-fronton i{width:6px; height:6px; border-radius:50%; background:#5A5A3A; transition:background-color .3s, box-shadow .3s}
+.attr-root.fete .attr-tir-fronton i{background:#FFE15A; box-shadow:0 0 7px 2px rgba(255,214,60,.75)}
+/* Plaque : le nom du visuel de la carte en cours */
+.attr-tir-plaque{align-self:center; justify-self:center; display:flex; align-items:center; gap:7px; max-width:100%; height:26px; padding:0 12px 0 9px; border-radius:99px; background:rgba(255,255,255,.1); color:#fff;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+.attr-tir-plaque svg{flex:none; width:18px; height:18px}
+.attr-tir-plaque span{font-size:13px; font-weight:650; letter-spacing:-.005em; white-space:nowrap}
+
+/* Cadre du graphique : Légende en haut, Axe Y à gauche, Axe X en bas */
+.attr-tir-cadre{min-height:0; display:grid; grid-template-columns:var(--yw) minmax(0, 1fr); grid-template-rows:var(--lh) minmax(0, 1fr) var(--xh); gap:5px; padding:6px; border-radius:16px; background:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.attr-tir-zone{position:relative; display:flex; min-width:44px; min-height:44px; padding:0; border-radius:12px; color:var(--encre); -webkit-tap-highlight-color:transparent}
+.attr-tir-zone.z-leg{grid-column:1 / 3; grid-row:1}
+.attr-tir-zone.z-y{grid-column:1; grid-row:2}
+.attr-tir-zone.z-x{grid-column:2; grid-row:3}
+.attr-tir-trace{grid-column:2; grid-row:2; min-height:0; position:relative}
+.attr-tir-trace svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.attr-tir-trace .ax{fill:none; stroke:#B7BDCF; stroke-width:1.6; vector-effect:non-scaling-stroke}
+.attr-tir-trace .q{fill:none; stroke:#ECEEF4; stroke-width:1; vector-effect:non-scaling-stroke}
+.attr-tir-trace .fant{fill:none; stroke:#CBD0DE; stroke-width:1.2; stroke-dasharray:3 3; vector-effect:non-scaling-stroke}
+.attr-tir-trace .vide{fill:none; stroke:#E6E9F1; stroke-width:7; stroke-linecap:round; vector-effect:non-scaling-stroke}
+.attr-tir-serie{transform-box:fill-box}
+.attr-tir-serie.b{transform-origin:0 50%}
+.attr-tir-serie.c{transform-origin:50% 100%}
+
+/* Zone : un puits de champ en pointillés, une cible, son nom, le champ posé */
+.attr-tir-z{flex:1; position:relative; display:flex; align-items:center; gap:7px; min-width:0; padding:4px 10px; border-radius:12px; background:#F6F7FB;
+  box-shadow:inset 0 0 0 1.5px #D5D9E6; transition:background-color .2s, box-shadow .2s}
+.z-y .attr-tir-z{flex-direction:column; justify-content:center; gap:4px; padding:6px 4px; text-align:center}
+.attr-tir-zone .attr-lab{flex:none; font-size:13px; font-weight:700; line-height:1.15; white-space:nowrap}
+.attr-tir-rond{flex:none; width:24px; height:24px; border-radius:50%;
+  background:radial-gradient(circle, #E5484D 0 3.5px, #fff 3.5px 6.5px, #E5484D 6.5px 9.5px, #fff 9.5px 11px, #E5484D 11px); box-shadow:0 1px 3px rgba(20,27,60,.25)}
+.attr-tir-puce{min-width:0; font-size:12px; font-weight:650; line-height:1.2; color:var(--or-t)}
+.attr-tir-puce:empty{display:none}
+.z-y .attr-tir-puce{max-width:100%; overflow-wrap:normal}
+.attr-tir-leg{display:inline-flex; gap:3px; margin-left:6px; vertical-align:middle}
+.attr-tir-leg i{width:8px; height:8px; border-radius:2px}
+/* États */
+.attr-tir-zone.is-over .attr-tir-z{background:var(--or-3); box-shadow:inset 0 0 0 2px var(--or)}
+.attr-tir-zone.is-lit .attr-tir-z{background:#FFFBEA; box-shadow:inset 0 0 0 1.5px rgba(242,200,17,.85)}
+.attr-tir-zone.is-lit .attr-tir-rond{background:var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.attr-tir-x{position:absolute; right:6px; top:50%; width:20px; height:20px; margin-top:-10px; border-radius:50%; opacity:0; transition:opacity .15s;
+  background:var(--alerte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.2 4.2l5.6 5.6M9.8 4.2l-5.6 5.6' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat; box-shadow:0 0 0 2px #fff}
+.z-y .attr-tir-x{right:50%; top:6px; margin:0 -10px 0 0}
+.attr-tir-zone.is-no .attr-tir-z{background:#FFF1F0; box-shadow:inset 0 0 0 2px var(--alerte)}
+.attr-tir-zone.is-no .attr-tir-x{opacity:1}
+.attr-tir-zone:focus-visible{outline:2px solid var(--encre); outline-offset:2px}
+.attr-tir-zone.is-deco{pointer-events:none}
+
+/* Comptoir : pistolet à bouchon, peluche de la fin ; bouchon en vol (Web Animations seulement) */
+.attr-tir-comptoir{position:relative; margin:0 -8px; border-radius:0 0 22px 22px; background:linear-gradient(180deg, #E9BC7F 0 6px, #C98A4B 6px 9px, #B97A3E 9px, #A8682F)}
+.attr-tir-pistolet{position:absolute; left:50%; bottom:5px; width:84px; height:37px; margin-left:-48px}
+.attr-tir-pistolet svg{display:block; width:100%; height:100%; rotate:-14deg; transform-origin:20% 70%; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.attr-tir-peluche{position:absolute; right:16px; bottom:4px; width:32px; height:38px; opacity:0; transition:opacity .15s}
+.attr-tir-peluche svg{display:block; width:100%; height:100%}
+.attr-root.fete .attr-tir-peluche{opacity:1}
+.attr-tir-bouchon{position:absolute; z-index:5; left:0; top:0; width:14px; height:14px; border-radius:50%; opacity:0; pointer-events:none;
+  background:radial-gradient(circle at 35% 35%, #F7E2BE, #D9A869 70%, #B9874A); box-shadow:0 2px 3px rgba(0,0,0,.3)}
+
+/* Version compacte (iPhone SE) : on réduit le décor, jamais le texte ni les cibles */
+@container scene (max-height: 330px){
+  .attr-tir-stand{--fr:8px; --pl:26px; --ct:30px; --lh:46px; --xh:46px; --yw:80px}
+  .attr-tir-fronton i{width:5px; height:5px}
+  .attr-tir-plaque{height:22px}
+  .attr-tir-pistolet{width:60px; height:27px; bottom:2px; margin-left:-34px}
+  .attr-tir-peluche{width:24px; height:28px; bottom:1px}
+}
+@container scene (max-height: 250px){
+  .attr-tir-stand{--fr:4px; --lh:44px; --xh:44px}
+  .attr-tir-fronton i{display:none}
+}

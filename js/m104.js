@@ -183,10 +183,51 @@ const def = {
     await x.wait({ 'lab.f': v => { $$('[data-g="f"] button', card).forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('[data-o="f"]', card).textContent = show[v]; scroll(); if (v === '0') return true; } });
     x.untarget();
     await x.ok('Affichée 40, la valeur reste 39,99 dans les calculs : le format ne change que l’affichage.');
-    await K.jeu(x, { app: 'jeu104', title: 'Le bon type pour chaque valeur', btn: 'Vérifier', todo: 'Fais monter chaque valeur dans la nacelle de son type.',
-      options: [['txt', 'Texte'], ['ent', 'Nombre entier'], ['dec', 'Nombre décimal'], ['fix', 'Nombre décimal fixe']],
-      rows: [['a', 'Le code d’un portique : 007', 'txt', 'Un code n’est pas une quantité : il reste en texte, avec ses zéros.'], ['b', 'Un nombre de billets vendus : 3', 'ent', 'Des billets se comptent un par un : c’est un nombre entier.'], ['c', 'Une température relevée : 21,5', 'dec', 'Une mesure peut avoir des décimales : c’est un nombre décimal.'], ['d', 'Le montant d’une vente, en euros : 39,99', 'fix', 'Pour l’argent, le décimal fixe : quatre chiffres après la virgule, sans écart d’arrondi.']] });
-    await x.ok('Un code en texte, une quantité en entier, une mesure en décimal, un montant en décimal fixe.');
+    /* Frappe des médailles (js/attr/medailles.js) : la médaille sort avec la valeur que Power BI garderait sous ce type.
+       Une explication par moule faux (la médaille montre déjà la conséquence) ; `why` par carte sert au rejeu depuis le parc. */
+    const T104 = ['txt', 'ent', 'dec', 'fix', 'date', 'dt', 'vf'];
+    const stamp = (o, rest = 'Erreur') => Object.fromEntries(T104.map(k => [k, o[k] != null ? o[k] : rest]));
+    const NUM = ['ent', 'dec', 'fix'], DAT = ['date', 'dt', 'vf'], all = (keys, msg) => Object.fromEntries(keys.map(k => [k, msg]));
+    const R104 = [
+      ['a', 'Code postal d’un visiteur : 06400', 'txt', stamp({ txt: '06400', ent: '6400', dec: '6400', fix: '6400,0000' }), {
+        ...all(NUM, 'Un code postal ne se calcule pas : en nombre, il perd son zéro. Garde-le en texte.'),
+        ...all(DAT, '06400 n’est ni une date ni un état : la conversion échoue. C’est un code, donc du texte.') }],
+      ['b', 'Nombre de billets d’une vente : 3', 'ent', stamp({ txt: '3', ent: '3', dec: '3', fix: '3,0000' }), {
+        dec: 'Un billet ne se coupe pas : l’entier dit exactement ce que c’est.',
+        txt: 'En texte, impossible d’additionner les billets. Une quantité, c’est un nombre.',
+        fix: 'Le décimal fixe, c’est pour l’argent. Des billets se comptent un par un : nombre entier.',
+        ...all(DAT, '3 n’est ni une date ni un état : la conversion échoue. Des billets, ça se compte.') }],
+      ['c', 'Température d’un portique : 21,5', 'dec', stamp({ txt: '21,5', ent: '22', dec: '21,5', fix: '21,5000' }), {
+        ent: '21,5 devient 22 : tu perds la mesure.',
+        txt: 'En texte, impossible de calculer une moyenne des températures. Une mesure, c’est un nombre.',
+        fix: 'Le décimal fixe est fait pour l’argent. Une mesure prend le nombre décimal.',
+        ...all(DAT, '21,5 n’est ni une date ni un état : la conversion échoue. Une mesure, c’est un nombre.') }],
+      ['d', 'Montant d’une vente, en euros : 39,99', 'fix', stamp({ txt: '39,99', ent: '40', dec: '39,99', fix: '39,9900' }), {
+        dec: 'Pour l’argent, le décimal fixe : quatre chiffres après la virgule, pas de petits écarts dans les totaux.',
+        txt: 'En texte, impossible d’additionner les ventes. Un montant, c’est un nombre.',
+        ent: '39,99 devient 40 : tu perds les centimes.',
+        ...all(DAT, '39,99 n’est ni une date ni un état : la conversion échoue. Un montant, c’est un nombre.') }],
+      ['e', 'Passage au portique : 05/06/2026 09:25:14', 'dt', stamp({ txt: '05/06/2026 09:25:14', date: '05/06/2026', dt: '05/06/2026 09:25:14' }), {
+        date: 'En Date, tu perdrais l’heure du passage.',
+        txt: 'En texte, impossible de trier ou de filtrer par date et heure. Il faut Date/Heure.',
+        ...all([...NUM, 'vf'], 'Une date et une heure ne sont pas un nombre : la conversion échoue. Il faut Date/Heure.') }],
+      ['f', 'Portique ouvert : TRUE', 'vf', stamp({ txt: 'TRUE', vf: 'Vrai' }), {
+        txt: 'En texte, TRUE n’est qu’un mot : une faute de frappe passe inaperçue. En Vrai/Faux, c’est un état.',
+        ...all([...NUM, 'date', 'dt'], 'TRUE n’est ni un nombre ni une date : la conversion échoue. Ouvert ou fermé, c’est Vrai/Faux.') }]
+    ];
+    const presse = window.J.make('medailles', { title: 'Quel type pour chaque valeur ?', ev: 'jeu',
+      options: [['txt', 'Texte'], ['ent', 'Nombre entier'], ['dec', 'Nombre décimal'], ['fix', 'Nombre décimal fixe'], ['date', 'Date'], ['dt', 'Date/Heure'], ['vf', 'Vrai/Faux']],
+      rows: R104.map(r => ({ id: r[0], t: r[1] })), key: Object.fromEntries(R104.map(r => [r[0], r[2]])),
+      why: Object.fromEntries(R104.map(r => [r[0], Object.values(r[4])[0]])),
+      scene: { stamp: Object.fromEntries(R104.map(r => [r[0], r[3]])) },
+      rappel: [['Nombre entier', 'une quantité qui se compte.'], ['Nombre décimal', 'une mesure, avec des décimales.'], ['Nombre décimal fixe', 'un montant : quatre chiffres après la virgule.'], ['Texte', 'un code ou un nom : rien à calculer.']] });
+    x.app('jeu104', presse.el); x.todo('Glisse la pièce dans le moule de son type.');
+    await x.wait({ 'jeu.pick': () => {}, 'jeu.check': ({ values }) => {
+      const bad = R104.find(r => values[r[0]] !== r[2]);
+      if (!bad) { presse.lock(); return true; }
+      return x.oops('', bad[4][values[bad[0]]] || Object.values(bad[4])[0]);
+    } });
+    await x.ok('Le type dépend de ce que la valeur veut dire, pas de son allure. Et l’affichage, lui, c’est le format.');
   },
 
   exs: [
